@@ -1,0 +1,546 @@
+/* Post card, comments and composer. Shared by the Feed and Profile modules. */
+
+.post,
+.compact {
+  position: relative;
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  padding: 2.2rem 2.6rem;
+  transition: box-shadow 0.3s;
+}
+.compact {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 1.4rem 0;
+  border-top: 1px solid #ececec;
+}
+.highlight {
+  box-shadow: 0 0 0 0.3rem rgba(244, 123, 32, 0.45);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+.who {
+  min-width: 0;
+}
+.who small {
+  display: block;
+  font-size: 1.35rem;
+  color: #8a8a8a;
+}
+.compact .who {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.name {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #f47b20;
+}
+.nameDark {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.name:hover,
+.nameDark:hover {
+  text-decoration: underline;
+}
+
+.menuWrap {
+  position: relative;
+  margin-left: auto;
+}
+.more {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  color: #333;
+}
+.more:hover {
+  background: #f4f4f4;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: 4rem;
+  z-index: 20;
+  min-width: 18rem;
+  padding: 0.6rem;
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, 0.14);
+}
+.menu button,
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.8rem;
+  font-size: 1.4rem;
+  text-align: left;
+}
+.menu button:hover,
+.menu a:hover {
+  background: #faf6f2;
+}
+.menu svg {
+  font-size: 1.7rem;
+}
+.danger {
+  color: #c62828;
+}
+
+.text,
+.textCompact {
+  margin: 1.6rem 0;
+  font-size: 1.6rem;
+  line-height: 1.65;
+  color: #333;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.textCompact {
+  margin: 0.4rem 0 0 6.2rem;
+  font-size: 1.5rem;
+  line-height: 1.6;
+}
+.tag {
+  color: #f47b20;
+  font-weight: 500;
+}
+
+/* gallery */
+.gallery {
+  display: grid;
+  gap: 1rem;
+}
+.compact .gallery {
+  margin: 1rem 0 0 6.2rem;
+}
+.g1 {
+  grid-template-columns: 1fr;
+}
+.g2 {
+  grid-template-columns: 1fr 1fr;
+}
+.g3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.g4 {
+  grid-template-columns: 1fr 1fr;
+}
+.shot {
+  position: relative;
+  display: block;
+  border-radius: 1.2rem;
+  overflow: hidden;
+  height: 24rem;
+}
+.g1 .shot {
+  height: auto;
+  min-height: 20rem;
+  max-height: 42rem;
+}
+.g2 .shot {
+  height: 28rem;
+}
+.g4 .shot {
+  height: 20rem;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  max-height: inherit;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.shot:hover img {
+  transform: scale(1.03);
+}
+.moreShots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+/* stats + actions */
+.stats,
+.statsCompact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.4rem 0;
+  font-size: 1.4rem;
+  color: #8a8a8a;
+  border-bottom: 1px solid #ececec;
+}
+.statsCompact {
+  margin-left: 6.2rem;
+  padding: 1rem 0 0.6rem;
+  border-bottom: 0;
+  font-size: 1.3rem;
+}
+.reactSummary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #8a8a8a;
+}
+.reactSummary i {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 1.3rem;
+  color: #fff;
+}
+.statsCompact .reactSummary i {
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.1rem;
+}
+.reactSummary em {
+  font-style: normal;
+  margin-left: 0.8rem;
+}
+.linkish:hover,
+.reactSummary:hover em {
+  text-decoration: underline;
+}
+
+.bar,
+.barCompact {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 1rem;
+}
+.barCompact {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: 6.2rem;
+  padding-top: 0;
+}
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  height: 4rem;
+  border-radius: 1rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #333;
+  transition: background 0.15s;
+}
+.action svg {
+  font-size: 2.2rem;
+}
+.action:hover {
+  background: #faf6f2;
+}
+.barCompact .action {
+  width: auto;
+  height: 3.4rem;
+  padding: 0 1.2rem;
+  font-size: 1.4rem;
+}
+.barCompact .action svg {
+  font-size: 1.8rem;
+}
+.bar > :first-child .action,
+.actionOn {
+  color: #f47b20;
+}
+.barCompact .action:not(.actionOn) {
+  color: #555;
+}
+
+.reactWrap {
+  position: relative;
+}
+.picker {
+  position: absolute;
+  bottom: 4.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  background: #fff;
+  border-radius: 3rem;
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.16);
+}
+.barCompact .picker {
+  left: 0;
+  transform: none;
+}
+.picker button {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  transition: transform 0.12s;
+}
+.picker button:hover {
+  transform: scale(1.25) translateY(-0.3rem);
+}
+.pickOn {
+  background: #fef0e4;
+}
+
+/* comments */
+.comments {
+  padding-top: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.compact .comments {
+  margin-left: 6.2rem;
+}
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.bubble {
+  background: #f6f4f2;
+  border-radius: 1.4rem;
+  padding: 0.8rem 1.4rem;
+  max-width: 100%;
+}
+.bubble b {
+  font-size: 1.35rem;
+}
+.bubble p {
+  font-size: 1.45rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.commentMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+  color: #8a8a8a;
+  white-space: nowrap;
+  padding-top: 1rem;
+}
+.commentMeta button {
+  font-size: 1.5rem;
+  color: #aaa;
+}
+.commentMeta button:hover {
+  color: #c62828;
+}
+.commentForm {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.commentForm input {
+  flex: 1;
+  min-width: 0;
+  height: 4rem;
+  padding: 0 1.6rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 2rem;
+  font-size: 1.45rem;
+  outline: none;
+  background: #faf9f8;
+}
+.commentForm input:focus {
+  border-color: #f47b20;
+  background: #fff;
+}
+.commentForm button {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #f47b20;
+  font-size: 1.8rem;
+}
+.commentForm button:disabled {
+  opacity: 0.4;
+}
+.muted {
+  color: #8a8a8a;
+  font-size: 1.35rem;
+}
+
+/* composer */
+.composerHead {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 1.6rem;
+}
+.composerText {
+  width: 100%;
+  margin-top: 1.4rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 1.2rem;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+.composerText:focus {
+  border-color: #f47b20;
+}
+.previews {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+.preview {
+  position: relative;
+  height: 11rem;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview button {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+}
+.hint {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  color: #8a8a8a;
+}
+.attach {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 4rem;
+  padding: 0 1.4rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  font-size: 1.45rem;
+  color: #333;
+}
+.attach svg {
+  color: #f47b20;
+  font-size: 2rem;
+}
+.attach:hover {
+  background: #faf6f2;
+}
+.attach:disabled {
+  opacity: 0.4;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  padding: 2rem;
+  cursor: zoom-out;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100vh - 12rem);
+  border-radius: 1rem;
+  cursor: default;
+}
+.lightboxNav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: default;
+}
+.lightboxNav button {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .post {
+    padding: 1.6rem;
+    border-radius: 1.6rem;
+  }
+  .name {
+    font-size: 1.7rem;
+  }
+  .g3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .g3 .shot:first-child {
+    grid-column: span 2;
+  }
+  .shot {
+    height: 18rem;
+  }
+  .action {
+    font-size: 1.4rem;
+    gap: 0.6rem;
+  }
+  .stats {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .textCompact,
+  .statsCompact,
+  .barCompact,
+  .compact .gallery,
+  .compact .comments {
+    margin-left: 0;
+  }
+}

@@ -34,7 +34,22 @@ export const updateSession = async (request: NextRequest) => {
   );
 
   // Must run so refreshed auth cookies are written onto the response.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Signed-in pages (Feed, Profile, …): send visitors without a session to Login,
+  // and bring them back to the same page afterwards.
+  const path = request.nextUrl.pathname;
+  const isPublic =
+    path === '/' || path.startsWith('/login') || path.startsWith('/signup') || path.startsWith('/auth') || path.startsWith('/lotus/');
+  if (!data?.claims && !isPublic) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(url);
+    // Keep any cookies Supabase just refreshed.
+    supabaseResponse.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return supabaseResponse
 };

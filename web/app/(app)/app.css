@@ -1,0 +1,14 @@
+/*
+ * Signed-in app (Feed, Profile, …).
+ * The login and sign-up screens scale the whole page to fit one window (see globals.css).
+ * The app pages scroll instead, so while one is open 1rem is a fixed 10px and the body may scroll.
+ * Scoped with :has() so the auth screens are untouched.
+ */
+html:has([data-lotus-app]) {
+  font-size: 62.5%;
+}
+
+html:has([data-lotus-app]) body {
+  overflow: auto;
+  background: #f4f4f4;
+}
