@@ -1,19 +1,55 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
 import AuthShell, { Progress } from '@/components/AuthShell';
 import { Field } from '@/components/Field';
 import { ArrowRight, FacebookLogo, GoogleLogo, InstagramLogo, Lock, Mail } from '@/components/Icons';
+import { createClient } from '@/utils/supabase/client';
+
+/** Only allow redirects to pages on this site (e.g. /feed), never to another website. */
+const safeNext = (value: string | null) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/feed');
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // useSearchParams needs a Suspense boundary in the App Router.
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
 
-  const onSubmit = (e: FormEvent) => {
+function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const checkEmail = params.get('check-email');
+  const [email, setEmail] = useState(checkEmail ?? '');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // TODO: call your authentication API here, e.g.
-    // await fetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    const { error: signInError } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    if (signInError) {
+      setBusy(false);
+      setError(
+        signInError.message === 'Invalid login credentials'
+          ? 'Wrong email or password.'
+          : signInError.message === 'Email not confirmed'
+            ? 'Please confirm your email first. Open the link we sent you.'
+            : signInError.message === 'Failed to fetch'
+              ? 'Could not reach LOTUS. Check your internet connection and try again.'
+              : signInError.message,
+      );
+      return;
+    }
+    router.replace(safeNext(params.get('next')));
+    router.refresh();
   };
 
   return (
@@ -43,6 +79,12 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
         />
 
+        {(error || checkEmail) && (
+          <p className="form-error" role={error ? 'alert' : 'status'} style={error ? undefined : { color: '#2e7d32' }}>
+            {error || 'Account created! Please open the link we emailed you, then sign in here.'}
+          </p>
+        )}
+
         <div className="row-between">
           <Link href="#" className="strong-link">
             Forgot password?
@@ -55,8 +97,8 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <button type="submit" className="btn-primary">
-          Sign in <ArrowRight />
+        <button type="submit" className="btn-primary" disabled={busy}>
+          {busy ? 'Signing in…' : 'Sign in'} <ArrowRight />
         </button>
       </form>
 
