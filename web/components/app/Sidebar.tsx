@@ -4,9 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ComponentType, type SVGProps } from 'react';
 import {
-  BellIcon,
   CalendarIcon,
-  ChatIcon,
   DonateIcon,
   MessageSquarePenIcon,
   GearIcon,
@@ -31,18 +29,18 @@ type Item = {
   action?: 'logout';
 };
 
-/** Order from the Newsfeed / Profile designs. The admin item is added just above Settings for administrators. */
+/**
+ * Sidebar order. Notifications and Messenger live only as header icons, and Feedback sits below Lotus VR.
+ * The admin item is added just above Settings for administrators. */
 const ITEMS: Item[] = [
-  { label: 'Newsfeeds', Icon: HomeIcon, href: '/feed', match: (p) => p === '/feed' },
+  { label: 'Feed', Icon: HomeIcon, href: '/feed', match: (p) => p === '/feed' },
   { label: 'Profile', Icon: UserIcon, href: '/profile', match: (p) => p === '/profile' },
-  { label: 'Notification', Icon: BellIcon, href: '/notifications', badge: 'notifications' },
-  { label: 'Messenger', Icon: ChatIcon, href: '/messenger', badge: 'messages' },
   { label: 'Vedic Calendar', Icon: CalendarIcon, href: '/vedic-calendar' },
-  { label: 'Feedback', Icon: MessageSquarePenIcon, href: '/feedback' },
   { label: 'Lotus AI', Icon: SparkIcon, href: '/lotus-ai' },
   { label: 'Donate for LOTUS', Icon: DonateIcon, href: '/donate' },
   { label: 'Settings', Icon: GearIcon, href: '/settings' },
   { label: 'Lotus VR', Icon: VrIcon, href: '/lotus-vr' },
+  { label: 'Feedback', Icon: MessageSquarePenIcon, href: '/feedback' },
   { label: 'Logout', Icon: LogoutIcon, action: 'logout' },
 ];
 

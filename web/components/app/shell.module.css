@@ -742,6 +742,18 @@
   letter-spacing: 0.4rem;
   line-height: 1;
 }
+.logoText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.logo small {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .headBar {
   position: relative;
   display: flex;
@@ -970,6 +982,19 @@
 
 /* ---------- responsive ---------- */
 
+/* Wide laptop: the search field folds into the search button so all four tabs keep their room. */
+@media (max-width: 1600px) {
+  .searchPill {
+    display: none;
+  }
+  .searchToggle {
+    display: grid;
+  }
+  .searchInputMobile {
+    display: block;
+  }
+}
+
 /* Laptop: narrower menu and rail, keep all three columns. */
 @media (max-width: 1440px) {
   .app,
@@ -989,6 +1014,23 @@
   }
   .searchInputMobile {
     display: block;
+  }
+}
+
+/* Small laptop (and large screens with Windows display scaling): tighter tabs so Marketplace never runs under the buttons. */
+@media (max-width: 1360px) {
+  .sectionTabs {
+    gap: 0.2rem;
+  }
+  .sectionTab {
+    padding: 0 1rem;
+    font-size: 1.45rem;
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 1300px) {
+  .sectionTab svg {
+    display: none;
   }
 }
 
@@ -1035,6 +1077,9 @@
   .logo b {
     font-size: 2.4rem;
     letter-spacing: 0.2rem;
+  }
+  .logo small {
+    display: none;
   }
   .logoMark {
     width: 3.6rem;

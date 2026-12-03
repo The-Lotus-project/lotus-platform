@@ -114,7 +114,10 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
         </button>
         <Link href="/feed" className={styles.logo} aria-label="LOTUS home">
           <LotusMark className={styles.logoMark} />
-          <b>LOTUS</b>
+          <span className={styles.logoText}>
+            <b>LOTUS</b>
+            <small>A Spiritual Social Community</small>
+          </span>
         </Link>
 
         <div className={styles.headBar}>

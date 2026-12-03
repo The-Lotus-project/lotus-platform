@@ -28,7 +28,7 @@ function useSlot<T>(load: () => Promise<T>, empty: T) {
 }
 
 /**
- * Upcoming Events, Community, Marketplace and Ad / Announcement.
+ * Upcoming Events, Communities, Ad / Announcement and Marketplace, in that order.
  * All four panels are reserved slots: they always render at their designed size,
  * with a loading, error or empty state when there is nothing to show.
  */
@@ -61,7 +61,7 @@ export default function RightRail() {
   };
 
   return (
-    <aside className={styles.rail} aria-label="Events, communities, marketplace and announcements">
+    <aside className={styles.rail} aria-label="Events, communities, announcements and marketplace">
       <section className={`${styles.box} ${styles.slotEvents}`} aria-labelledby="rail-events">
         <div className={styles.boxHead}>
           <h2 id="rail-events">Upcoming Events</h2>
@@ -104,7 +104,7 @@ export default function RightRail() {
 
       <section className={`${styles.box} ${styles.slotCommunity}`} aria-labelledby="rail-community">
         <div className={styles.boxHead}>
-          <h2 id="rail-community">Community</h2>
+          <h2 id="rail-community">Communities</h2>
           <Link href="/groups">See all</Link>
         </div>
         <SlotBody
@@ -143,30 +143,6 @@ export default function RightRail() {
         </SlotBody>
       </section>
 
-      <section className={`${styles.box} ${styles.slotMarket}`} aria-labelledby="rail-market">
-        <div className={styles.boxHead}>
-          <h2 id="rail-market">Marketplace</h2>
-          <Link href="/marketplace">See all</Link>
-        </div>
-        <SlotBody
-          slot={market}
-          retry={retryMarket}
-          rows={2}
-          empty={<EmptySlot icon={<StoreIcon />} text="No marketplace categories yet." link={{ href: '/marketplace', label: 'Open Marketplace' }} />}
-          isEmpty={market.data.length === 0}
-        >
-          <div className={styles.market}>
-            {market.data.map((m) => (
-              <Link key={m.id} href={`/marketplace?category=${m.id}`} className={styles.marketTile}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.imageUrl} alt="" />
-                <span>{m.name}</span>
-              </Link>
-            ))}
-          </div>
-        </SlotBody>
-      </section>
-
       <section className={`${styles.box} ${styles.slotAd}`} aria-labelledby="rail-ad">
         <div className={styles.adHead}>
           <span id="rail-ad">
@@ -193,6 +169,30 @@ export default function RightRail() {
               <img src={ad.data.imageUrl} alt={ad.data.title} className={styles.adImg} />
             </AnnouncementLink>
           )}
+        </SlotBody>
+      </section>
+
+      <section className={`${styles.box} ${styles.slotMarket}`} aria-labelledby="rail-market">
+        <div className={styles.boxHead}>
+          <h2 id="rail-market">Marketplace</h2>
+          <Link href="/marketplace">See all</Link>
+        </div>
+        <SlotBody
+          slot={market}
+          retry={retryMarket}
+          rows={2}
+          empty={<EmptySlot icon={<StoreIcon />} text="No marketplace categories yet." link={{ href: '/marketplace', label: 'Open Marketplace' }} />}
+          isEmpty={market.data.length === 0}
+        >
+          <div className={styles.market}>
+            {market.data.map((m) => (
+              <Link key={m.id} href={`/marketplace?category=${m.id}`} className={styles.marketTile}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.imageUrl} alt="" />
+                <span>{m.name}</span>
+              </Link>
+            ))}
+          </div>
         </SlotBody>
       </section>
     </aside>

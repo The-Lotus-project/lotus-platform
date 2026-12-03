@@ -157,7 +157,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
               <span>{profile.role}</span>
             </>
           )}
-</p>
+        </p>
         {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
         {site && (
           <a className={styles.site} href={/^https?:\/\//.test(site) ? site : `https://${site}`} target="_blank" rel="noopener noreferrer">
