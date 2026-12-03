@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import "../tailwind-pages.css";
+// Dates and contact details: edit them in content/termsContact.ts only.
+import { TERMS_DETAILS } from "@/content/termsContact";
 
 type PolicyItem = {
   kind: "section" | "heading" | "paragraph" | "bullet";
@@ -1382,15 +1385,15 @@ const policyContent: PolicyItem[] = [
   },
   {
     "kind": "paragraph",
-    "text": "Official Email: [TO BE UPDATED]"
+    "text": `Official Email: ${TERMS_DETAILS.supportEmail}`
   },
   {
     "kind": "paragraph",
-    "text": "Privacy Contact: [TO BE UPDATED]"
+    "text": `Privacy Contact: ${TERMS_DETAILS.privacyEmail}`
   },
   {
     "kind": "paragraph",
-    "text": "Website: [TO BE UPDATED]"
+    "text": `Website: ${TERMS_DETAILS.websiteUrl}`
   },
   {
     "kind": "section",
@@ -1420,7 +1423,7 @@ const policyContent: PolicyItem[] = [
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#fffaf5] px-4 py-8 sm:px-6 sm:py-12">
+    <main data-tw-page className="min-h-screen bg-[#fffaf5] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Link
@@ -1451,9 +1454,9 @@ export default function TermsPage() {
               CONNECT → LEARN → PRACTICE → GROW
             </p>
             <div className="mt-6 text-xs text-[#75675e] sm:text-sm">
-              Effective Date: November 28, 2026
+              Effective Date: {TERMS_DETAILS.effectiveDate}
               <span className="mx-2">|</span>
-              Last Updated: November 28, 2026
+              Last Updated: {TERMS_DETAILS.lastUpdated}
             </div>
           </header>
 

@@ -1,0 +1,54 @@
+/*
+ * Signed-in app (Feed, Profile, …).
+ * The login and sign-up screens scale the whole page to fit one window (see globals.css).
+ * The app pages scroll instead, so while one is open 1rem is a fixed 10px and the body may scroll.
+ * Scoped with :has() so the auth screens are untouched.
+ */
+html:has([data-lotus-app]) {
+  font-size: 62.5%;
+}
+
+html:has([data-lotus-app]) body {
+  overflow: auto;
+  overflow-x: hidden;
+  background: #f4f4f4;
+}
+
+/* Design tokens shared by every signed-in module (shell, pages, dialogs). */
+[data-lotus-app] {
+  --o: #f47b20;
+  --o-dark: #e06a12;
+  --o-soft: #fef0e4;
+  --ink: #1a1a1a;
+  --text: #444;
+  --muted: #767676;
+  --line: #ececec;
+  --danger: #c62828;
+  --ok: #2e7d32;
+  --radius: 2rem;
+  --header-h: 8.8rem;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  [data-lotus-app] {
+    --header-h: 6.4rem;
+  }
+}
+
+/* Text for screen readers only. */
+[data-lotus-app] .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-lotus-app] :is(input, textarea, select, button) {
+  font-family: inherit;
+}
