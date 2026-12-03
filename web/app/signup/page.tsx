@@ -7,6 +7,7 @@ import AuthShell, { Progress } from '@/components/AuthShell';
 import { Field } from '@/components/Field';
 import { ArrowRight, Lock, Mail, Phone, Shield, User } from '@/components/Icons';
 import { loadSignup, saveSignup } from '@/components/signupStore';
+import { keepSignupPassword } from '@/components/signupSecret';
 
 export default function SignupStep1() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function SignupStep1() {
     if (form.password !== form.confirm) return setError('Passwords do not match.');
     setError('');
     saveSignup({ fullName: form.fullName, email: form.email, mobile: form.mobile });
+    keepSignupPassword(form.password);
     router.push('/signup/details');
   };
 

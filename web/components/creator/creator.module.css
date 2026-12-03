@@ -1,0 +1,373 @@
+/* Content Creator application – uses the app's existing orange accent and card language. */
+
+.welcome {
+  padding: 1.6rem 1.8rem;
+  border-radius: 1.4rem;
+  background: #fef0e4;
+  border: 1px solid #fde3cd;
+  color: #444;
+  font-size: 1.4rem;
+  line-height: 1.6;
+}
+.welcome h3 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 0.8rem;
+}
+.welcome p + p {
+  margin-top: 0.8rem;
+}
+.welcome b {
+  color: #e06a12;
+}
+.welcome .luck {
+  font-weight: 700;
+  color: #f47b20;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+}
+
+.section {
+  border: 1px solid #ececec;
+  border-radius: 1.4rem;
+  background: #fff;
+  overflow: hidden;
+}
+.sectionError {
+  border-color: #e9a1a1;
+}
+.sectionHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.4rem 1.6rem;
+  text-align: left;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.sectionHead:hover {
+  background: #fffaf5;
+}
+.sectionHead:focus-visible {
+  outline: 2px solid #f47b20;
+  outline-offset: -2px;
+}
+.num {
+  flex: none;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fef0e4;
+  color: #f47b20;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.numDone {
+  background: #f47b20;
+  color: #fff;
+}
+.sectionTitle {
+  flex: 1;
+  min-width: 0;
+}
+.sectionTitle small {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #8a8a8a;
+  margin-top: 0.2rem;
+}
+.chev {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #8a8a8a;
+  transition: transform 0.2s ease;
+}
+.chevOpen {
+  transform: rotate(90deg);
+}
+.sectionBody {
+  padding: 0.4rem 1.6rem 1.6rem;
+  border-top: 1px solid #f3f3f3;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  padding-top: 1.2rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #333;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  height: 4.2rem;
+  padding: 0 1.2rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 1rem;
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 400;
+  outline: none;
+  background: #fff;
+  color: #1a1a1a;
+}
+.field textarea {
+  height: auto;
+  padding: 1rem 1.2rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.field input:focus,
+.field textarea:focus {
+  border-color: #f47b20;
+}
+.field input[readonly] {
+  background: #f8f8f8;
+  color: #555;
+}
+.field small {
+  font-weight: 400;
+  color: #8a8a8a;
+  font-size: 1.2rem;
+}
+.counter {
+  align-self: flex-end;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  padding-top: 1.2rem;
+}
+.checksSingle {
+  grid-template-columns: 1fr;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #ececec;
+  border-radius: 1rem;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: #333;
+  cursor: pointer;
+  background: #fff;
+}
+.check:hover {
+  border-color: #f8c49c;
+}
+.checkOn {
+  border-color: #f47b20;
+  background: #fffaf5;
+}
+.check input {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-top: 0.1rem;
+  accent-color: #f47b20;
+  cursor: pointer;
+}
+.check input:focus-visible {
+  outline: 2px solid #f47b20;
+  outline-offset: 2px;
+}
+
+.note {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background: #f8f8f8;
+  color: #666;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.linkBtn {
+  margin-top: 1rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #f47b20;
+}
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+.error {
+  color: #c62828;
+  font-size: 1.3rem;
+  margin-top: 0.8rem;
+}
+.formError {
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background: #fdecec;
+  color: #c62828;
+  font-size: 1.35rem;
+}
+
+.confirm {
+  margin-top: 0.4rem;
+}
+
+/* ---------- status views ---------- */
+
+.status {
+  text-align: center;
+  padding: 1.2rem 0.4rem 0.4rem;
+}
+.statusIcon {
+  width: 6.4rem;
+  height: 6.4rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fef0e4;
+  color: #f47b20;
+  font-size: 3rem;
+}
+.status h3 {
+  margin-top: 1.4rem;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.status p {
+  margin: 0.8rem auto 0;
+  max-width: 44rem;
+  color: #555;
+  font-size: 1.45rem;
+  line-height: 1.6;
+}
+.summary {
+  margin-top: 1.8rem;
+  text-align: left;
+  border: 1px solid #ececec;
+  border-radius: 1.4rem;
+  padding: 1.4rem 1.6rem;
+  display: grid;
+  gap: 1rem;
+}
+.summaryRow {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1rem;
+  font-size: 1.35rem;
+}
+.summaryRow span:first-child {
+  color: #8a8a8a;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 2.6rem;
+  padding: 0 1.1rem;
+  border-radius: 2rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill_pending {
+  background: #fff4e0;
+  color: #b26a00;
+}
+.pill_under_review {
+  background: #e8f0fe;
+  color: #1a56c4;
+}
+.pill_approved {
+  background: #e6f6ea;
+  color: #1e7b34;
+}
+.pill_rejected {
+  background: #fdecec;
+  color: #c62828;
+}
+
+.rejected {
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background: #fdecec;
+  color: #8e1d1d;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  margin-bottom: 1.4rem;
+}
+.rejected b {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.chip {
+  padding: 0.4rem 1rem;
+  border-radius: 2rem;
+  background: #fef0e4;
+  color: #c65a0d;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  padding: 4rem 0;
+}
+
+.btnOutline {
+  height: 4rem;
+  padding: 0 1.6rem;
+  border-radius: 1rem;
+  border: 1px solid #e3e3e3;
+  background: #fff;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+}
+.btnOutline:hover {
+  border-color: #f47b20;
+  color: #f47b20;
+}
+
+@media (max-width: 640px) {
+  .fields,
+  .checks {
+    grid-template-columns: 1fr;
+  }
+  .summaryRow {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev {
+    transition: none;
+  }
+}

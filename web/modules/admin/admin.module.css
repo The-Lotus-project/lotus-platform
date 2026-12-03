@@ -1,0 +1,267 @@
+/* Admin Dashboard – same white cards, radii and orange accent as Feed and Profile. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.head {
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  padding: 2rem 2.2rem 0;
+}
+.head h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+.head p {
+  margin-top: 0.4rem;
+  color: #8a8a8a;
+  font-size: 1.4rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  border-top: 1px solid #ececec;
+  height: 4.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.4rem;
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: #333;
+  border-bottom: 0.3rem solid transparent;
+}
+.tab:hover {
+  color: #f47b20;
+}
+.tabOn {
+  color: #f47b20;
+  border-bottom-color: #f47b20;
+  font-weight: 600;
+}
+.count {
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.6rem;
+  border-radius: 1.1rem;
+  background: #f3f3f3;
+  color: #555;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+.tabOn .count {
+  background: #fef0e4;
+  color: #f47b20;
+}
+
+.card {
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  padding: 1.8rem 2rem;
+}
+
+.appHead {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.who {
+  flex: 1;
+  min-width: 18rem;
+}
+.who b {
+  display: block;
+  font-size: 1.55rem;
+}
+.who small {
+  display: block;
+  color: #8a8a8a;
+  font-size: 1.3rem;
+  margin-top: 0.2rem;
+  word-break: break-word;
+}
+.date {
+  color: #8a8a8a;
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+
+.details {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid #f1f1f1;
+  padding-top: 1.4rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 1rem;
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+.row > span:first-child {
+  color: #8a8a8a;
+}
+.motivation {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.reason {
+  color: #8e1d1d;
+}
+
+.actions {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+}
+.btn {
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: 1rem;
+  border: 1px solid #e3e3e3;
+  background: #fff;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #333;
+}
+.btn:hover:not(:disabled) {
+  border-color: #f47b20;
+  color: #f47b20;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.approve {
+  background: #f47b20;
+  border-color: #f47b20;
+  color: #fff;
+}
+.approve:hover:not(:disabled) {
+  background: #e06a12;
+  color: #fff;
+}
+.reject {
+  color: #c62828;
+}
+.reject:hover:not(:disabled) {
+  border-color: #c62828;
+  color: #c62828;
+  background: #fdecec;
+}
+.statusSelect {
+  height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  border: 1px solid #e3e3e3;
+  font-family: inherit;
+  font-size: 1.35rem;
+  background: #fff;
+}
+.statusSelect:focus {
+  border-color: #f47b20;
+  outline: none;
+}
+.toggle {
+  margin-left: auto;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #f47b20;
+}
+
+.rejectBox {
+  margin-top: 1.2rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.rejectBox label {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.rejectBox textarea {
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 1rem;
+  font-family: inherit;
+  font-size: 1.45rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+.rejectBox textarea:focus {
+  border-color: #f47b20;
+}
+.error {
+  color: #c62828;
+  font-size: 1.3rem;
+}
+
+.state {
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  padding: 4rem 2rem;
+  text-align: center;
+  color: #555;
+  font-size: 1.5rem;
+  display: grid;
+  gap: 1.4rem;
+  justify-items: center;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+  .toggle {
+    margin-left: 0;
+  }
+}
+
+/* Section switcher and the audit table */
+.sectionNav {
+  padding-top: 0.4rem;
+  margin-bottom: 1.6rem;
+}
+.subTabs {
+  padding-top: 0.4rem;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.35rem;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+.table th {
+  font-weight: 600;
+  color: #666;
+}

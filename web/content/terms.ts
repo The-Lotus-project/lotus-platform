@@ -1,4 +1,7 @@
 // Generated from LOTUS_Terms_of_Service_and_Privacy_Policy.docx
+// Dates and contact details live in ./termsContact.ts (edit them there).
+import { TERMS_DETAILS } from './termsContact';
+
 export type TermsBlock =
   | { type: 'part' | 'section' | 'sub' | 'p' | 'motto' | 'signoff'; text: string }
   | { type: 'list'; items: string[] };
@@ -6,8 +9,8 @@ export type TermsBlock =
 export const TERMS_META = {
   title: 'Terms of Service & Privacy Policy',
   tagline: 'A Spiritual Social Community',
-  effectiveDate: '[Insert Date]',
-  lastUpdated: '[Insert Date]',
+  effectiveDate: TERMS_DETAILS.effectiveDate,
+  lastUpdated: TERMS_DETAILS.lastUpdated,
 };
 
 export const TERMS: TermsBlock[] = [
@@ -1029,15 +1032,15 @@ export const TERMS: TermsBlock[] = [
   },
   {
     "type": "p",
-    "text": "Official Email: [Insert Support Email]"
+    "text": `Official Email: ${TERMS_DETAILS.supportEmail}`
   },
   {
     "type": "p",
-    "text": "Privacy Contact: [Insert Privacy Email]"
+    "text": `Privacy Contact: ${TERMS_DETAILS.privacyEmail}`
   },
   {
     "type": "p",
-    "text": "Website: [Insert Official Website URL]"
+    "text": `Website: ${TERMS_DETAILS.websiteUrl}`
   },
   {
     "type": "part",

@@ -1,33 +1,46 @@
-# LOTUS website (Next.js)
+# LOTUS — Spiritual Social Community
 
-Five screens built from the LOTUS designs, using Next.js 15 (App Router) and TypeScript.
+CONNECT → LEARN → PRACTICE → GROW
 
-| Route             | Screen                                   |
-| ----------------- | ---------------------------------------- |
-| `/`               | Get Started (Login / Sign up)            |
-| `/login`          | Welcome Back! (login)                    |
-| `/signup`         | Sign up – Step 1 (account details)       |
-| `/signup/details` | Sign up – Step 2 (personal details)      |
-| `/signup/terms`   | Almost done! – Step 3 (community rules)  |
+One Next.js 15 (App Router) + TypeScript + Supabase project: the original landing, login and sign-up screens, the Newsfeed and Profile, the whole member website, the Content Creator approval system and the backend, all in this folder.
 
-## Run it
+| Document | What's in it |
+|---|---|
+| [DEPLOYMENT.md](DEPLOYMENT.md) | **Start here.** Supabase setup (new or existing project), SQL order, storage, auth settings, first admin, environment variables, deploy and the production checklist |
+| [FINAL_REPORT.md](FINAL_REPORT.md) | What was integrated, what changed in this final stage, test results, known limitations |
+| [BACKEND.md](BACKEND.md) | Security rules, RLS, RPCs, server routes, error contract, database tests |
+| [FRONTEND.md](FRONTEND.md) | Routes, layout and responsive behaviour |
+| [CREATOR_APPLICATIONS.md](CREATOR_APPLICATIONS.md) | Content Creator application and approval workflow |
+| [.env.example](.env.example) | Every environment variable, with what it does |
+
+## Run it locally
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000
-# production
-npm run build && npm start
+npm ci
+cp .env.example .env.local     # fill in the two NEXT_PUBLIC_SUPABASE_* values at least
+npm run dev                    # http://localhost:3000
 ```
 
-## Notes
+## Checks
 
-- **One screen, no scrolling.** The layout is drawn on a 1920 × 1000 canvas and scales to the
-  window (see the top of `app/globals.css`), so every screen fits any desktop or laptop window.
-- **Terms & Privacy Policy window.** `components/TermsModal.tsx` shows the full text from
-  `LOTUS_Terms_of_Service_and_Privacy_Policy.docx` (stored in `content/terms.ts`). It opens from
-  the "Terms of Service" / "Privacy Policy" links on the landing page and from both
-  "Terms & Privacy Policy" links on step 3.
-- **Step 3 rules box** uses the text from `Welcome to LOTUS.docx` (`content/communityRules.ts`).
-- **Backend:** login, sign-up and social buttons are front-end only. Look for `TODO` comments
-  in `app/login/page.tsx` and `app/signup/terms/page.tsx` to connect your API.
-- Fill in `[Insert Date]`, support e-mail and website placeholders in `content/terms.ts`.
+```bash
+npm run typecheck
+npm run lint
+npm run test:unit
+LOTUS_TEST_PG_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:db   # local/throwaway Postgres only
+npm run build                  # needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY set
+```
+
+## Where things are
+
+| Folder | Contents |
+|---|---|
+| `app/` | Routes. Public: `/`, `/login`, `/signup/*`, `/forgot-password`, `/reset-password`, `/terms`, `/privacy`, `/auth/confirm`. Members (in `app/(app)`): feed, profile, groups (Communities), reels, marketplace, notifications, messenger, vedic-calendar, daily-activity, feedback, lotus-ai, donate, settings, lotus-vr, admin, creator. Server routes in `app/api`. |
+| `components/` | Auth screens' shared pieces, the app shell (header, sidebar, right rail), posts, creator, shared UI states |
+| `modules/` | One folder per feature screen |
+| `lib/lotus/` | The data layer: `api.ts` (interface), `supabaseApi.ts` (Supabase implementation), types, validation, errors |
+| `lib/server/` | Server-only code (service-role client, account deletion, cleanup) |
+| `utils/supabase/` | Supabase browser/server clients and the session middleware |
+| `supabase/migrations/` | All SQL, run in file-name order (see DEPLOYMENT.md) |
+| `tests/` | Unit tests and database (RLS) tests |
+| `content/` | Terms & Privacy and community rules text |

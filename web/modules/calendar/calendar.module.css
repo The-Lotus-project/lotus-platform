@@ -1,0 +1,181 @@
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-bottom: 1.6rem;
+}
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.monthLabel {
+  min-width: 16rem;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28rem;
+  gap: 2rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.weekday {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+}
+.blank {
+  min-height: 8.4rem;
+}
+.day {
+  min-height: 8.4rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border-radius: 1rem;
+  border: 0.1rem solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  text-align: left;
+  font-size: 1.4rem;
+}
+.day > span {
+  font-weight: 600;
+}
+.day:hover {
+  border-color: #f2c9a8;
+}
+.day:focus-visible {
+  outline: 0.25rem solid var(--o);
+}
+.dayToday > span {
+  color: #fff;
+  background: var(--o);
+  border-radius: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+}
+.daySel {
+  border-color: var(--o);
+  background: var(--o-soft);
+}
+.chip {
+  font-style: normal;
+  font-size: 1.1rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--o);
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more {
+  font-style: normal;
+  font-size: 1.1rem;
+  color: var(--o);
+  font-weight: 600;
+}
+.dayPanel {
+  border-left: 0.1rem solid var(--line);
+  padding-left: 2rem;
+  min-width: 0;
+}
+.link {
+  color: var(--o);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 1.2rem 0.4rem;
+  text-align: left;
+  border-bottom: 0.1rem solid var(--line);
+}
+.eventRow:hover b {
+  color: var(--o);
+}
+.eventRow:focus-visible {
+  outline: 0.25rem solid var(--o);
+}
+.eventRow small {
+  display: flex !important;
+  align-items: center;
+  gap: 0.4rem;
+}
+.thumb {
+  width: 6rem;
+  height: 5.2rem;
+  border-radius: 1rem;
+  object-fit: cover;
+  flex: none;
+}
+.thumbEmpty {
+  display: grid;
+  place-items: center;
+  background: var(--o-soft);
+  color: var(--o);
+  font-size: 2.2rem;
+}
+.date {
+  flex: none;
+  width: 5.2rem;
+  height: 6rem;
+  border-radius: 1rem;
+  border: 0.1rem solid #eee;
+  border-top: 0.3rem solid var(--o);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.date b {
+  font-size: 2rem;
+  line-height: 1;
+}
+.date small {
+  font-size: 1.05rem;
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayPanel {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 0.1rem solid var(--line);
+    padding-top: 1.6rem;
+  }
+}
+@media (max-width: 600px) {
+  .day,
+  .blank {
+    min-height: 5.2rem;
+  }
+  .chip {
+    font-size: 0;
+    height: 0.6rem;
+    padding: 0;
+  }
+  .more {
+    display: none;
+  }
+}
