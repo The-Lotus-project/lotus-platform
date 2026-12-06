@@ -11,6 +11,7 @@ import {
   CloseIcon,
   FlagIcon,
   GearIcon,
+  GlobeIcon,
   LogoutIcon,
   MenuIcon,
   UsersIcon,
@@ -23,12 +24,13 @@ import styles from './adminShell.module.css';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** The six Admin Panel sections. Nothing else is listed (no empty or future modules). */
+/** The Admin Panel sections. Nothing else is listed (no empty or future modules). */
 export const ADMIN_NAV: { href: string; label: string; Icon: Icon }[] = [
   { href: '/admin', label: 'Dashboard', Icon: ChartIcon },
   { href: '/admin/members', label: 'Members', Icon: UsersIcon },
   { href: '/admin/content', label: 'Content', Icon: FlagIcon },
   { href: '/admin/creator-applications', label: 'Creator Applications', Icon: CheckCircleIcon },
+  { href: '/admin/right-sidebar', label: 'Right Sidebar', Icon: GlobeIcon },
   { href: '/admin/settings', label: 'Website Settings', Icon: GearIcon },
   { href: '/admin/audit-logs', label: 'Audit Logs', Icon: ClockIcon },
 ];

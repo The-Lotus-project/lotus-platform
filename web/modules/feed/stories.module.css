@@ -1,5 +1,5 @@
 .card {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
   padding: 1.6rem 2rem 2rem;
@@ -7,7 +7,7 @@
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: #333;
+  color: var(--text-strong, #333);
   margin-bottom: 1.2rem;
 }
 .wrap {
@@ -66,7 +66,7 @@
   z-index: 1;
   padding: 0.3rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 0 0 0.3rem #35c7a0;
   display: flex;
 }
@@ -85,7 +85,7 @@
   font-size: 2.6rem;
 }
 .add:hover .plus {
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .name {
   position: absolute;
@@ -137,7 +137,7 @@
   place-items: center;
   font-size: 2.2rem;
   box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.2);
-  border: 0.3rem solid #fff;
+  border: 0.3rem solid var(--surface, #fff);
 }
 .arrowLeft {
   right: auto;
@@ -193,7 +193,7 @@
   display: block;
   height: 100%;
   width: 0;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .barDone {
   width: 100% !important;
@@ -257,7 +257,7 @@
   height: 4rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.85);
-  color: #222;
+  color: var(--text-strong, #222);
   display: grid;
   place-items: center;
   font-size: 2rem;
@@ -288,11 +288,11 @@
   max-height: 36rem;
   object-fit: contain;
   border-radius: 1.4rem;
-  background: #f4f4f4;
+  background: var(--surface-2, #f4f4f4);
 }
 .pick {
   padding: 4rem 2rem;
-  border: 0.15rem dashed #f2c9a8;
+  border: 0.15rem dashed var(--o-line, #f2c9a8);
   border-radius: 1.6rem;
   color: var(--o);
   font-size: 1.6rem;
@@ -308,7 +308,7 @@
 .captionField input {
   height: 4.4rem;
   padding: 0 1.4rem;
-  border: 0.1rem solid #dedede;
+  border: 0.1rem solid var(--input-line, #dedede);
   border-radius: 1rem;
   font-size: 1.5rem;
   font-weight: 400;
@@ -341,8 +341,8 @@
   opacity: 0.5;
 }
 .ghostBtn {
-  border: 0.15rem solid #f2c9a8;
-  color: #555;
+  border: 0.15rem solid var(--o-line, #f2c9a8);
+  color: var(--text-soft, #555);
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton,
@@ -375,11 +375,11 @@
   padding: 1.2rem 1.4rem;
   border-radius: 1.2rem;
   background: rgba(255, 255, 255, 0.97);
-  color: #222;
+  color: var(--text-strong, #222);
   font-size: 1.4rem;
 }
 .viewers small {
-  color: #777;
+  color: var(--text-faint, #777);
   margin-left: auto;
 }
 .viewers > button {

@@ -21,8 +21,8 @@
 .chip {
   padding: 0.9rem 1.4rem;
   border-radius: 1.4rem;
-  border: 0.1rem solid #f2c9a8;
-  background: #fffaf6;
+  border: 0.1rem solid var(--o-line, #f2c9a8);
+  background: var(--surface-2, #fffaf6);
   font-size: 1.4rem;
   text-align: left;
 }
@@ -56,7 +56,7 @@
   max-width: min(62rem, 85%);
   padding: 1.2rem 1.6rem;
   border-radius: 1.6rem;
-  background: #f6f4f2;
+  background: var(--surface-2, #f6f4f2);
   font-size: 1.5rem;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -78,7 +78,7 @@
 .input {
   width: 100%;
   padding: 1.2rem 1.4rem;
-  border: 0.1rem solid #dedede;
+  border: 0.1rem solid var(--input-line, #dedede);
   border-radius: 1.4rem;
   font-size: 1.5rem;
   resize: vertical;

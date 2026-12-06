@@ -14,6 +14,12 @@ html:has([data-lotus-app]) body {
   background: #f4f4f4;
 }
 
+/* Dark Mode (Settings): chosen per browser, applied before the first paint. */
+html[data-theme='dark']:has([data-lotus-app]) body {
+  background: #111315;
+  color-scheme: dark;
+}
+
 /* Design tokens shared by every signed-in module (shell, pages, dialogs). */
 [data-lotus-app] {
   --o: #f47b20;
@@ -26,13 +32,50 @@ html:has([data-lotus-app]) body {
   --danger: #c62828;
   --ok: #2e7d32;
   --radius: 2rem;
-  --header-h: 8.8rem;
+  --header-h: 7rem;
   color: var(--ink);
+}
+
+html[data-theme='dark'] [data-lotus-app] {
+  --o-soft: rgba(244, 123, 32, 0.16);
+  --o-soft-2: rgba(244, 123, 32, 0.12);
+  --o-soft-hover: rgba(244, 123, 32, 0.26);
+  --o-line: rgba(244, 123, 32, 0.45);
+  --o-ink: #ffb27a;
+  --ink: #f1f1f1;
+  --text: #d0d0d0;
+  --text-strong: #e8e8e8;
+  --text-soft: #bdbdbd;
+  --text-faint: #9c9c9c;
+  --muted: #a3a3a3;
+  --surface: #1b1d20;
+  --surface-2: #24272b;
+  --surface-3: #2c3034;
+  --card: #1b1d20;
+  --line: #2f3337;
+  --line-2: #2f3337;
+  --input-line: #3c4146;
+  --danger: #ef5350;
+  --danger-soft: rgba(239, 83, 80, 0.16);
+  --danger-line: rgba(239, 83, 80, 0.45);
+  --danger-ink: #ffb4b2;
+  --ok: #66bb6a;
+  --ok-soft: rgba(102, 187, 106, 0.16);
+  --ok-line: rgba(102, 187, 106, 0.45);
+  --ok-ink: #b9e6bb;
+  --notice-bg: #24272b;
+  --notice-line: #3c4146;
+  --notice-ink: #e8e8e8;
+  --skeleton-a: #24272b;
+  --skeleton-b: #2f3337;
+  --spinner-track: rgba(244, 123, 32, 0.2);
+  --btn-shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
 }
 
 @media (max-width: 900px) {
   [data-lotus-app] {
-    --header-h: 6.4rem;
+    --header-h: 5.6rem;
   }
 }
 

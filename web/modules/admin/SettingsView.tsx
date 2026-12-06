@@ -103,10 +103,6 @@ export default function SettingsView() {
             <span>Social sign-in</span>
             <span>{process.env.NEXT_PUBLIC_AUTH_PROVIDERS?.trim() ? process.env.NEXT_PUBLIC_AUTH_PROVIDERS : 'Off (email and password only)'}</span>
           </div>
-          <div className={panel.settingRow}>
-            <span>Donations page</span>
-            <span>{process.env.NEXT_PUBLIC_DONATION_URL?.trim() ? 'On (hands off to your donation provider)' : 'Off'}</span>
-          </div>
         </div>
         <p className={ui.hint} style={{ marginTop: '1.2rem' }}>
           These come from the hosting settings (Vercel environment variables) and are shown here for reference.

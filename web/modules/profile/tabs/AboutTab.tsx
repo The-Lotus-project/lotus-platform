@@ -1,16 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import type { Profile } from '@/lib/lotus';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { compactNumber, type Community, type Profile } from '@/lib/lotus';
 import { ClockIcon, MailIcon, PinIcon, UserIcon, UsersIcon } from '@/components/app/AppIcons';
-import EditProfileModal from '../modals/EditProfileModal';
+import { useSession } from '@/components/app/SessionProvider';
+import ProfileEditor, { type EditorSection } from '../modals/ProfileEditor';
 import ProfilePosts from '../sections/ProfilePosts';
 import SkillsCertificates from '../sections/SkillsCertificates';
 import styles from '../profile.module.css';
 
-/** About tab: Basic Info, Skills & Certificates, then the member's posts right below. */
+/** About tab: Basic Info, Skills & Certificates, Communities, then the member's posts right below. */
 export default function AboutTab({ profile, isMe, onUpdated }: { profile: Profile; isMe: boolean; onUpdated: (p: Profile) => void }) {
-  const [editing, setEditing] = useState(false);
+  const { api } = useSession();
+  const [editing, setEditing] = useState<EditorSection | null>(null);
+  // Communities this member belongs to (only those you are allowed to see).
+  const [comms, setComms] = useState<Community[]>([]);
+  useEffect(() => {
+    api.listMemberCommunities(profile.id).then(setComms).catch(() => setComms([]));
+  }, [api, profile.id, editing]);
   const joined = new Date(profile.joinedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const fields = [
@@ -29,7 +37,7 @@ export default function AboutTab({ profile, isMe, onUpdated }: { profile: Profil
           <div className={styles.cardHead}>
             <h2 id="basic-info">Basic Info</h2>
             {isMe && (
-              <button type="button" onClick={() => setEditing(true)}>
+              <button type="button" onClick={() => setEditing('basic')}>
                 Edit
               </button>
             )}
@@ -47,9 +55,44 @@ export default function AboutTab({ profile, isMe, onUpdated }: { profile: Profil
         <SkillsCertificates profile={profile} isMe={isMe} />
       </div>
 
+      {(comms.length > 0 || isMe) && (
+        <section className={styles.panel} aria-labelledby="member-comms">
+          <div className={styles.cardHead}>
+            <h2 id="member-comms">Communities</h2>
+            {isMe && (
+              <button type="button" onClick={() => setEditing('communities')}>
+                Add
+              </button>
+            )}
+          </div>
+          {comms.length === 0 ? (
+            <p className={styles.emptySmall}>You have not added a community yet.</p>
+          ) : (
+            <div className={styles.aboutComms}>
+              {comms.map((c) => (
+                <Link key={c.id} href={`/groups/${c.id}`} className={styles.commRow}>
+                  {c.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.imageUrl} alt="" />
+                  ) : (
+                    <span className={styles.commNoImg} aria-hidden>
+                      <UsersIcon />
+                    </span>
+                  )}
+                  <span className={styles.commText}>
+                    <b>{c.name}</b>
+                    <small>{compactNumber(c.memberCount)} Members</small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       <ProfilePosts profile={profile} />
 
-      {editing && <EditProfileModal profile={profile} section="basic" onClose={() => setEditing(false)} onSaved={(p) => (onUpdated(p), setEditing(false))} />}
+      {editing && <ProfileEditor profile={profile} initial={editing} onClose={() => setEditing(null)} onSaved={onUpdated} />}
     </>
   );
 }

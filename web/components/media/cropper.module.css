@@ -1,0 +1,103 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.help {
+  font-size: 1.4rem;
+  color: var(--muted, #767676);
+}
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: #111;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.frame:active {
+  cursor: grabbing;
+}
+.frame:focus-visible {
+  outline: 0.25rem solid var(--o, #f47b20);
+  outline-offset: 0.2rem;
+}
+.frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.roundFrame {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+.mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text, #444);
+}
+.zoom input {
+  flex: 1;
+  accent-color: var(--o, #f47b20);
+  min-height: 3.2rem;
+}
+.preview {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: cover;
+  border-radius: 1.2rem;
+  border: 1px solid var(--line, #ececec);
+}
+.preview.round {
+  width: min(28rem, 100%);
+  margin: 0 auto;
+  border-radius: 50%;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.primary,
+.ghost {
+  height: 4.2rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+.primary {
+  background: var(--o, #f47b20);
+  color: #fff;
+  border: 0;
+}
+.primary:disabled,
+.ghost:disabled {
+  opacity: 0.5;
+}
+.ghost {
+  background: var(--surface, #fff);
+  color: var(--ink, #1a1a1a);
+  border: 1px solid var(--line, #ececec);
+}
+.error {
+  color: var(--danger, #c62828);
+  font-size: 1.4rem;
+}

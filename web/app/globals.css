@@ -85,8 +85,21 @@ a {
 }
 
 .hero-logo {
-  width: 17.5rem;
-  height: 17.5rem;
+  width: auto;
+  height: 26rem;
+}
+
+.hero-brand-tagline {
+  margin-top: 1.4rem;
+  font-size: 2.4rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--orange);
+}
+
+/* Logo above the card on phones, where the left column is hidden. */
+.mobile-brand {
+  display: none;
 }
 
 .hero-wordmark {
@@ -829,6 +842,23 @@ a {
   .hero,
   .divider {
     display: none;
+  }
+
+  .mobile-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 2.4rem 0 1.6rem;
+  }
+
+  .mobile-brand img {
+    width: auto;
+    height: 12rem;
+  }
+
+  .mobile-brand .hero-brand-tagline {
+    margin-top: 0.8rem;
+    font-size: 2rem;
   }
 
   .card-col {

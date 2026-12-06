@@ -57,6 +57,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       '20261204000000_final_integration.sql',
       '20261205000000_backfill_member_profiles.sql',
       '20261206000000_admin_panel.sql',
+      '20261207000000_ui_update.sql',
     ]);
     const { readFileSync } = await import('node:fs');
     const path = await import('node:path');

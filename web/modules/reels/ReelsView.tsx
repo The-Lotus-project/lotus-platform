@@ -3,12 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { compactNumber, timeAgo, type Reel } from '@/lib/lotus';
-import { FlagIcon, HeartIcon, MuteIcon, PlusIcon, ReelsIcon, ShareIcon, TrashIcon, VolumeIcon } from '@/components/app/AppIcons';
+import { FlagIcon, HeartIcon, MuteIcon, ReelsIcon, ShareIcon, TrashIcon, VolumeIcon } from '@/components/app/AppIcons';
 import ReportModal from '@/components/moderation/ReportModal';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
-import CreateGate from '@/components/creator/CreateGate';
 import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
@@ -19,24 +18,16 @@ const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
 /** Short devotional videos. Approved Content Creators can publish; everyone can watch, like and share. */
 export default function ReelsView() {
-  const { api, me, notify, creator, refreshCreator } = useSession();
+  const { api, me, notify, postsVersion } = useSession();
   const params = useSearchParams();
   const focus = params.get('r');
-  const reels = useLoad(() => api.listReels(), [api]);
-  const [uploading, setUploading] = useState(false);
-  const [applying, setApplying] = useState(false);
+  const reels = useLoad(() => api.listReels(), [api, postsVersion]);
 
   const ordered = (() => {
     const list = reels.data ?? [];
     const f = list.find((r) => r.id === focus);
     return f ? [f, ...list.filter((r) => r.id !== focus)] : list;
   })();
-
-  const create = async () => {
-    const access = creator ?? (await refreshCreator().catch(() => null));
-    if (access?.canPublish) setUploading(true);
-    else setApplying(true);
-  };
 
   const like = async (r: Reel) => {
     const next = !r.liked;
@@ -79,17 +70,12 @@ export default function ReelsView() {
         eyebrow="Learn"
         title="Reels"
         subtitle="Short kirtans, classes and moments of seva from the community."
-        actions={
-          <button type="button" className={ui.btn} onClick={create}>
-            <PlusIcon /> Create reel
-          </button>
-        }
       />
       {reels.loading && <div className={ui.card}><Loading label="Loading reels" /></div>}
       {reels.error && <div className={ui.card}><ErrorState message={reels.error} onRetry={reels.reload} /></div>}
       {!reels.loading && !reels.error && ordered.length === 0 && (
         <div className={ui.card}>
-          <EmptyState icon={<ReelsIcon />} title="No reels yet" text="Approved Content Creators can share the first short video." action={{ label: 'Create reel', onClick: create }} />
+          <EmptyState icon={<ReelsIcon />} title="No reels yet" text="Approved Content Creators can share the first short video from the + button at the top." />
         </div>
       )}
       <div className={styles.feed}>
@@ -98,8 +84,6 @@ export default function ReelsView() {
         ))}
       </div>
 
-      {uploading && <UploadReelModal onClose={() => setUploading(false)} onDone={() => (setUploading(false), reels.reload())} />}
-      {applying && <CreateGate onClose={() => setApplying(false)} onCreated={() => setApplying(false)} />}
     </div>
   );
 }
@@ -194,7 +178,8 @@ function ReelCard({ reel, mine, onLike, onShare, onDelete }: { reel: Reel; mine:
   );
 }
 
-function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/** New reel. Opened from the + button (Create → Reel) for approved Content Creators. */
+export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { api, notify } = useSession();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);

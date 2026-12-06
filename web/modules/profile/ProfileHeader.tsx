@@ -3,15 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FriendStatus, Profile } from '@/lib/lotus';
-import { BanIcon, CameraIcon, ChatIcon, DotsIcon, FlagIcon, GearIcon, PenIcon, UserPlusIcon, VerifiedIcon } from '@/components/app/AppIcons';
+import { BanIcon, CameraIcon, ChatIcon, DotsIcon, FlagIcon, GearIcon, LinkIcon, PenIcon, UserPlusIcon, VerifiedIcon } from '@/components/app/AppIcons';
+import Modal from '@/components/app/Modal';
+import ImageCropper from '@/components/media/ImageCropper';
 import { useSession } from '@/components/app/SessionProvider';
 import ReportModal from '@/components/moderation/ReportModal';
-import EditProfileModal from './modals/EditProfileModal';
+import ProfileEditor from './modals/ProfileEditor';
 import styles from './profile.module.css';
 
 const MAX_MB = 8;
 
-/** Cover photo, profile photo, name, bio and the Edit Profile / friend buttons. */
+/** Cover photo, profile photo, name, bio, links and the edit icon / Soulmate buttons. */
 export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: Profile; isMe: boolean; onUpdated: (p: Profile) => void }) {
   const { api, notify, creator } = useSession();
   const [editing, setEditing] = useState(false);
@@ -20,6 +22,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
   const [reporting, setReporting] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [uploading, setUploading] = useState<'avatar' | 'cover' | null>(null);
+  const [cropping, setCropping] = useState<{ kind: 'avatar' | 'cover'; file: File } | null>(null);
   const [friend, setFriend] = useState<FriendStatus>('self');
   const avatarInput = useRef<HTMLInputElement>(null);
   const coverInput = useRef<HTMLInputElement>(null);
@@ -44,7 +47,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
 
   const toggleBlock = async () => {
     setMenu(false);
-    if (!blocked && !window.confirm(`Block ${profile.fullName}? You will no longer see each other's posts or stories, they cannot message you, and any friendship ends.`)) return;
+    if (!blocked && !window.confirm(`Block ${profile.fullName}? You will no longer see each other's posts or stories, they cannot message you, and any Soulmate connection ends.`)) return;
     try {
       if (blocked) await api.unblockMember(profile.id);
       else await api.blockMember(profile.id);
@@ -67,16 +70,24 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
     }
   };
 
-  const upload = async (kind: 'avatar' | 'cover', file: File | undefined) => {
+  // Pick a picture, then crop / position it and see a preview before it is uploaded.
+  const pick = (kind: 'avatar' | 'cover', input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) return notify('Please choose an image file.', 'error');
     if (file.size > MAX_MB * 1024 * 1024) return notify(`Images must be ${MAX_MB} MB or smaller.`, 'error');
+    setCropping({ kind, file });
+  };
+
+  const upload = async (kind: 'avatar' | 'cover', file: File) => {
     setUploading(kind);
     try {
       const url = await api.uploadImage(kind === 'avatar' ? 'avatars' : 'covers', file);
       const p = await api.updateProfile(kind === 'avatar' ? { avatarUrl: url } : { coverUrl: url });
       onUpdated(p);
       notify(kind === 'avatar' ? 'Profile photo updated.' : 'Cover photo updated.');
+      setCropping(null);
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Upload failed.', 'error');
     } finally {
@@ -89,13 +100,13 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
       if (friend === 'none') {
         await api.sendFriendRequest(profile.id);
         setFriend('request_sent');
-        notify('Friend request sent.');
+        notify('Soulmate request sent.');
       } else if (friend === 'request_received') {
         await api.respondFriendRequest(profile.id, true);
         setFriend('friends');
-        notify(`You and ${profile.fullName} are now friends.`);
+        notify(`You and ${profile.fullName} are now Soulmates.`);
       } else if (friend === 'request_sent' || friend === 'friends') {
-        const msg = friend === 'friends' ? `Remove ${profile.fullName} from your friends?` : 'Cancel your friend request?';
+        const msg = friend === 'friends' ? `Remove ${profile.fullName} from your Soulmates?` : 'Cancel your Soulmate request?';
         if (!window.confirm(msg)) return;
         await api.removeFriend(profile.id);
         setFriend('none');
@@ -105,8 +116,8 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
     }
   };
 
-  const friendLabel = { none: 'Add Friend', request_sent: 'Request Sent', request_received: 'Accept Request', friends: 'Friends', self: '' }[friend];
-  const site = profile.website.trim();
+  const friendLabel = { none: 'Add Soulmate', request_sent: 'Request Sent', request_received: 'Accept Request', friends: 'Soulmates', self: '' }[friend];
+  const links = (profile.links.length ? profile.links : [profile.website]).map((l) => l.trim()).filter(Boolean);
 
   return (
     <>
@@ -159,17 +170,21 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
           )}
         </p>
         {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
-        {site && (
-          <a className={styles.site} href={/^https?:\/\//.test(site) ? site : `https://${site}`} target="_blank" rel="noopener noreferrer">
-            {site.replace(/^https?:\/\//, '')}
-          </a>
+        {links.length > 0 && (
+          <p className={styles.links} aria-label="Links">
+            {links.map((l) => (
+              <a key={l} className={styles.site} href={/^https?:\/\//.test(l) ? l : `https://${l}`} target="_blank" rel="noopener noreferrer">
+                <LinkIcon aria-hidden /> {l.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              </a>
+            ))}
+          </p>
         )}
 
         <div className={styles.headBtns}>
           {isMe ? (
             <>
-              <button type="button" className={styles.btnPrimary} onClick={() => setEditing(true)}>
-                <PenIcon /> Edit Profile
+              <button type="button" className={styles.btnGhost} onClick={() => setEditing(true)} aria-label="Edit profile" title="Edit profile">
+                <PenIcon />
               </button>
               <Link href="/settings" className={styles.btnGhost} aria-label="Settings" title="Settings">
                 <GearIcon />
@@ -214,11 +229,24 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
         </div>
       </div>
 
-      <input ref={avatarInput} type="file" accept="image/*" hidden onChange={(e) => upload('avatar', e.target.files?.[0])} />
-      <input ref={coverInput} type="file" accept="image/*" hidden onChange={(e) => upload('cover', e.target.files?.[0])} />
+      <input ref={avatarInput} type="file" accept="image/*" hidden onChange={(e) => pick('avatar', e.target)} />
+      <input ref={coverInput} type="file" accept="image/*" hidden onChange={(e) => pick('cover', e.target)} />
 
       {reporting && <ReportModal targetType="profile" targetId={profile.id} onClose={() => setReporting(false)} />}
-      {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} onSaved={(p) => (onUpdated(p), setEditing(false))} />}
+      {editing && <ProfileEditor profile={profile} onClose={() => setEditing(false)} onSaved={onUpdated} />}
+      {cropping && (
+        <Modal title={cropping.kind === 'avatar' ? 'Profile photo' : 'Cover photo'} onClose={() => !uploading && setCropping(null)} wide>
+          <ImageCropper
+            file={cropping.file}
+            aspect={cropping.kind === 'avatar' ? 1 : 4}
+            outputWidth={cropping.kind === 'avatar' ? 600 : 1600}
+            round={cropping.kind === 'avatar'}
+            busy={uploading !== null}
+            onCancel={() => setCropping(null)}
+            onConfirm={(f) => upload(cropping.kind, f)}
+          />
+        </Modal>
+      )}
     </>
   );
 }

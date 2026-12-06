@@ -43,6 +43,7 @@ export function isAlwaysOpen(path: string): boolean {
     path === '/admin/login' ||
     path === '/admin/access-denied' ||
     path === '/auth/confirm' ||
+    path === '/manifest.webmanifest' ||
     path.startsWith('/api/cron/')
   );
 }

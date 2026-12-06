@@ -13,6 +13,9 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import styles from './messenger.module.css';
 
+/** Suggested greetings: a tap puts the words in the message box; nothing is sent until you press Send. */
+const GREETINGS = ['Hare Krishna', 'Ram Ram', 'Radhe Radhe', 'Horibol', 'Jai Jagannath', 'Hari Om', 'Namaste'];
+
 // New messages arrive in realtime; this slower check is a safety net (and refreshes attachment links).
 const POLL_MS = 30_000;
 
@@ -131,6 +134,7 @@ function Thread({ conv, about, onActivity }: { conv: Conversation; about: string
   const [reporting, setReporting] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const lastSeen = useRef<string | null>(null);
   const firstLoad = useRef(true);
   const stickToBottom = useRef(true);
@@ -303,11 +307,27 @@ function Thread({ conv, about, onActivity }: { conv: Conversation; about: string
             </button>
           </span>
         )}
+        <div className={styles.greetings} role="group" aria-label="Suggested greetings">
+          {GREETINGS.map((g) => (
+            <button
+              key={g}
+              type="button"
+              className={styles.greeting}
+              onClick={() => {
+                setText((cur) => (cur.trim() ? `${cur.replace(/\s+$/, '')} ${g}` : g));
+                input.current?.focus();
+              }}
+            >
+              {g}
+            </button>
+          ))}
+        </div>
         <div className={styles.composeRow}>
           <button type="button" className={ui.iconBtn} onClick={() => fileInput.current?.click()} aria-label="Attach a photo">
             <ImageIcon />
           </button>
           <textarea
+            ref={input}
             className={styles.composeInput}
             value={text}
             rows={1}

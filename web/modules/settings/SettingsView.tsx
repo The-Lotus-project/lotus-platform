@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CREATOR_STATUS_LABELS } from '@/lib/lotus';
 import { LockIcon, LogoutIcon, MailIcon, PenIcon, ShieldIcon, UserIcon } from '@/components/app/AppIcons';
+import LogoutConfirm from '@/components/app/LogoutConfirm';
+import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { Notice, PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
-import EditProfileModal from '@/modules/profile/modals/EditProfileModal';
+import ProfileEditor from '@/modules/profile/modals/ProfileEditor';
 import { BlockedSection, DeleteAccountSection, PreferencesSection } from './PrivacySections';
 import styles from './settings.module.css';
 
@@ -20,13 +22,16 @@ const MIN_PASSWORD = 8;
  * the legal documents and account deletion.
  */
 export default function SettingsView() {
-  const { api, me, setMe, notify, creator } = useSession();
-  const router = useRouter();
+  const { me, setMe, creator } = useSession();
   const [editing, setEditing] = useState(false);
+  const t = useT();
 
   return (
     <div className={ui.page}>
-      <PageHeader eyebrow="Account" title="Settings" subtitle="Manage your profile, sign-in details and sessions." />
+      <Link href="/settings" className={styles.back}>
+        ← {t('Settings')}
+      </Link>
+      <PageHeader eyebrow="Settings" title="General Settings" subtitle="Manage your profile, sign-in details and sessions." />
 
       <section className={ui.card} aria-labelledby="s-profile">
         <SectionHead id="s-profile" icon={<UserIcon />} title="Profile" text="How other devotees see you." />
@@ -77,7 +82,7 @@ export default function SettingsView() {
         )}
         {creator?.isAdmin && (
           <Link href="/admin" className={ui.btnGhost} style={{ marginTop: '1.2rem' }}>
-            Open Admin Dashboard
+            Open Admin Panel
           </Link>
         )}
       </section>
@@ -85,22 +90,52 @@ export default function SettingsView() {
       <PreferencesSection />
       <BlockedSection />
 
-      <section className={ui.card} aria-labelledby="s-sessions">
+      <SessionsSection />
+
+      <section className={ui.card} aria-labelledby="s-legal">
+        <SectionHead id="s-legal" icon={<LockIcon />} title="Privacy & terms" text="How LOTUS uses and protects your information." />
+        <div className={ui.row}>
+          <Link href="/terms" className={ui.btnGhost}>
+            Terms of Service & Privacy Policy
+          </Link>
+          <Link href="/feedback" className={ui.btnGhost}>
+            Ask a question or report a problem
+          </Link>
+        </div>
+      </section>
+
+      <DeleteAccountSection />
+
+      {editing && (
+        <ProfileEditor profile={me} initial="basic" onClose={() => setEditing(false)} onSaved={setMe} />
+      )}
+    </div>
+  );
+}
+
+/** This device / every device. Used in General Settings and in Security & Privacy. */
+export function SessionsSection() {
+  const { api, notify } = useSession();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState<'ask' | 'busy' | null>(null);
+
+  const logout = async () => {
+    setLoggingOut('busy');
+    try {
+      await api.signOut();
+      router.replace('/login');
+      router.refresh();
+    } catch (e) {
+      setLoggingOut('ask');
+      notify(e instanceof Error ? e.message : 'Could not log out.', 'error');
+    }
+  };
+
+  return (
+    <section className={ui.card} aria-labelledby="s-sessions">
         <SectionHead id="s-sessions" icon={<LogoutIcon />} title="Sessions" text="Sign out here, or on every device where you are signed in." />
         <div className={ui.row}>
-          <button
-            type="button"
-            className={ui.btnGhost}
-            onClick={async () => {
-              try {
-                await api.signOut();
-                router.replace('/login');
-                router.refresh();
-              } catch (e) {
-                notify(e instanceof Error ? e.message : 'Could not log out.', 'error');
-              }
-            }}
-          >
+          <button type="button" className={ui.btnGhost} onClick={() => setLoggingOut('ask')}>
             Log out of this device
           </button>
           <button
@@ -120,38 +155,12 @@ export default function SettingsView() {
             Log out everywhere
           </button>
         </div>
-      </section>
-
-      <section className={ui.card} aria-labelledby="s-legal">
-        <SectionHead id="s-legal" icon={<LockIcon />} title="Privacy & terms" text="How LOTUS uses and protects your information." />
-        <div className={ui.row}>
-          <Link href="/terms" className={ui.btnGhost}>
-            Terms of Service & Privacy Policy
-          </Link>
-          <Link href="/feedback" className={ui.btnGhost}>
-            Ask a question or report a problem
-          </Link>
-        </div>
-      </section>
-
-      <DeleteAccountSection />
-
-      {editing && (
-        <EditProfileModal
-          profile={me}
-          onClose={() => setEditing(false)}
-          onSaved={(p) => {
-            setMe(p);
-            setEditing(false);
-            notify('Profile updated.');
-          }}
-        />
-      )}
-    </div>
+    {loggingOut && <LogoutConfirm busy={loggingOut === 'busy'} onCancel={() => setLoggingOut(null)} onConfirm={logout} />}
+    </section>
   );
 }
 
-function SectionHead({ id, icon, title, text }: { id: string; icon: React.ReactNode; title: string; text: string }) {
+export function SectionHead({ id, icon, title, text }: { id: string; icon: React.ReactNode; title: string; text: string }) {
   return (
     <div className={styles.head}>
       <span className={styles.icon} aria-hidden>
@@ -207,7 +216,7 @@ function EmailSection() {
   );
 }
 
-function PasswordSection() {
+export function PasswordSection() {
   const { api } = useSession();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');

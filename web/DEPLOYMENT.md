@@ -106,7 +106,6 @@ See `.env.example` for the full list. Set the variables in your host (for Vercel
 | `CRON_SECRET` | for the cleanup job | **yes**, 16+ characters |
 | `NEXT_PUBLIC_AUTH_PROVIDERS` | optional | no |
 | `ANTHROPIC_API_KEY`, `LOTUS_AI_MODEL` | optional (Lotus AI) | key is **secret** |
-| `NEXT_PUBLIC_DONATION_URL` | optional (Donate) | no |
 
 ## 6. Build and deploy (Vercel)
 

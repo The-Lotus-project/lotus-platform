@@ -15,7 +15,7 @@ import styles from './posts.module.css';
 const SUMMARY_ORDER: ReactionType[] = ['like', 'love', 'wow', 'om', 'lotus', 'namaste'];
 const AUDIENCE = {
   public: { label: 'Public', Icon: GlobeIcon },
-  friends: { label: 'Friends', Icon: UsersIcon },
+  friends: { label: 'Soulmates', Icon: UsersIcon },
   only_me: { label: 'Only me', Icon: LockIcon },
 } as const;
 
@@ -217,6 +217,10 @@ export default function PostCard({
             </button>
           ))}
         </div>
+      )}
+
+      {post.videoUrl && (
+        <video src={post.videoUrl} className={styles.postVideo} controls playsInline preload="metadata" aria-label={`Video by ${post.author.fullName}`} />
       )}
 
       <div className={compact ? styles.statsCompact : styles.stats}>

@@ -19,8 +19,11 @@ import {
   storagePath,
 } from './validation';
 import {
+  MAX_ROLES,
+  PROFILE_ROLES,
   DEFAULT_SETTINGS,
   type AnnouncementRecord,
+  type FeaturedKind,
   type AuditEntry,
   type ContentReport,
   type EventRsvp,
@@ -65,6 +68,7 @@ type ProfileRow = {
   role: string;
   location: string;
   website: string;
+  links?: string[] | null;
   marital_status?: string | null;
   is_verified: boolean;
   created_at: string;
@@ -85,6 +89,7 @@ type FeedRow = {
   reaction_counts: Partial<Record<ReactionType, number>>;
   comment_count: number;
   share_count: number;
+  video_url?: string | null;
 };
 type CreatorApplicationRow = {
   id: string;
@@ -109,7 +114,8 @@ type MiniProfile = Pick<ProfileRow, 'id' | 'username' | 'full_name' | 'avatar_ur
 
 const MINI = 'id, username, full_name, avatar_url, is_verified';
 /** Public profile columns only: never `*`, so private columns can never leak into the browser. */
-const PROFILE_COLS = 'id, username, full_name, avatar_url, cover_url, bio, role, location, website, marital_status, is_verified, created_at';
+const PROFILE_COLS_BASE = 'id, username, full_name, avatar_url, cover_url, bio, role, location, website, marital_status, is_verified, created_at';
+const PROFILE_COLS = `${PROFILE_COLS_BASE}, links`;
 const COMMENT_COLS = 'id, post_id, parent_id, content, created_at, updated_at, author_id';
 const MESSAGE_PAGE = 40;
 const SIGNED_URL_SECONDS = 60 * 60;
@@ -130,6 +136,8 @@ const toProfile = (r: ProfileRow): Profile => ({
   role: r.role,
   location: r.location,
   website: r.website,
+  // Older databases have no links column: the website then counts as the one link.
+  links: (r.links ?? []).length ? (r.links ?? []).filter(isSafeLink) : r.website ? [r.website] : [],
   maritalStatus: (r.marital_status ?? '') as Profile['maritalStatus'],
   joinedAt: r.created_at,
 });
@@ -244,6 +252,16 @@ function check<T>(res: { data: T; error: { message: string; code?: string } | nu
 const missing = (e: { code?: string; message: string } | null) =>
   !!e && (e.code === 'PGRST202' || e.code === '42883' || e.code === '42703' || e.code === 'PGRST204' || /does not exist|schema cache/i.test(e.message));
 
+/** A table that does not exist yet (its migration has not been run). */
+const tableMissing = (e: { code?: string; message: string } | null) =>
+  !!e && (e.code === '42P01' || e.code === 'PGRST205' || missing(e));
+
+/** Announcements whose dates make them live right now, in the given order. */
+function liveFirst<T extends { starts_at?: string | null; ends_at?: string | null }>(rows: T[]): T[] {
+  const now = Date.now();
+  return rows.filter((r) => (!r.starts_at || new Date(r.starts_at).getTime() <= now) && (!r.ends_at || new Date(r.ends_at).getTime() > now));
+}
+
 type CommentRow = { id: string; post_id: string; parent_id?: string | null; content: string; created_at: string; updated_at?: string | null; author_id: string };
 type NotificationRow = {
   id: string;
@@ -258,7 +276,8 @@ type NotificationRow = {
 
 const toNotification = (r: NotificationRow): NotificationItem => ({
   id: r.id,
-  text: r.text,
+  // Soulmate requests: the database stores "friend request"; members see the Soulmate name.
+  text: r.type === 'friend_request' || r.type === 'friend_accept' ? r.text.replace(/friend request/g, 'Soulmate request') : r.text,
   postId: r.post_id,
   read: r.read,
   createdAt: r.created_at,
@@ -274,6 +293,20 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     const id = data.session?.user.id;
     if (!id) throw new Error('Please log in again.');
     return id;
+  }
+
+  /** Reads one profile row; falls back to the older columns before the links column exists. */
+  async function profileRow(run: (cols: string) => PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>) {
+    const res = await run(PROFILE_COLS);
+    if (res.error && missing(res.error)) return check(await run(PROFILE_COLS_BASE));
+    return check(res);
+  }
+
+  /** Ids an administrator pinned to the right sidebar ([] until the UI update SQL has been run). */
+  async function featuredIds(kind: FeaturedKind): Promise<string[]> {
+    const res = await sb.from('featured_items').select('item_id').eq('kind', kind).order('created_at', { ascending: false }).limit(20);
+    if (tableMissing(res.error)) return [];
+    return (check(res) as { item_id: string }[]).map((r) => r.item_id);
   }
 
   /** Turns stored attachment paths into short-lived signed URLs (private bucket). */
@@ -323,6 +356,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       visibility: (r.visibility ?? 'public') as PostVisibility,
       editedAt: r.edited_at ?? null,
       isHidden: Boolean(r.is_hidden),
+      videoUrl: isSafeLink(r.video_url ?? '') ? r.video_url ?? '' : '',
     }));
   }
 
@@ -392,7 +426,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     },
 
     async getProfileById(id) {
-      const row = check(await sb.from('profiles').select(PROFILE_COLS).eq('id', id).maybeSingle()) as ProfileRow | null;
+      const row = (await profileRow((cols) => sb.from('profiles').select(cols).eq('id', id).maybeSingle())) as ProfileRow | null;
       if (!row) return null;
       const profile = toProfile(row);
       // The email is private (profile_private): only the member can read their own.
@@ -407,7 +441,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     async getProfileByUsername(username) {
       // ilike without wildcards = case-insensitive equality; escape _ and % so they match literally.
       const exact = username.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
-      const row = check(await sb.from('profiles').select(PROFILE_COLS).ilike('username', exact).maybeSingle()) as ProfileRow | null;
+      const row = (await profileRow((cols) => sb.from('profiles').select(cols).ilike('username', exact).maybeSingle())) as ProfileRow | null;
       return row ? toProfile(row) : null;
     },
     async updateProfile(patch) {
@@ -425,6 +459,19 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       if (patch.role !== undefined) row.role = optionalText(patch.role, 'Role', LIMITS.role);
       if (patch.location !== undefined) row.location = optionalText(patch.location, 'Present Address', LIMITS.presentAddress);
       if (patch.website !== undefined) row.website = normalizeWebsite(patch.website);
+      if (patch.links !== undefined) {
+        const links = patch.links.map((l) => normalizeWebsite(l)).filter(Boolean);
+        if (links.length > 5) throw new LotusError('validation', 'You can add up to 5 links.');
+        row.links = links;
+        // The first link also fills the older "website" field, which other places still read.
+        row.website = links[0] ?? '';
+      }
+      if (patch.roles !== undefined) {
+        const bad = patch.roles.find((r) => !(PROFILE_ROLES as readonly string[]).includes(r));
+        if (bad) throw new LotusError('validation', 'Please choose your role from the LOTUS list.');
+        if (patch.roles.length > MAX_ROLES) throw new LotusError('validation', `Choose up to ${MAX_ROLES} roles.`);
+        row.role = patch.roles.join(', ');
+      }
       if (patch.maritalStatus !== undefined) row.marital_status = patch.maritalStatus;
       const res = await sb.from('profiles').update(row).eq('id', uid).select('id').single();
       if (res.error?.code === '23505') throw new LotusError('conflict', 'That username is already taken.');
@@ -487,15 +534,18 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const row = check(await sb.from('post_feed').select('*').eq('id', id).maybeSingle()) as FeedRow | null;
       return row ? (await withMyReactions([row]))[0] : null;
     },
-    async createPost({ content, files, visibility = 'public' }) {
+    async createPost({ content, files, video = null, visibility = 'public' }) {
       const uid = await me();
       const text = optionalText(content, 'Your post', LIMITS.postText);
-      if (!text && !files.length) throw new LotusError('validation', 'Write something or add a photo.');
+      if (!text && !files.length && !video) throw new LotusError('validation', 'Write something or add a photo or video.');
+      if (video && files.length) throw new LotusError('validation', 'A post can have photos or one video, not both.');
       if (files.length > LIMITS.postImages) throw new LotusError('validation', `A post can have up to ${LIMITS.postImages} photos.`);
       oneOf(visibility, POST_VISIBILITIES, 'audience');
       files.forEach((f) => checkUpload('post-images', f));
       const imageUrls = await Promise.all(files.map((f) => api.uploadImage('post-images', f)));
       const insert: Record<string, unknown> = { author_id: uid, content: text, image_urls: imageUrls };
+      // Post videos live in the existing video bucket ('reels'), in the author's own folder.
+      if (video) insert.video_url = await api.uploadImage('reels', video);
       if (visibility !== 'public') insert.visibility = visibility;
       const res = await sb.from('posts').insert(insert).select('id').single();
       // The "only approved creators publish" policy rejects the insert until the application is approved.
@@ -567,14 +617,19 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     },
 
     async listEvents() {
+      // Right sidebar: only events an administrator pinned, upcoming ones only (from the start of today).
+      const ids = await featuredIds('event');
+      if (!ids.length) return [];
       const rows = check(
-        // Upcoming only: from the start of today.
-        await sb.from('events').select('*').gte('starts_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()).order('starts_at').limit(3),
+        await sb.from('events').select('*').in('id', ids).gte('starts_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()).order('starts_at').limit(3),
       ) as { id: string; title: string; subtitle: string; starts_at: string; time_label: string; image_url: string }[];
       return rows.map((r) => ({ id: r.id, title: r.title, subtitle: r.subtitle, startsAt: r.starts_at, timeLabel: r.time_label, imageUrl: r.image_url }));
     },
     async listCommunities() {
-      const rows = check(await sb.from('community_list').select('*').order('member_count', { ascending: false }).limit(4)) as {
+      // Right sidebar: only communities an administrator pinned.
+      const ids = await featuredIds('community');
+      if (!ids.length) return [];
+      const rows = check(await sb.from('community_list').select('*').in('id', ids).order('member_count', { ascending: false }).limit(4)) as {
         id: string;
         name: string;
         image_url: string;
@@ -593,15 +648,12 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       return rows.map((r) => ({ id: r.id, name: r.name, imageUrl: r.image_url }));
     },
     async getAnnouncement() {
-      type Row = { id: string; title: string; image_url: string; link_url: string; body?: string; kind?: 'announcement' | 'advertisement' };
-      // Scheduled, pinned-first pick from the database; null means "nothing configured" (an empty slot), not an error.
-      const res = await sb.rpc('current_announcement', { p_placement: 'right_rail' });
-      let r: Row | null;
-      if (missing(res.error)) {
-        r = check(await sb.from('announcements').select('*').eq('active', true).order('created_at', { ascending: false }).limit(1).maybeSingle()) as Row | null;
-      } else {
-        r = ((check(res) as Row[] | null) ?? [])[0] ?? null;
-      }
+      // The live announcement (pinned first, then newest); advertisements have their own section.
+      const r = liveFirst(
+        check(
+          await sb.from('announcements').select('*').eq('kind', 'announcement').eq('active', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(20),
+        ) as AnnouncementRow[],
+      )[0];
       if (!r) return null;
       return {
         id: r.id,
@@ -611,6 +663,40 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
         body: r.body ?? '',
         kind: r.kind ?? 'announcement',
       };
+    },
+    async listAds() {
+      // Live advertisements only (published, inside their dates), at most three.
+      const rows = liveFirst(
+        check(
+          await sb.from('announcements').select('*').eq('kind', 'advertisement').eq('active', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(10),
+        ) as AnnouncementRow[],
+      ).slice(0, 3);
+      return rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        imageUrl: isSafeLink(r.image_url) ? r.image_url : '',
+        linkUrl: isSafeLink(r.link_url) ? r.link_url : '',
+        body: r.body ?? '',
+        kind: 'advertisement' as const,
+      }));
+    },
+    async listFeaturedListings() {
+      // Right sidebar: only active listings an administrator pinned.
+      const ids = await featuredIds('listing');
+      if (!ids.length) return [];
+      const uid = await me();
+      const rows = feature(await sb.from('market_listings').select('*').in('id', ids).eq('status', 'active').order('created_at', { ascending: false }).limit(4), 'Marketplace') as ListingRow[];
+      return toListings(rows, uid);
+    },
+    async listFeatured() {
+      const res = await sb.from('featured_items').select('kind, item_id');
+      if (tableMissing(res.error)) return [];
+      return (feature(res, 'Featured items') as { kind: FeaturedKind; item_id: string }[]).map((r) => ({ kind: r.kind, itemId: r.item_id }));
+    },
+    async setFeatured(kind, itemId, featured) {
+      const res = await sb.rpc('set_featured', { p_kind: kind, p_item: itemId, p_featured: featured });
+      if (missing(res.error)) throw new LotusError('not_configured', 'Run the LOTUS UI update SQL (file 8) in Supabase first.');
+      feature(res, 'Featured items');
     },
     async getDailyActivity() {
       const uid = await me();
@@ -747,17 +833,35 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       return rows.map((r) => ({ id: r.id, name: r.name, description: r.description, icon: r.icon, earnedAt: r.earned_at }));
     },
     async listActivity(userId) {
-      const [posts, comments, reactions] = await Promise.all([
+      const [posts, comments, reactions, hidden] = await Promise.all([
         sb.from('posts').select('id, created_at').eq('author_id', userId).order('created_at', { ascending: false }).limit(15),
         sb.from('post_comments').select('id, post_id, created_at').eq('author_id', userId).order('created_at', { ascending: false }).limit(15),
         sb.from('post_reactions').select('post_id, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(15),
+        sb.from('activity_hidden').select('item_key').eq('user_id', userId).limit(1000),
       ]);
+      // Items the member removed from their Activity (none before the UI update SQL has been run).
+      const removed = new Set(tableMissing(hidden.error) ? [] : (check(hidden) as { item_key: string }[]).map((h) => h.item_key));
       const items: ActivityItem[] = [
         ...(check(posts) as { id: string; created_at: string }[]).map((p) => ({ id: `p${p.id}`, kind: 'post' as const, text: 'Shared a post', createdAt: p.created_at, postId: p.id })),
         ...(check(comments) as { id: string; post_id: string; created_at: string }[]).map((c) => ({ id: `c${c.id}`, kind: 'comment' as const, text: 'Commented on a post', createdAt: c.created_at, postId: c.post_id })),
         ...(check(reactions) as { post_id: string; created_at: string }[]).map((r) => ({ id: `r${r.post_id}`, kind: 'reaction' as const, text: 'Reacted to a post', createdAt: r.created_at, postId: r.post_id })),
       ];
-      return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
+      return items
+        .filter((i) => !removed.has(i.id))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 30);
+    },
+    async removeActivity(itemKey) {
+      const uid = await me();
+      const res = await sb.from('activity_hidden').upsert({ user_id: uid, item_key: itemKey }, { onConflict: 'user_id,item_key', ignoreDuplicates: true });
+      if (tableMissing(res.error)) throw new LotusError('not_configured', 'Run the LOTUS UI update SQL (file 8) in Supabase first.');
+      feature(res, 'Activity');
+    },
+    async listMemberCommunities(userId) {
+      const rows = feature(await sb.from('community_members').select('community_id').eq('user_id', userId).limit(200), 'Communities') as { community_id: string }[];
+      if (!rows.length) return [];
+      const list = feature(await sb.from('community_list').select('*').in('id', rows.map((r) => r.community_id)).order('name'), 'Communities') as CommunityRow[];
+      return list.map(toCommunity);
     },
 
     async listStories() {
@@ -1046,6 +1150,22 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     async listAllMarketCategories() {
       const rows = check(await sb.from('market_categories').select('*').order('sort')) as { id: string; name: string; image_url: string }[];
       return rows.map((r) => ({ id: String(r.id), name: r.name, imageUrl: r.image_url }));
+    },
+    async addMarketCategory(name, imageUrl) {
+      const label = requireText(name, 'Category name', 40);
+      if (label.length < 2) throw new LotusError('validation', 'Category names are 2 to 40 characters.');
+      if (imageUrl && !isSafeLink(imageUrl)) throw new LotusError('validation', 'The image must be uploaded through LOTUS.');
+      const existing = check(await sb.from('market_categories').select('id, name, sort')) as { id: string; name: string; sort: number }[];
+      if (existing.some((c) => c.name.trim().toLowerCase() === label.toLowerCase())) throw new LotusError('validation', 'That category already exists.');
+      const base = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category';
+      let id = base;
+      for (let n = 2; existing.some((c) => c.id === id); n++) id = `${base}-${n}`;
+      const sort = existing.reduce((m, c) => Math.max(m, c.sort ?? 0), 0) + 1;
+      const res = await sb.from('market_categories').insert({ id, name: label, image_url: imageUrl.trim(), sort }).select('id, name, image_url').single();
+      if (res.error && /row-level security|permission/i.test(res.error.message))
+        throw new LotusError('forbidden', 'Only LOTUS administrators can add marketplace categories.');
+      const r = check(res) as { id: string; name: string; image_url: string };
+      return { id: String(r.id), name: r.name, imageUrl: r.image_url };
     },
     async listListings({ categoryId, search, sort = 'newest', sellerId, savedOnly }) {
       const uid = await me();

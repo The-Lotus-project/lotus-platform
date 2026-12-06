@@ -31,6 +31,8 @@ export default function CommunitiesView() {
 
   const list = useLoad(() => api.listAllCommunities(debounced), [api, debounced]);
   const shown = (list.data ?? []).filter((c) => filter === 'all' || c.joined);
+  // No communities exist at all: show only the way to create one (no empty filters or entries).
+  const none = !list.loading && !list.error && !debounced && (list.data?.length ?? 0) === 0;
 
   const toggle = async (c: Community) => {
     setBusy(c.id);
@@ -60,6 +62,16 @@ export default function CommunitiesView() {
         }
       />
 
+      {none ? (
+        <section className={ui.card}>
+          <EmptyState
+            icon={<UsersIcon />}
+            title="No communities yet"
+            text={creator?.isAdmin ? 'Create the first community for devotees to join.' : 'Communities will appear here as soon as a LOTUS administrator creates them.'}
+            action={creator?.isAdmin ? { label: 'Create a community', onClick: () => setCreating(true) } : undefined}
+          />
+        </section>
+      ) : (
       <section className={ui.card}>
         <div className={styles.toolbar}>
           <label className={styles.search}>
@@ -131,6 +143,7 @@ export default function CommunitiesView() {
           </div>
         )}
       </section>
+      )}
 
       {creating && (
         <CommunityFormModal

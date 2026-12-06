@@ -31,7 +31,7 @@
   min-width: 0;
 }
 .conv:hover {
-  background: #faf6f2;
+  background: var(--surface-2, #faf6f2);
 }
 .conv:focus-visible {
   outline: 0.25rem solid var(--o);
@@ -103,7 +103,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  background: #fcfbfa;
+  background: var(--surface-2, #fcfbfa);
 }
 .time {
   text-align: center;
@@ -121,7 +121,7 @@
   max-width: min(46rem, 80%);
   padding: 1rem 1.4rem;
   border-radius: 1.8rem 1.8rem 1.8rem 0.4rem;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.06);
   font-size: 1.5rem;
   line-height: 1.45;
@@ -160,7 +160,7 @@
   max-height: 14rem;
   min-height: 4.2rem;
   padding: 1rem 1.4rem;
-  border: 0.1rem solid #dedede;
+  border: 0.1rem solid var(--input-line, #dedede);
   border-radius: 2.1rem;
   font-size: 1.5rem;
   resize: none;
@@ -217,7 +217,7 @@
   align-self: center;
   margin: 0 0.6rem;
   font-size: 1.4rem;
-  color: #aaa;
+  color: var(--text-faint, #aaa);
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -232,4 +232,34 @@
   .reportBtn {
     opacity: 0.6;
   }
+}
+
+/* Suggested greetings above the message box */
+.greetings {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.greetings::-webkit-scrollbar {
+  display: none;
+}
+.greeting {
+  flex: none;
+  min-height: 3.2rem;
+  padding: 0 1.2rem;
+  border-radius: 99rem;
+  border: 0.1rem solid var(--o-line, #fbd3b4);
+  background: var(--o-soft-2, #fff4ec);
+  color: #c65d0e;
+  font-size: 1.3rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.greeting:hover,
+.greeting:focus-visible {
+  background: #f47b20;
+  border-color: #f47b20;
+  color: #fff;
 }

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { LotusMark } from '@/components/Icons';
 import { timeAgo, type Conversation, type NotificationItem, type SearchResults } from '@/lib/lotus';
 import CreateGate from '@/components/creator/CreateGate';
 import { BellIcon, ChatIcon, MenuIcon, PlusIcon, SearchIcon } from './AppIcons';
 import Avatar from './Avatar';
 import { SECTION_TABS, isTabActive } from './nav';
+import { useT } from './Preferences';
 import { useSession } from './SessionProvider';
 import styles from './shell.module.css';
 
@@ -22,6 +22,7 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
   const { api, bumpPosts, counts, refreshCounts } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const t = useT();
   const [panel, setPanel] = useState<Panel>(null);
   const [creating, setCreating] = useState(false);
   const [notes, setNotes] = useState<NotificationItem[] | null>(null);
@@ -109,24 +110,21 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
   return (
     <header className={styles.header}>
       <div className={styles.headerInner} ref={wrap}>
-        <button type="button" className={`${styles.iconBtn} ${styles.menuBtn}`} onClick={onMenu} aria-label="Open menu">
+        <button type="button" className={`${styles.iconBtn} ${styles.menuBtn}`} onClick={onMenu} aria-label={t('Open menu')}>
           <MenuIcon />
         </button>
         <Link href="/feed" className={styles.logo} aria-label="LOTUS home">
-          <LotusMark className={styles.logoMark} />
-          <span className={styles.logoText}>
-            <b>LOTUS</b>
-            <small>A Spiritual Social Community</small>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/lotus-wordmark.png" alt="LOTUS" className={styles.logoWordmark} width={800} height={173} />
         </Link>
 
         <div className={styles.headBar}>
-          <nav className={styles.sectionTabs} aria-label="Sections">
+          <nav className={styles.sectionTabs} aria-label={t('Sections')}>
             {SECTION_TABS.map(({ label, href, Icon }) => {
               const on = isTabActive(href, pathname);
               return (
                 <Link key={href} href={href} className={`${styles.sectionTab} ${on ? styles.sectionTabOn : ''}`} aria-current={on ? 'page' : undefined}>
-                  <Icon /> <span>{label}</span>
+                  <Icon /> <span>{t(label)}</span>
                 </Link>
               );
             })}
@@ -140,22 +138,22 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             >
               <input
                 className={styles.searchField}
-                placeholder="Search"
+                placeholder={t('Search')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setPanel('search')}
-                aria-label="Search people and posts"
+                aria-label={t('Search people and posts')}
                 aria-expanded={panel === 'search' && Boolean(query.trim())}
                 aria-controls="lotus-search-results"
               />
-              <button type="submit" className={styles.searchBtn} aria-label="Search">
+              <button type="submit" className={styles.searchBtn} aria-label={t('Search')}>
                 <SearchIcon />
               </button>
             </form>
-            <button type="button" className={`${styles.iconBtn} ${styles.searchToggle}`} onClick={() => toggle('search')} aria-label="Search" aria-expanded={panel === 'search'}>
+            <button type="button" className={`${styles.iconBtn} ${styles.searchToggle}`} onClick={() => toggle('search')} aria-label={t('Search')} aria-expanded={panel === 'search'}>
               <SearchIcon />
             </button>
-            <button type="button" className={styles.iconBtn} onClick={() => setCreating(true)} aria-label="Create a post">
+            <button type="button" className={styles.iconBtn} onClick={() => setCreating(true)} aria-label={t('Create')}>
               <PlusIcon />
             </button>
             <button type="button" className={styles.iconBtn} onClick={() => toggle('notifications')} aria-label={`Notifications${counts.notifications ? `, ${counts.notifications} unread` : ''}`} aria-expanded={panel === 'notifications'}>
@@ -173,13 +171,13 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             <input
               autoFocus
               className={`${styles.searchInput} ${styles.searchInputMobile}`}
-              placeholder="Search people and posts"
+              placeholder={t('Search people and posts')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search LOTUS"
+              aria-label={t('Search LOTUS')}
             />
-            {!query.trim() && <p className={styles.empty}>Type a name, @username or words from a post.</p>}
-            {searching && <p className={styles.empty}>Searching…</p>}
+            {!query.trim() && <p className={styles.empty}>{t('Type a name, @username or words from a post.')}</p>}
+            {searching && <p className={styles.empty}>{t('Searching…')}</p>}
             {results && !searching && (
               <div className={styles.popList}>
                 {results.people.length === 0 && results.posts.length === 0 && <p className={styles.empty}>No results for “{query}”.</p>}
@@ -208,11 +206,11 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
 
         {panel === 'notifications' && (
           <div className={styles.popover}>
-            <h2 className={styles.popTitle}>Notifications</h2>
+            <h2 className={styles.popTitle}>{t('Notifications')}</h2>
             <div className={styles.popList}>
-              {!notes && !notesError && <p className={styles.empty}>Loading…</p>}
+              {!notes && !notesError && <p className={styles.empty}>{t('Loading…')}</p>}
               {notesError && <p className={styles.empty}>{notesError}</p>}
-              {notes?.length === 0 && <p className={styles.empty}>You&apos;re all caught up.</p>}
+              {notes?.length === 0 && <p className={styles.empty}>{t('You’re all caught up.')}</p>}
               {notes?.slice(0, 8).map((n) => (
                 <button
                   key={n.id}
@@ -229,18 +227,18 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
               ))}
             </div>
             <Link href="/notifications" className={styles.popLink}>
-              See all notifications
+              {t('See all notifications')}
             </Link>
           </div>
         )}
 
         {panel === 'messages' && (
           <div className={styles.popover}>
-            <h2 className={styles.popTitle}>Messenger</h2>
+            <h2 className={styles.popTitle}>{t('Messenger')}</h2>
             <div className={styles.popList}>
-              {!convs && !convsError && <p className={styles.empty}>Loading…</p>}
+              {!convs && !convsError && <p className={styles.empty}>{t('Loading…')}</p>}
               {convsError && <p className={styles.empty}>{convsError}</p>}
-              {convs?.length === 0 && <p className={styles.empty}>No conversations yet. Open a member&apos;s profile and press Message.</p>}
+              {convs?.length === 0 && <p className={styles.empty}>{t('No conversations yet. Open a member’s profile and press Message.')}</p>}
               {convs?.map((c) => (
                 <Link key={c.id} href={`/messenger?c=${c.id}`} className={`${styles.popRow} ${c.unread ? styles.unread : ''}`}>
                   <Avatar user={c.other} size={36} link={false} />
@@ -252,7 +250,7 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
               ))}
             </div>
             <Link href="/messenger" className={styles.popLink}>
-              Open Messenger
+              {t('Open Messenger')}
             </Link>
           </div>
         )}
@@ -266,6 +264,11 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             setCreating(false);
             bumpPosts();
             router.push('/feed');
+          }}
+          onDone={(what) => {
+            setCreating(false);
+            bumpPosts();
+            router.push(what === 'reel' ? '/reels' : '/feed');
           }}
         />
       )}

@@ -82,7 +82,7 @@ export default function NotificationsView() {
       <PageHeader
         eyebrow="Connect"
         title="Notifications"
-        subtitle={unread ? `You have ${unread} unread notification${unread === 1 ? '' : 's'}.` : 'Reactions, comments, friend requests and updates from LOTUS.'}
+        subtitle={unread ? `You have ${unread} unread notification${unread === 1 ? '' : 's'}.` : 'Reactions, comments, Soulmate requests and updates from LOTUS.'}
         actions={
           <button type="button" className={ui.btnGhost} onClick={markAll} disabled={busy || unread === 0}>
             <CheckIcon /> Mark all as read
@@ -104,7 +104,7 @@ export default function NotificationsView() {
             <EmptyState
               icon={<BellIcon />}
               title={filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
-              text={filter === 'unread' ? 'You are all caught up. Hare Krishna! 🙏' : 'When devotees react, comment or send you a friend request, it will show here.'}
+              text={filter === 'unread' ? 'You are all caught up. Hare Krishna! 🙏' : 'When devotees react, comment or send you a Soulmate request, it will show here.'}
             />
           )}
           {!list.loading &&

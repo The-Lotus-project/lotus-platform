@@ -189,10 +189,10 @@ function ReportCard({ report: r, onDone }: { report: ContentReport; onDone: () =
 
 const EMPTY: AnnouncementInput = { title: '', body: '', imageUrl: '', linkUrl: '', kind: 'announcement', active: true, pinned: false, startsAt: null, endsAt: null };
 
-const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '');
-const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
+export const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '');
+export const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
 
-function liveState(a: AnnouncementRecord): string {
+export function liveState(a: AnnouncementRecord): string {
   const now = Date.now();
   if (!a.active) return 'Off';
   if (a.startsAt && new Date(a.startsAt).getTime() > now) return 'Scheduled';
@@ -202,7 +202,8 @@ function liveState(a: AnnouncementRecord): string {
 
 export function AnnouncementsPanel() {
   const { api, notify } = useSession();
-  const list = useLoad(() => api.listAnnouncements(), [api]);
+  // Advertisements have their own page (Admin Panel → Right Sidebar).
+  const list = useLoad(() => api.listAnnouncements().then((all) => all.filter((a) => a.kind === 'announcement')), [api]);
   const [form, setForm] = useState<(AnnouncementInput & { id?: string }) | null>(null);
 
   const remove = async (a: AnnouncementRecord) => {
@@ -220,7 +221,7 @@ export function AnnouncementsPanel() {
     <section className={styles.page} aria-label="Announcements">
       <div className={ui.card}>
         <div className={ui.spread}>
-          <p className={ui.muted}>The right-rail “Ad / Announcement” slot shows the pinned, then newest, live item. With none live, the slot stays in place with its empty state.</p>
+          <p className={ui.muted}>The Announcement section of the right sidebar shows the pinned, then newest, live announcement. With none live, the section is not shown.</p>
           <button type="button" className={shell.primaryBtn} onClick={() => setForm({ ...EMPTY })}>
             New
           </button>
@@ -230,7 +231,7 @@ export function AnnouncementsPanel() {
       {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
       {!list.loading && !list.error && list.data?.length === 0 && (
         <div className={ui.card}>
-          <EmptyState title="No announcements yet" text="Create one to fill the Ad / Announcement slot on the Newsfeed." />
+          <EmptyState title="No announcements yet" text="Create one to show it in the Announcement section of the right sidebar." />
         </div>
       )}
       {list.data?.map((a) => (
@@ -239,7 +240,7 @@ export function AnnouncementsPanel() {
             <div className={styles.who}>
               <b>{a.title}</b>
               <small>
-                {a.kind === 'advertisement' ? 'Advertisement' : 'Announcement'} · {liveState(a)}
+                Announcement · {liveState(a)}
                 {a.pinned && ' · Pinned'}
                 {a.startsAt && ` · from ${fmt(a.startsAt)}`}
                 {a.endsAt && ` · until ${fmt(a.endsAt)}`}
@@ -333,13 +334,6 @@ function AnnouncementForm({
         <label className={`${ui.field} ${ui.full}`}>
           <span className={ui.label}>Link (https://… or a LOTUS page like /vedic-calendar)</span>
           <input className={ui.input} value={f.linkUrl} onChange={(e) => set('linkUrl', e.target.value)} placeholder="https://" />
-        </label>
-        <label className={ui.field}>
-          <span className={ui.label}>Type</span>
-          <select className={ui.select} value={f.kind} onChange={(e) => set('kind', e.target.value as AnnouncementInput['kind'])}>
-            <option value="announcement">Announcement</option>
-            <option value="advertisement">Advertisement</option>
-          </select>
         </label>
         <div className={ui.field}>
           <label className={ui.check}>

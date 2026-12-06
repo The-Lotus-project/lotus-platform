@@ -15,7 +15,7 @@ type Tab = 'posts' | 'reports' | 'announcements' | 'feedback';
 const TABS: { id: Tab; label: string; text: string }[] = [
   { id: 'posts', label: 'Posts', text: 'Every post on LOTUS. Hide a post to take it off the Feed (its author still sees it), publish it again, or delete it.' },
   { id: 'reports', label: 'Reports', text: 'Content members reported. Hide or delete it, or dismiss the report. The reporter is told the outcome.' },
-  { id: 'announcements', label: 'Announcements', text: 'What the Announcement slot in the right column shows, and when.' },
+  { id: 'announcements', label: 'Announcements', text: 'What the Announcement section of the right sidebar shows, and when.' },
   { id: 'feedback', label: 'Feedback', text: 'Ideas, problems and praise sent from the Feedback page.' },
 ];
 
@@ -51,7 +51,7 @@ const FILTERS: { id: AdminPostFilter; label: string }[] = [
   { id: 'published', label: 'Published' },
   { id: 'hidden', label: 'Hidden' },
 ];
-const VISIBILITY: Record<string, string> = { public: 'Public', friends: 'Friends', private: 'Only me' };
+const VISIBILITY: Record<string, string> = { public: 'Public', friends: 'Soulmates', private: 'Only me' };
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 function PostsPanel() {

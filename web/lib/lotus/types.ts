@@ -35,14 +35,55 @@ export interface Profile extends ProfileSummary {
   role: string;
   location: string;
   website: string;
+  /** Up to 5 links shown on the profile (http/https). */
+  links: string[];
   /** '' when the member has not chosen one. */
   maritalStatus: MaritalStatus | '';
   joinedAt: string;
 }
 
 export type ProfilePatch = Partial<
-  Pick<Profile, 'fullName' | 'username' | 'avatarUrl' | 'coverUrl' | 'bio' | 'role' | 'location' | 'website' | 'maritalStatus'>
->;
+  Pick<Profile, 'fullName' | 'username' | 'avatarUrl' | 'coverUrl' | 'bio' | 'role' | 'location' | 'website' | 'links' | 'maritalStatus'>
+> & {
+  /** Chosen from PROFILE_ROLES (at most MAX_ROLES); saved as "Devotee, Student". */
+  roles?: string[];
+};
+
+/** The roles a member can pick for their profile (Profile → Edit → Role). */
+export const PROFILE_ROLES = [
+  'Devotee',
+  'Sannyasi',
+  'Vanaprasthi (Retired)',
+  'Bhaktisasthi',
+  'Philosopher',
+  'Guru',
+  'President',
+  'King',
+  'Queen',
+  'Prince',
+  'Princess',
+  'Leader',
+  'Minister',
+  'Student',
+  'Teacher',
+  'Government Official',
+  'Judge',
+  'MLA',
+  'Householder',
+  'Housewife',
+  'Yogi (Meditator)',
+  'Brahmana',
+  'Defender',
+  'Worker',
+  'Artist & Creator',
+] as const;
+export const MAX_ROLES = 3;
+/** Splits the stored role text ("Devotee, Student") into the chosen roles. */
+export const parseRoles = (role: string) =>
+  role
+    .split(',')
+    .map((r) => r.trim())
+    .filter(Boolean);
 
 export interface Post {
   id: string;
@@ -61,6 +102,8 @@ export interface Post {
   editedAt: string | null;
   /** Hidden by a moderator: only the author (and admins) still see it. */
   isHidden: boolean;
+  /** A video post (instead of photos); '' when there is none. */
+  videoUrl: string;
 }
 
 export interface Comment {
@@ -234,6 +277,8 @@ export interface SearchResults {
 export interface NewPostInput {
   content: string;
   files: File[];
+  /** One video instead of photos (Create → Post → Video). */
+  video?: File | null;
   visibility?: PostVisibility;
 }
 
@@ -657,3 +702,10 @@ export const DEFAULT_SETTINGS: UserSettings = {
   notifyFriendRequests: true,
   allowMessagesFrom: 'everyone',
 };
+
+/** What an administrator can pin to the right sidebar. */
+export type FeaturedKind = 'community' | 'event' | 'listing';
+export interface FeaturedItem {
+  kind: FeaturedKind;
+  itemId: string;
+}

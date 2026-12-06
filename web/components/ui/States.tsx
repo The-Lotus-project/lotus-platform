@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { useT } from '@/components/app/Preferences';
 import styles from './ui.module.css';
 
 /** Title block at the top of a section page. */
@@ -16,12 +17,13 @@ export function PageHeader({
   subtitle?: ReactNode;
   actions?: ReactNode;
 }) {
+  const t = useT();
   return (
     <header className={`${styles.card} ${styles.pageHead}`}>
       <div className={styles.pageHeadText}>
-        {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
-        <h1 className={styles.title}>{title}</h1>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        {eyebrow && <span className={styles.eyebrow}>{t(eyebrow)}</span>}
+        <h1 className={styles.title}>{t(title)}</h1>
+        {subtitle && <p className={styles.subtitle}>{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p>}
       </div>
       {actions && <div className={styles.row}>{actions}</div>}
     </header>

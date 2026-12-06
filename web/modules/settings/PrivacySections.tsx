@@ -31,7 +31,7 @@ const TOGGLES: { key: keyof Omit<UserSettings, 'allowMessagesFrom'>; label: stri
   { key: 'notifyComments', label: 'Comments and replies on my posts' },
   { key: 'notifyReactions', label: 'Namaste and other reactions' },
   { key: 'notifyShares', label: 'When someone shares my post' },
-  { key: 'notifyFriendRequests', label: 'Friend requests and accepted requests' },
+  { key: 'notifyFriendRequests', label: 'Soulmate requests and accepted requests' },
 ];
 
 /** Notification and messaging preferences. The database honours them when it creates notifications and conversations. */
@@ -79,7 +79,7 @@ export function PreferencesSection() {
               onChange={(e) => save({ allowMessagesFrom: e.target.value as UserSettings['allowMessagesFrom'] })}
             >
               <option value="everyone">Every LOTUS member</option>
-              <option value="friends">Only my friends</option>
+              <option value="friends">Only my Soulmates</option>
             </select>
             <span className={ui.hint}>Existing conversations stay open. Your Present Address stays visible on your profile to signed-in members.</span>
           </label>
