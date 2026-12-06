@@ -34,6 +34,11 @@ import type {
   Comment,
   Community,
   AdminMember,
+  AdminPostFilter,
+  AdminPostPage,
+  AdminRole,
+  AdminStats,
+  WebsiteStatus,
   BadgeInput,
   Course,
   CourseInput,
@@ -233,4 +238,15 @@ export interface LotusApi {
   awardBadge(userId: string, input: BadgeInput): Promise<void>;
   removeCourse(id: string): Promise<void>;
   removeBadge(id: string): Promise<void>;
+
+  // Admin Panel (each call is checked again in the database)
+  getAdminStats(): Promise<AdminStats>;
+  getWebsiteStatus(): Promise<WebsiteStatus>;
+  /** Super Admin only. */
+  setWebsiteOnline(online: boolean): Promise<WebsiteStatus>;
+  /** Super Admin only. 'none' removes the admin role. */
+  setAdminRole(userId: string, role: AdminRole | 'none'): Promise<void>;
+  /** Suspend (with a reason) or reactivate a member. Nothing is deleted. */
+  setMemberSuspended(userId: string, suspended: boolean, reason?: string): Promise<void>;
+  listAdminPosts(filter: AdminPostFilter, search: string, before?: string | null): Promise<AdminPostPage>;
 }

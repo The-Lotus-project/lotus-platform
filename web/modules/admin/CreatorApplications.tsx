@@ -8,61 +8,7 @@ import { useSession } from '@/components/app/SessionProvider';
 import shell from '@/components/app/shell.module.css';
 import { StatusPill } from '@/components/creator/CreatorApplicationModal';
 import creator from '@/components/creator/creator.module.css';
-import { AnnouncementsPanel, AuditPanel, FeedbackPanel, ReportsPanel } from './AdminPanels';
-import { MembersPanel } from './MembersPanel';
 import styles from './admin.module.css';
-
-type Section = 'creators' | 'members' | 'reports' | 'announcements' | 'feedback' | 'audit';
-const SECTIONS: { id: Section; label: string; text: string }[] = [
-  { id: 'creators', label: 'Creator Applications', text: 'Review members who want to publish on LOTUS.' },
-  { id: 'members', label: 'Members', text: 'Find members, verify them, and award courses and badges.' },
-  { id: 'reports', label: 'Reports', text: 'Content members reported. Hide or delete it, or dismiss the report.' },
-  { id: 'announcements', label: 'Announcements', text: 'What the Ad / Announcement slot in the right rail shows, and when.' },
-  { id: 'feedback', label: 'Feedback', text: 'Ideas, problems and praise sent from the Feedback page.' },
-  { id: 'audit', label: 'Audit log', text: 'Every admin change and moderation action, newest first.' },
-];
-
-/** Admin Dashboard: section switcher; every section is also enforced in the database. */
-export default function AdminDashboard() {
-  const { creator: access } = useSession();
-  const [section, setSection] = useState<Section>('creators');
-  if (section === 'creators' || !access?.isAdmin)
-    return (
-      <>
-        {access?.isAdmin && <SectionNav section={section} onChange={setSection} />}
-        <CreatorApplications />
-      </>
-    );
-  const current = SECTIONS.find((x) => x.id === section)!;
-  return (
-    <div className={styles.page}>
-      <SectionNav section={section} onChange={setSection} />
-      <header className={styles.head} style={{ paddingBottom: '1.6rem' }}>
-        <h1>{current.label}</h1>
-        <p>{current.text}</p>
-      </header>
-      {section === 'members' && <MembersPanel />}
-      {section === 'reports' && <ReportsPanel />}
-      {section === 'announcements' && <AnnouncementsPanel />}
-      {section === 'feedback' && <FeedbackPanel />}
-      {section === 'audit' && <AuditPanel />}
-    </div>
-  );
-}
-
-function SectionNav({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
-  return (
-    <nav className={`${styles.head} ${styles.sectionNav}`} aria-label="Admin sections">
-      <div className={styles.tabs} style={{ marginTop: 0, borderTop: 0 }}>
-        {SECTIONS.map((x) => (
-          <button key={x.id} type="button" className={`${styles.tab} ${section === x.id ? styles.tabOn : ''}`} aria-current={section === x.id ? 'page' : undefined} onClick={() => onChange(x.id)}>
-            {x.label}
-          </button>
-        ))}
-      </div>
-    </nav>
-  );
-}
 
 type Filter = CreatorApplicationStatus | 'all';
 const FILTERS: Filter[] = ['pending', 'under_review', 'approved', 'rejected', 'all'];
@@ -71,8 +17,12 @@ const STATUSES = Object.keys(CREATOR_STATUS_LABELS) as CreatorApplicationStatus[
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-/** Admin Dashboard → Creator Applications: review, approve, reject (with reason) or change the status. */
-function CreatorApplications() {
+/**
+ * Admin Panel → Creator Applications (the existing Content Creator approval system):
+ * review, approve, reject (with reason) or change the status. Approval is enforced in the
+ * database by review_creator_application(); publishing stays gated by can_publish_content().
+ */
+export default function CreatorApplications() {
   const { api, creator: access, refreshCreator } = useSession();
   const [apps, setApps] = useState<CreatorApplication[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +77,7 @@ function CreatorApplications() {
   if (!access.isAdmin)
     return (
       <div className={styles.state}>
-        <p>The Admin Dashboard is only available to LOTUS administrators.</p>
+        <p>The Admin Panel is only available to LOTUS administrators.</p>
         <Link href="/feed" className={shell.primaryBtn}>
           Back to Feed
         </Link>
@@ -137,8 +87,8 @@ function CreatorApplications() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <h1>Admin Dashboard</h1>
-        <p>Creator Applications – review members who want to publish on LOTUS.</p>
+        <h1>Creator Applications</h1>
+        <p>Review members who want to publish on LOTUS. Approving lets them post; rejecting sends them your reason.</p>
         <nav className={styles.tabs} aria-label="Filter applications">
           {FILTERS.map((f) => (
             <button

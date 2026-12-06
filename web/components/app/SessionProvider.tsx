@@ -55,7 +55,8 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const id = await api.getSessionUserId();
         if (!id) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          const login = pathname.startsWith('/admin') ? '/admin/login' : '/login';
+          router.replace(`${login}?next=${encodeURIComponent(pathname)}`);
           return;
         }
         const profile = await api.getProfileById(id);
@@ -112,7 +113,7 @@ export default function SessionProvider({ children }: { children: ReactNode }) {
     return (
       <div className={styles.fullState}>
         <p>{error}</p>
-        <button type="button" className={styles.primaryBtn} onClick={() => router.push('/login')}>
+        <button type="button" className={styles.primaryBtn} onClick={() => router.push(pathname.startsWith('/admin') ? '/admin/login' : '/login')}>
           Go to login
         </button>
       </div>

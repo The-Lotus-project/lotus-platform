@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import styles from './admin.module.css';
+import { auditLabel, auditNote } from './auditLabels';
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -447,13 +448,15 @@ export function AuditPanel() {
               <tbody>
                 {entries.map((e) => (
                   <tr key={e.id}>
-                    <td>{fmt(e.createdAt)}</td>
-                    <td>{e.actor ? `@${e.actor.username}` : 'SQL editor / system'}</td>
-                    <td>{e.action}</td>
-                    <td>
-                      {e.targetType}
+                    <td data-label="When">{fmt(e.createdAt)}</td>
+                    <td data-label="Who">{e.actor ? `@${e.actor.username}` : 'SQL editor / system'}</td>
+                    <td data-label="Action">
+                      {auditLabel(e)}
+                      {auditNote(e) ? ` · “${auditNote(e)}”` : ''}
+                    </td>
+                    <td data-label="Item">
+                      {e.targetType.replace(/_/g, ' ')}
                       {e.targetId ? ` · ${e.targetId.slice(0, 8)}` : ''}
-                      {typeof e.details.note === 'string' && e.details.note ? ` · “${e.details.note}”` : ''}
                     </td>
                   </tr>
                 ))}

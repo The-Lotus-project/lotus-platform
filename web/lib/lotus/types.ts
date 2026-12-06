@@ -356,6 +356,8 @@ export interface CreatorApplicationInput {
 /** What the signed-in member may do with the + button. */
 export interface CreatorAccess {
   isAdmin: boolean;
+  /** 'super_admin' or 'admin' for administrators, otherwise null. */
+  adminRole: AdminRole | null;
   canPublish: boolean;
   /** The member's latest application, if any. */
   application: CreatorApplication | null;
@@ -570,6 +572,61 @@ export interface AdminMember {
   creatorStatus: string | null;
   joinedAt: string;
   postCount: number;
+  /** 'super_admin', 'admin' or null for ordinary members. */
+  adminRole: AdminRole | null;
+  suspended: boolean;
+  suspendedReason: string | null;
+  lastSignInAt: string | null;
+}
+
+/* ---------- Admin Panel ---------- */
+
+export type AdminRole = 'super_admin' | 'admin';
+
+export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = { super_admin: 'Super Admin', admin: 'Admin' };
+
+/** Admin Dashboard figures, counted in the database at the moment they are asked for. */
+export interface AdminStats {
+  totalMembers: number;
+  /** Not suspended and signed in during the last 30 days. */
+  activeMembers: number;
+  suspendedMembers: number;
+  pendingApplications: number;
+  underReviewApplications: number;
+  /** Posts not hidden by a moderator. */
+  publishedPosts: number;
+  hiddenPosts: number;
+  openReports: number;
+  websiteOnline: boolean;
+  generatedAt: string;
+}
+
+/** Main Website Switch, as shown in Admin > Settings. */
+export interface WebsiteStatus {
+  online: boolean;
+  changedAt: string | null;
+  changedBy: { id: string; username: string | null; fullName: string } | null;
+  /** Only a Super Admin may turn the website on or off. */
+  canChange: boolean;
+}
+
+export type AdminPostFilter = 'all' | 'published' | 'hidden';
+
+/** A post as administrators see it in Admin > Content. */
+export interface AdminPost {
+  id: string;
+  author: ProfileSummary | null;
+  content: string;
+  imageUrls: string[];
+  visibility: PostVisibility;
+  createdAt: string;
+  editedAt: string | null;
+  hiddenAt: string | null;
+}
+
+export interface AdminPostPage {
+  posts: AdminPost[];
+  olderCursor: string | null;
 }
 
 export interface CourseInput {

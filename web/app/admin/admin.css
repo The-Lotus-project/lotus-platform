@@ -1,0 +1,128 @@
+/*
+ * LOTUS Admin Panel theme: green brand, dark sidebar, light or dark main area.
+ * 1rem = 10px inside the Admin Panel (same scale as the member pages), and the page scrolls.
+ * The theme is chosen in the panel and stored on <html data-admin-theme="light|dark">.
+ */
+html:has([data-lotus-admin]) {
+  font-size: 62.5%;
+}
+html:has([data-lotus-admin]) body {
+  overflow: auto;
+  overflow-x: hidden;
+  background: var(--admin-bg, #f3f5f4);
+}
+
+[data-lotus-admin] {
+  /* brand */
+  --o: #15803d;
+  --o-dark: #166534;
+  --o-soft: #dcfce7;
+  --o-soft-hover: #bbf7d0;
+  --o-line: #86efac;
+  --on-brand: #ffffff;
+  --btn-shadow: rgba(21, 128, 61, 0.22);
+  --spinner-track: #dcfce7;
+  /* text */
+  --ink: #111827;
+  --text: #374151;
+  --text-strong: #1f2937;
+  --text-soft: #4b5563;
+  --muted: #6b7280;
+  /* surfaces */
+  --admin-bg: #f3f5f4;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --line: #e5e7eb;
+  --input-line: #d1d5db;
+  /* states */
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+  --danger-ink: #7f1d1d;
+  --ok: #15803d;
+  --ok-soft: #ecfdf3;
+  --ok-line: #bbf7d0;
+  --ok-ink: #14532d;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --notice-bg: #f0fdf4;
+  --notice-line: #bbf7d0;
+  --notice-ink: #14532d;
+  --skeleton-a: #eceff1;
+  --skeleton-b: #f7f8f9;
+  /* sidebar (dark in both themes) */
+  --side-bg: #0c1f15;
+  --side-ink: #d1fae5;
+  --side-muted: #86a897;
+  --side-hover: rgba(255, 255, 255, 0.06);
+  --side-on: #15803d;
+  --radius: 1.6rem;
+  --header-h: 6.4rem;
+  color: var(--ink);
+  background: var(--admin-bg);
+  min-height: 100vh;
+}
+
+html[data-admin-theme='dark'] {
+  color-scheme: dark;
+}
+html[data-admin-theme='dark'] [data-lotus-admin] {
+  --o: #22c55e;
+  --o-dark: #16a34a;
+  --o-soft: rgba(34, 197, 94, 0.14);
+  --o-soft-hover: rgba(34, 197, 94, 0.24);
+  --o-line: rgba(34, 197, 94, 0.45);
+  --on-brand: #052e16;
+  --btn-shadow: rgba(0, 0, 0, 0.35);
+  --spinner-track: rgba(34, 197, 94, 0.2);
+  --ink: #f3f4f6;
+  --text: #d1d5db;
+  --text-strong: #e5e7eb;
+  --text-soft: #cbd5e1;
+  --muted: #9ca3af;
+  --admin-bg: #0b0f0d;
+  --surface: #151b18;
+  --surface-2: #1d2521;
+  --line: #27312c;
+  --input-line: #36433c;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-line: rgba(248, 113, 113, 0.4);
+  --danger-ink: #fecaca;
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --ok-line: rgba(74, 222, 128, 0.35);
+  --ok-ink: #bbf7d0;
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --notice-bg: rgba(34, 197, 94, 0.08);
+  --notice-line: rgba(34, 197, 94, 0.3);
+  --notice-ink: #d1fae5;
+  --skeleton-a: #1d2521;
+  --skeleton-b: #26302b;
+  --side-bg: #050c08;
+  --side-on: #16a34a;
+}
+
+/* Text for screen readers only. */
+[data-lotus-admin] .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+[data-lotus-admin] :is(input, textarea, select, button) {
+  font-family: inherit;
+}
+[data-lotus-admin] a {
+  color: inherit;
+}
+[data-lotus-admin] :focus-visible {
+  outline: 0.3rem solid var(--o-line);
+  outline-offset: 0.2rem;
+}

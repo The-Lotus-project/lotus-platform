@@ -1,4 +1,4 @@
-/* Admin Dashboard – same white cards, radii and orange accent as Feed and Profile. */
+/* Admin Panel sections. Colours come from the Admin Panel theme (app/admin/admin.css), light or dark. */
 
 .page {
   display: flex;
@@ -7,7 +7,7 @@
 }
 
 .head {
-  background: #fff;
+  background: var(--surface);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
   padding: 2rem 2.2rem 0;
@@ -18,7 +18,7 @@
 }
 .head p {
   margin-top: 0.4rem;
-  color: #8a8a8a;
+  color: var(--muted);
   font-size: 1.4rem;
 }
 
@@ -26,7 +26,7 @@
   display: flex;
   gap: 0.6rem;
   margin-top: 1.4rem;
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--line);
   height: 4.8rem;
   overflow-x: auto;
   scrollbar-width: none;
@@ -39,15 +39,15 @@
   padding: 0 1.4rem;
   font-size: 1.45rem;
   font-weight: 500;
-  color: #333;
+  color: var(--text-strong);
   border-bottom: 0.3rem solid transparent;
 }
 .tab:hover {
-  color: #f47b20;
+  color: var(--o);
 }
 .tabOn {
-  color: #f47b20;
-  border-bottom-color: #f47b20;
+  color: var(--o);
+  border-bottom-color: var(--o);
   font-weight: 600;
 }
 .count {
@@ -55,20 +55,20 @@
   height: 2.2rem;
   padding: 0 0.6rem;
   border-radius: 1.1rem;
-  background: #f3f3f3;
-  color: #555;
+  background: var(--surface-2);
+  color: var(--text-soft);
   font-size: 1.15rem;
   font-weight: 700;
   display: inline-grid;
   place-items: center;
 }
 .tabOn .count {
-  background: #fef0e4;
-  color: #f47b20;
+  background: var(--o-soft);
+  color: var(--o);
 }
 
 .card {
-  background: #fff;
+  background: var(--surface);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
   padding: 1.8rem 2rem;
@@ -90,13 +90,13 @@
 }
 .who small {
   display: block;
-  color: #8a8a8a;
+  color: var(--muted);
   font-size: 1.3rem;
   margin-top: 0.2rem;
   word-break: break-word;
 }
 .date {
-  color: #8a8a8a;
+  color: var(--muted);
   font-size: 1.3rem;
   white-space: nowrap;
 }
@@ -105,7 +105,7 @@
   margin-top: 1.4rem;
   display: grid;
   gap: 1rem;
-  border-top: 1px solid #f1f1f1;
+  border-top: 1px solid var(--line);
   padding-top: 1.4rem;
 }
 .row {
@@ -116,14 +116,14 @@
   line-height: 1.5;
 }
 .row > span:first-child {
-  color: #8a8a8a;
+  color: var(--muted);
 }
 .motivation {
   white-space: pre-wrap;
   word-break: break-word;
 }
 .reason {
-  color: #8e1d1d;
+  color: var(--danger);
 }
 
 .actions {
@@ -137,55 +137,56 @@
   height: 3.6rem;
   padding: 0 1.4rem;
   border-radius: 1rem;
-  border: 1px solid #e3e3e3;
-  background: #fff;
+  border: 1px solid var(--input-line);
+  background: var(--surface);
   font-size: 1.35rem;
   font-weight: 600;
-  color: #333;
+  color: var(--text-strong);
 }
 .btn:hover:not(:disabled) {
-  border-color: #f47b20;
-  color: #f47b20;
+  border-color: var(--o);
+  color: var(--o);
 }
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .approve {
-  background: #f47b20;
-  border-color: #f47b20;
-  color: #fff;
+  background: var(--o);
+  border-color: var(--o);
+  color: var(--on-brand);
 }
 .approve:hover:not(:disabled) {
-  background: #e06a12;
-  color: #fff;
+  background: var(--o-dark);
+  color: var(--on-brand);
 }
 .reject {
-  color: #c62828;
+  color: var(--danger);
 }
 .reject:hover:not(:disabled) {
-  border-color: #c62828;
-  color: #c62828;
-  background: #fdecec;
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 .statusSelect {
   height: 3.6rem;
   padding: 0 1rem;
   border-radius: 1rem;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--input-line);
   font-family: inherit;
   font-size: 1.35rem;
-  background: #fff;
+  background: var(--surface);
+  color: var(--ink);
 }
 .statusSelect:focus {
-  border-color: #f47b20;
+  border-color: var(--o);
   outline: none;
 }
 .toggle {
   margin-left: auto;
   font-size: 1.3rem;
   font-weight: 600;
-  color: #f47b20;
+  color: var(--o);
 }
 
 .rejectBox {
@@ -202,29 +203,31 @@
 .rejectBox textarea {
   width: 100%;
   padding: 1rem 1.2rem;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--input-line);
   border-radius: 1rem;
   font-family: inherit;
   font-size: 1.45rem;
   line-height: 1.5;
   resize: vertical;
   outline: none;
+  background: var(--surface);
+  color: var(--ink);
 }
 .rejectBox textarea:focus {
-  border-color: #f47b20;
+  border-color: var(--o);
 }
 .error {
-  color: #c62828;
+  color: var(--danger);
   font-size: 1.3rem;
 }
 
 .state {
-  background: #fff;
+  background: var(--surface);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
   padding: 4rem 2rem;
   text-align: center;
-  color: #555;
+  color: var(--text-soft);
   font-size: 1.5rem;
   display: grid;
   gap: 1.4rem;
@@ -258,10 +261,51 @@
 .table td {
   text-align: left;
   padding: 0.9rem 1rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 .table th {
   font-weight: 600;
-  color: #666;
+  color: var(--text-soft);
+}
+
+/* Tables become stacked cards on phones (no sideways scrolling). Each cell carries data-label. */
+@media (max-width: 767px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .table td {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 0.4rem 0;
+    border: 0;
+    word-break: break-word;
+  }
+  .table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .table td[data-label=''] {
+    grid-template-columns: 1fr;
+  }
+  .table td[data-label='']::before {
+    display: none;
+  }
 }

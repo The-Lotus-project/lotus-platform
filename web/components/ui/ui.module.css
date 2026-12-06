@@ -12,7 +12,7 @@
 }
 
 .card {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: var(--radius);
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
   padding: 2.4rem;
@@ -126,15 +126,15 @@
 .btn {
   background: var(--o);
   color: #fff;
-  box-shadow: 0 0.4rem 1.2rem rgba(244, 123, 32, 0.25);
+  box-shadow: 0 0.4rem 1.2rem var(--btn-shadow, rgba(244, 123, 32, 0.25));
 }
 .btn:hover {
   background: var(--o-dark);
 }
 .btnGhost {
-  border: 0.15rem solid #f2c9a8;
-  color: #555;
-  background: #fff;
+  border: 0.15rem solid var(--o-line, #f2c9a8);
+  color: var(--text-soft, #555);
+  background: var(--surface, #fff);
 }
 .btnGhost:hover {
   border-color: var(--o);
@@ -145,15 +145,15 @@
   color: var(--o);
 }
 .btnSoft:hover {
-  background: #fde3cd;
+  background: var(--o-soft-hover, #fde3cd);
 }
 .btnDanger {
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--danger);
-  border: 0.15rem solid #f3c7c7;
+  border: 0.15rem solid var(--danger-line, #f3c7c7);
 }
 .btnDanger:hover {
-  background: #fdecec;
+  background: var(--danger-soft, #fdecec);
 }
 .btn:disabled,
 .btnGhost:disabled,
@@ -178,7 +178,7 @@
   color: var(--text);
 }
 .iconBtn:hover {
-  background: #f4f4f4;
+  background: var(--surface-2, #f4f4f4);
   color: var(--o);
 }
 .btn svg,
@@ -198,16 +198,16 @@
 }
 .label {
   font-weight: 600;
-  color: #333;
+  color: var(--text-strong, #333);
 }
 .input,
 .select,
 .textarea {
   width: 100%;
   min-width: 0;
-  border: 0.1rem solid #dedede;
+  border: 0.1rem solid var(--input-line, #dedede);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--surface, #fff);
   font-size: 1.5rem;
   color: var(--ink);
   outline: none;
@@ -276,16 +276,16 @@
   border-radius: 1.9rem;
   font-size: 1.4rem;
   font-weight: 600;
-  color: #555;
-  background: #fff;
-  border: 0.1rem solid #e7e7e7;
+  color: var(--text-soft, #555);
+  background: var(--surface, #fff);
+  border: 0.1rem solid var(--input-line, #e7e7e7);
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
 }
 .tab:hover {
   color: var(--o);
-  border-color: #f2c9a8;
+  border-color: var(--o-line, #f2c9a8);
 }
 .tabOn,
 .tabOn:hover {
@@ -305,11 +305,11 @@
   color: var(--o);
 }
 .badgeGrey {
-  background: #f1f1f1;
-  color: #555;
+  background: var(--surface-2, #f1f1f1);
+  color: var(--text-soft, #555);
 }
 .badgeGreen {
-  background: #e7f5e9;
+  background: var(--ok-soft, #e7f5e9);
   color: var(--ok);
 }
 
@@ -347,7 +347,7 @@
 .skeleton span {
   height: 1.6rem;
   border-radius: 0.8rem;
-  background: linear-gradient(90deg, #f2efec 25%, #faf8f6 50%, #f2efec 75%);
+  background: linear-gradient(90deg, var(--skeleton-a, #f2efec) 25%, var(--skeleton-b, #faf8f6) 50%, var(--skeleton-a, #f2efec) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
 }
@@ -368,11 +368,11 @@
   align-items: flex-start;
   padding: 1.4rem 1.6rem;
   border-radius: 1.2rem;
-  background: #fff7ef;
-  border: 0.1rem solid #f6d8bd;
+  background: var(--notice-bg, #fff7ef);
+  border: 0.1rem solid var(--notice-line, #f6d8bd);
   font-size: 1.4rem;
   line-height: 1.5;
-  color: #5a3a1c;
+  color: var(--notice-ink, #5a3a1c);
 }
 .notice svg {
   flex: none;
@@ -381,17 +381,17 @@
   margin-top: 0.1rem;
 }
 .noticeError {
-  background: #fdecec;
-  border-color: #f3c7c7;
-  color: #7a1d1d;
+  background: var(--danger-soft, #fdecec);
+  border-color: var(--danger-line, #f3c7c7);
+  color: var(--danger-ink, #7a1d1d);
 }
 .noticeError svg {
   color: var(--danger);
 }
 .noticeOk {
-  background: #eef7ef;
-  border-color: #cde6cf;
-  color: #1f4d22;
+  background: var(--ok-soft, #eef7ef);
+  border-color: var(--ok-line, #cde6cf);
+  color: var(--ok-ink, #1f4d22);
 }
 .noticeOk svg {
   color: var(--ok);
