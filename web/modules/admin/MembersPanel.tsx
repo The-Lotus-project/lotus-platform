@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import type { AdminMember, Badge, Course } from '@/lib/lotus';
-import { CREATOR_STATUS_LABELS, type CreatorApplicationStatus } from '@/lib/lotus';
+import type { AdminMember, AdminRole, Badge, Course } from '@/lib/lotus';
+import { ADMIN_ROLE_LABELS, CREATOR_STATUS_LABELS, type CreatorApplicationStatus } from '@/lib/lotus';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
@@ -12,6 +12,8 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import styles from './admin.module.css';
+import { useAdminRole } from './AdminShell';
+import panel from './panel.module.css';
 
 const PAGE = 50;
 const joined = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -22,9 +24,11 @@ function creatorLabel(s: string | null) {
 }
 
 /**
- * Admin > Members: search members, see their private login email, verify them,
- * and award courses and badges. Every call is checked again in the database
- * (admin_list_members, set_profile_verified, and the admin-only RLS on courses/badges).
+ * Admin > Members: search members, see their private login email and account status,
+ * verify, suspend or reactivate them, manage admin roles (Super Admin only), and award
+ * courses and badges. Every call is checked again in the database (admin_list_members,
+ * admin_member_status, set_member_suspended, set_admin_role, set_profile_verified and
+ * the admin-only RLS on courses/badges).
  */
 export function MembersPanel() {
   const { api, notify } = useSession();
@@ -104,9 +108,11 @@ export function MembersPanel() {
                 <tr>
                   <th scope="col">Member</th>
                   <th scope="col">Email</th>
-                  <th scope="col">Status</th>
+                  <th scope="col">Account</th>
+                  <th scope="col">Role</th>
                   <th scope="col">Posts</th>
                   <th scope="col">Joined</th>
+                  <th scope="col">Last sign-in</th>
                   <th scope="col">
                     <span className="sr-only">Actions</span>
                   </th>
@@ -115,22 +121,26 @@ export function MembersPanel() {
               <tbody>
                 {rows.map((m) => (
                   <tr key={m.id}>
-                    <td>
+                    <td data-label="">
                       <span style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
                         <Avatar user={m} size={32} link={!!m.username} />
                         <span>
                           <b>{m.fullName || 'Unnamed member'}</b>
-                          {m.username && <small style={{ display: 'block', color: '#8a8a8a' }}>@{m.username}</small>}
+                          {m.username && <small style={{ display: 'block', color: 'var(--muted)' }}>@{m.username}</small>}
                         </span>
                       </span>
                     </td>
-                    <td style={{ wordBreak: 'break-all' }}>{m.email || '—'}</td>
-                    <td>
-                      {[m.isAdmin && 'Admin', m.isVerified && 'Verified', creatorLabel(m.creatorStatus)].filter(Boolean).join(' · ')}
+                    <td data-label="Email" style={{ wordBreak: 'break-all' }}>{m.email || '—'}</td>
+                    <td data-label="Account">
+                      <AccountPill member={m} />
                     </td>
-                    <td>{m.postCount}</td>
-                    <td>{joined(m.joinedAt)}</td>
-                    <td>
+                    <td data-label="Role">
+                      {[roleLabel(m.adminRole), m.isVerified && 'Verified', m.creatorStatus && `Creator: ${creatorLabel(m.creatorStatus)}`].filter(Boolean).join(' · ')}
+                    </td>
+                    <td data-label="Posts">{m.postCount}</td>
+                    <td data-label="Joined">{joined(m.joinedAt)}</td>
+                    <td data-label="Last sign-in">{m.lastSignInAt ? joined(m.lastSignInAt) : '—'}</td>
+                    <td data-label="">
                       <button type="button" className={styles.btn} onClick={() => setOpen(m)} aria-label={`Manage ${m.fullName || m.username}`}>
                         Manage
                       </button>
@@ -155,8 +165,19 @@ export function MembersPanel() {
   );
 }
 
+const roleLabel = (r: AdminRole | null) => (r ? ADMIN_ROLE_LABELS[r] : 'Member');
+
+function AccountPill({ member: m }: { member: AdminMember }) {
+  return <span className={`${panel.pill} ${m.suspended ? panel.pillOff : ''}`}>{m.suspended ? 'Suspended' : 'Active'}</span>;
+}
+
 function MemberModal({ member: m, onClose, onChange }: { member: AdminMember; onClose: () => void; onChange: (c: Partial<AdminMember>) => void }) {
-  const { api, notify } = useSession();
+  const { api, notify, me } = useSession();
+  const myRole = useAdminRole();
+  const isMe = me.id === m.id;
+  const [suspending, setSuspending] = useState(false);
+  const [reason, setReason] = useState('');
+  const [newRole, setNewRole] = useState<AdminRole | 'none'>(m.adminRole ?? 'none');
   const courses = useLoad(() => api.listCourses(m.id), [api, m.id]);
   const badges = useLoad(() => api.listBadges(m.id), [api, m.id]);
   const [busy, setBusy] = useState(false);
@@ -173,6 +194,30 @@ function MemberModal({ member: m, onClose, onChange }: { member: AdminMember; on
     } finally {
       setBusy(false);
     }
+  };
+
+  const suspend = (e: FormEvent) => {
+    e.preventDefault();
+    run(async () => {
+      await api.setMemberSuspended(m.id, true, reason);
+      onChange({ suspended: true, suspendedReason: reason.trim() });
+      setSuspending(false);
+      setReason('');
+    }, 'Account suspended. The member can no longer use LOTUS.');
+  };
+  const reactivate = () =>
+    window.confirm(`Reactivate ${m.fullName || m.username}'s account?`) &&
+    run(async () => {
+      await api.setMemberSuspended(m.id, false);
+      onChange({ suspended: false, suspendedReason: null });
+    }, 'Account reactivated.');
+  const saveRole = () => {
+    const label = newRole === 'none' ? 'Member (no admin access)' : ADMIN_ROLE_LABELS[newRole];
+    if (!window.confirm(`Change ${m.fullName || m.username}'s role to ${label}?`)) return;
+    run(async () => {
+      await api.setAdminRole(m.id, newRole);
+      onChange({ adminRole: newRole === 'none' ? null : newRole, isAdmin: newRole !== 'none' });
+    }, 'Role updated.');
   };
 
   const toggleVerified = () =>
@@ -215,7 +260,15 @@ function MemberModal({ member: m, onClose, onChange }: { member: AdminMember; on
       <div className={styles.details} style={{ marginTop: 0, borderTop: 0, paddingTop: 0 }}>
         <div className={styles.row}>
           <span>Username</span>
-          <span>{m.username ? <Link href={`/profile/${m.username}`}>@{m.username}</Link> : '—'}</span>
+          <span>
+            {m.username ? (
+              <>
+                @{m.username} · <Link href={`/profile/${m.username}`}>View profile</Link>
+              </>
+            ) : (
+              '—'
+            )}
+          </span>
         </div>
         <div className={styles.row}>
           <span>Email (private)</span>
@@ -230,8 +283,21 @@ function MemberModal({ member: m, onClose, onChange }: { member: AdminMember; on
           <span>{creatorLabel(m.creatorStatus)}</span>
         </div>
         <div className={styles.row}>
-          <span>Administrator</span>
-          <span>{m.isAdmin ? 'Yes' : 'No'} (changed only in the Supabase SQL editor)</span>
+          <span>Joined</span>
+          <span>
+            {joined(m.joinedAt)} · last sign-in {m.lastSignInAt ? joined(m.lastSignInAt) : 'not recorded'}
+          </span>
+        </div>
+        <div className={styles.row}>
+          <span>Account status</span>
+          <span>
+            <AccountPill member={m} />
+            {m.suspended && m.suspendedReason ? <span className={styles.reason}> Reason: {m.suspendedReason}</span> : null}
+          </span>
+        </div>
+        <div className={styles.row}>
+          <span>Admin role</span>
+          <span>{roleLabel(m.adminRole)}</span>
         </div>
       </div>
 
@@ -239,7 +305,57 @@ function MemberModal({ member: m, onClose, onChange }: { member: AdminMember; on
         <button type="button" className={`${styles.btn} ${m.isVerified ? '' : styles.approve}`} onClick={toggleVerified} disabled={busy}>
           {m.isVerified ? 'Remove verification' : 'Verify member'}
         </button>
+        {!isMe && !m.isAdmin && !m.suspended && (
+          <button type="button" className={`${styles.btn} ${styles.reject}`} onClick={() => setSuspending((v) => !v)} aria-expanded={suspending} disabled={busy}>
+            Suspend account
+          </button>
+        )}
+        {!isMe && m.suspended && (
+          <button type="button" className={`${styles.btn} ${styles.approve}`} onClick={reactivate} disabled={busy}>
+            Reactivate account
+          </button>
+        )}
       </div>
+      {!isMe && m.isAdmin && <p className={ui.hint} style={{ marginTop: '0.8rem' }}>Administrators cannot be suspended. A Super Admin must remove their admin role first.</p>}
+      {isMe && <p className={ui.hint} style={{ marginTop: '0.8rem' }}>This is your own account. Your status and role can only be changed by another Super Admin.</p>}
+
+      {suspending && (
+        <form className={styles.rejectBox} onSubmit={suspend}>
+          <label>
+            Reason for the suspension (kept in the audit log)
+            <textarea value={reason} onChange={(e) => setReason(e.target.value.slice(0, 500))} rows={3} maxLength={500} required autoFocus placeholder="e.g. Repeated spam in comments after two warnings." />
+          </label>
+          <p className={ui.hint}>The member will not be able to use LOTUS until the account is reactivated. Nothing they posted is deleted.</p>
+          <div className={styles.actions} style={{ marginTop: 0 }}>
+            <button type="submit" className={`${styles.btn} ${styles.reject}`} disabled={busy || !reason.trim()}>
+              {busy ? 'Saving…' : 'Confirm suspension'}
+            </button>
+            <button type="button" className={styles.btn} onClick={() => setSuspending(false)} disabled={busy}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      <h3 style={{ marginTop: '2.4rem', fontSize: '1.6rem' }}>Admin role</h3>
+      {myRole === 'super_admin' && !isMe ? (
+        <div className={styles.actions} style={{ marginTop: '0.8rem' }}>
+          <label>
+            <span className="sr-only">Admin role</span>
+            <select className={styles.statusSelect} value={newRole} onChange={(e) => setNewRole(e.target.value as AdminRole | 'none')} disabled={busy || m.suspended}>
+              <option value="none">Member (no admin access)</option>
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
+          </label>
+          <button type="button" className={styles.btn} onClick={saveRole} disabled={busy || m.suspended || newRole === (m.adminRole ?? 'none')}>
+            Save role
+          </button>
+          {m.suspended && <span className={ui.hint}>Reactivate the account before giving it an admin role.</span>}
+        </div>
+      ) : (
+        <p className={ui.hint}>{isMe ? 'You cannot change your own role.' : 'Only a Super Admin can change admin roles.'}</p>
+      )}
 
       <h3 style={{ marginTop: '2.4rem', fontSize: '1.6rem' }}>Courses</h3>
       {courses.loading && <Loading lines={2} />}

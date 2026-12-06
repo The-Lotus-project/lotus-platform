@@ -28,6 +28,9 @@ import {
   type NotificationItem,
   type PostVisibility,
   type UserSettings,
+  type AdminMember,
+  type AdminRole,
+  type WebsiteStatus,
 } from './types';
 import type {
   ActivityItem,
@@ -891,15 +894,19 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
 
     async getCreatorAccess() {
       const uid = await me();
-      const [admin, latest] = await Promise.all([
-        sb.from('admin_users').select('user_id').eq('user_id', uid).maybeSingle(),
+      const [roleRow, latest] = await Promise.all([
+        sb.from('admin_users').select('user_id, role').eq('user_id', uid).maybeSingle(),
         sb.from('creator_applications').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
+      // Before the Admin Panel migration admin_users has no role column: every admin is a plain Admin.
+      const admin = roleRow.error && missing(roleRow.error) ? await sb.from('admin_users').select('user_id').eq('user_id', uid).maybeSingle() : roleRow;
       if (admin.error) throw creatorError(admin.error);
       if (latest.error) throw creatorError(latest.error);
       const application = latest.data ? toApplication(latest.data as CreatorApplicationRow) : null;
       const isAdmin = !!admin.data;
-      return { isAdmin, canPublish: isAdmin || application?.status === 'approved', application };
+      const role = (admin.data as { role?: string } | null)?.role;
+      const adminRole: AdminRole | null = !isAdmin ? null : role === 'super_admin' ? 'super_admin' : 'admin';
+      return { isAdmin, adminRole, canPublish: isAdmin || application?.status === 'approved', application };
     },
     async submitCreatorApplication(input) {
       const uid = await me();
@@ -1489,19 +1496,35 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
         joined_at: string;
         post_count: number | string;
       }[];
-      return (rows ?? []).map((r) => ({
-        id: r.id,
-        username: r.username ?? '',
-        fullName: r.full_name,
-        avatarUrl: r.avatar_url,
-        email: r.email,
-        location: r.location,
-        isVerified: r.is_verified,
-        isAdmin: r.is_admin,
-        creatorStatus: r.creator_status,
-        joinedAt: r.joined_at,
-        postCount: Number(r.post_count),
-      }));
+      const list = rows ?? [];
+      // Account status and admin role (Admin Panel migration). Older databases: everyone active, admins plain Admin.
+      const status = new Map<string, MemberStatusRow>();
+      if (list.length) {
+        const res = await sb.rpc('admin_member_status', { p_ids: list.map((r) => r.id) });
+        if (res.error && !missing(res.error)) throw toLotusError(res.error, 'Members');
+        for (const st of (res.data ?? []) as MemberStatusRow[]) status.set(st.id, st);
+      }
+      return list.map((r) => {
+        const st = status.get(r.id);
+        const role = st?.admin_role === 'super_admin' ? 'super_admin' : r.is_admin ? 'admin' : null;
+        return {
+          id: r.id,
+          username: r.username ?? '',
+          fullName: r.full_name,
+          avatarUrl: r.avatar_url,
+          email: r.email,
+          location: r.location,
+          isVerified: r.is_verified,
+          isAdmin: r.is_admin,
+          creatorStatus: r.creator_status,
+          joinedAt: r.joined_at,
+          postCount: Number(r.post_count),
+          adminRole: role,
+          suspended: st?.suspended ?? false,
+          suspendedReason: st?.suspended_reason ?? null,
+          lastSignInAt: st?.last_sign_in_at ?? null,
+        } satisfies AdminMember;
+      });
     },
     async awardCourse(userId, { title, provider, progress }) {
       const t = title.trim();
@@ -1521,8 +1544,102 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     async removeBadge(id) {
       check(await sb.from('user_badges').delete().eq('id', id));
     },
+
+    // ----- Admin Panel -----
+    async getAdminStats() {
+      const d = feature(await sb.rpc('admin_dashboard_stats'), 'Admin Dashboard') as Record<string, unknown>;
+      const n = (k: string) => Number(d?.[k] ?? 0);
+      return {
+        totalMembers: n('totalMembers'),
+        activeMembers: n('activeMembers'),
+        suspendedMembers: n('suspendedMembers'),
+        pendingApplications: n('pendingApplications'),
+        underReviewApplications: n('underReviewApplications'),
+        publishedPosts: n('publishedPosts'),
+        hiddenPosts: n('hiddenPosts'),
+        openReports: n('openReports'),
+        websiteOnline: d?.websiteOnline !== false,
+        generatedAt: String(d?.generatedAt ?? new Date().toISOString()),
+      };
+    },
+    async getWebsiteStatus() {
+      return toWebsiteStatus(feature(await sb.rpc('admin_website_status'), 'Website settings'));
+    },
+    async setWebsiteOnline(online) {
+      return toWebsiteStatus(feature(await sb.rpc('set_website_online', { p_online: online }), 'Website settings'));
+    },
+    async setAdminRole(userId, role) {
+      feature(await sb.rpc('set_admin_role', { p_user: userId, p_role: oneOf(role, ['none', 'admin', 'super_admin'] as const, 'role') }), 'Admin roles');
+    },
+    async setMemberSuspended(userId, suspended, reason) {
+      const why = (reason ?? '').trim();
+      if (suspended && !why) throw new LotusError('validation', 'Please give a reason for the suspension.');
+      if (why.length > 500) throw new LotusError('validation', 'The reason can be at most 500 characters.');
+      feature(await sb.rpc('set_member_suspended', { p_user: userId, p_suspended: suspended, p_reason: why || null }), 'Suspension');
+    },
+    async listAdminPosts(filter, search, before) {
+      const size = 30;
+      // Administrators can read every post, hidden ones included (RLS "posts: audience and moderation").
+      let q = sb
+        .from('posts')
+        .select('id, author_id, content, image_urls, visibility, created_at, edited_at, hidden_at')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(size + 1);
+      if (filter === 'published') q = q.is('hidden_at', null);
+      if (filter === 'hidden') q = q.not('hidden_at', 'is', null);
+      const text = search.trim().slice(0, 80);
+      if (text) q = q.ilike('content', `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+      const c = decodeCursor(before);
+      if (c) q = q.or(olderThan(c));
+      const { rows, next } = pageOf(feature(await q, 'Content') as AdminPostRow[], size);
+      const people = await profileMap(rows.map((r) => r.author_id));
+      return {
+        olderCursor: next,
+        posts: rows.map((r) => ({
+          id: r.id,
+          author: people.get(r.author_id) ?? unknownMember(r.author_id),
+          content: r.content ?? '',
+          imageUrls: r.image_urls ?? [],
+          visibility: (r.visibility ?? 'public') as PostVisibility,
+          createdAt: r.created_at,
+          editedAt: r.edited_at ?? null,
+          hiddenAt: r.hidden_at ?? null,
+        })),
+      };
+    },
   };
   return api;
+}
+
+type MemberStatusRow = {
+  id: string;
+  admin_role: string | null;
+  suspended: boolean;
+  suspended_reason: string | null;
+  last_sign_in_at: string | null;
+};
+
+type AdminPostRow = {
+  id: string;
+  author_id: string;
+  content: string | null;
+  image_urls: string[] | null;
+  visibility: string | null;
+  created_at: string;
+  edited_at: string | null;
+  hidden_at: string | null;
+};
+
+function toWebsiteStatus(d: unknown): WebsiteStatus {
+  const r = (d ?? {}) as Record<string, unknown>;
+  const by = r.changedBy as { id?: string; username?: string | null; fullName?: string } | null | undefined;
+  return {
+    online: r.online !== false,
+    changedAt: typeof r.changedAt === 'string' ? r.changedAt : null,
+    changedBy: by?.id ? { id: by.id, username: by.username ?? null, fullName: by.fullName || 'LOTUS member' } : null,
+    canChange: r.canChange === true,
+  };
 }
 
 type SettingsRow = {

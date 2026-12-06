@@ -239,7 +239,7 @@
   color: var(--text);
 }
 .iconBtnPlain:hover {
-  background: #f4f4f4;
+  background: var(--surface-2, #f4f4f4);
 }
 .dot {
   position: absolute;
@@ -585,11 +585,11 @@
   max-height: calc(100vh - 3.2rem);
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   box-shadow: 0 3rem 7rem rgba(0, 0, 0, 0.2);
   font-size: 1.4rem;
-  color: #1a1a1a;
+  color: var(--ink, #1a1a1a);
 }
 .dialogWide {
   width: min(68rem, 100%);
@@ -599,7 +599,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.6rem 2rem;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--line, #ececec);
 }
 .dialogHead h2 {
   font-size: 1.8rem;
@@ -614,24 +614,24 @@
   justify-content: flex-end;
   gap: 1rem;
   padding: 1.4rem 2rem;
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--line, #ececec);
 }
 
 .primaryBtn {
   height: 4rem;
   padding: 0 1.8rem;
   border-radius: 1rem;
-  background: #f47b20;
+  background: var(--o, #f47b20);
   color: #fff;
   font-weight: 600;
   font-size: 1.5rem;
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
-  box-shadow: 0 0.4rem 1.2rem rgba(244, 123, 32, 0.25);
+  box-shadow: 0 0.4rem 1.2rem var(--btn-shadow, rgba(244, 123, 32, 0.25));
 }
 .primaryBtn:hover {
-  background: #e06a12;
+  background: var(--o-dark, #e06a12);
 }
 .primaryBtn:disabled {
   opacity: 0.5;
@@ -651,8 +651,8 @@
   width: 4rem;
   height: 4rem;
   border-radius: 50%;
-  border: 0.4rem solid #fde3cd;
-  border-top-color: #f47b20;
+  border: 0.4rem solid var(--spinner-track, #fde3cd);
+  border-top-color: var(--o, #f47b20);
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin {

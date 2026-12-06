@@ -26,6 +26,8 @@ create table if not exists auth.users (
   raw_user_meta_data jsonb not null default '{}',
   created_at         timestamptz not null default now()
 );
+-- Real Supabase records each sign-in here (used by the Admin Dashboard's "active members").
+alter table auth.users add column if not exists last_sign_in_at timestamptz;
 
 -- Same contract as Supabase: the JWT claims are in request.jwt.claims.
 create or replace function auth.uid() returns uuid language sql stable as $$
