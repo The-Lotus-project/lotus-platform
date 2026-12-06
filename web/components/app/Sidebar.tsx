@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ComponentType, type SVGProps } from 'react';
 import {
   CalendarIcon,
-  DonateIcon,
   MessageSquarePenIcon,
   GearIcon,
   HomeIcon,
@@ -16,6 +15,8 @@ import {
   VrIcon,
 } from './AppIcons';
 import DailyActivity from './DailyActivity';
+import LogoutConfirm from './LogoutConfirm';
+import { useT } from './Preferences';
 import { useSession } from './SessionProvider';
 import styles from './shell.module.css';
 
@@ -37,7 +38,6 @@ const ITEMS: Item[] = [
   { label: 'Profile', Icon: UserIcon, href: '/profile', match: (p) => p === '/profile' },
   { label: 'Vedic Calendar', Icon: CalendarIcon, href: '/vedic-calendar' },
   { label: 'Lotus AI', Icon: SparkIcon, href: '/lotus-ai' },
-  { label: 'Donate for LOTUS', Icon: DonateIcon, href: '/donate' },
   { label: 'Settings', Icon: GearIcon, href: '/settings' },
   { label: 'Lotus VR', Icon: VrIcon, href: '/lotus-vr' },
   { label: 'Feedback', Icon: MessageSquarePenIcon, href: '/feedback' },
@@ -45,7 +45,7 @@ const ITEMS: Item[] = [
 ];
 
 /** Shown only to LOTUS administrators (admin_users table), just above Settings. */
-const ADMIN_ITEM: Item = { label: 'Admin Dashboard', Icon: ShieldIcon, href: '/admin', match: (p) => p.startsWith('/admin') };
+const ADMIN_ITEM: Item = { label: 'Admin Panel', Icon: ShieldIcon, href: '/admin', match: (p) => p.startsWith('/admin') };
 const withAdmin: Item[] = ITEMS.flatMap((i) => (i.label === 'Settings' ? [ADMIN_ITEM, i] : [i]));
 
 export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
@@ -53,6 +53,8 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
   const router = useRouter();
   const { api, me, creator, counts, notify } = useSession();
   const [leaving, setLeaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const t = useT();
 
   const isCurrent = (item: Item) =>
     item.match
@@ -60,10 +62,11 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
       : pathname === item.href || (!!item.href && pathname.startsWith(`${item.href}/`));
 
   const logout = async () => {
-    onNavigate();
     setLeaving(true);
     try {
       await api.signOut();
+      setConfirming(false);
+      onNavigate();
       router.replace('/login');
       router.refresh();
     } catch (e) {
@@ -73,14 +76,14 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
   };
 
   return (
-    <aside id="lotus-menu" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`} aria-label="Main menu">
+    <aside id="lotus-menu" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`} aria-label={t('Main menu')}>
       <nav className={styles.nav}>
         {(creator?.isAdmin ? withAdmin : ITEMS).map((item) => {
           const badge = item.badge ? counts[item.badge] : 0;
           const content = (
             <>
               <item.Icon className={styles.navIcon} />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
               {badge > 0 && (
                 <span className={styles.navBadge} aria-label={`${badge} unread`}>
                   {badge > 99 ? '99+' : badge}
@@ -99,7 +102,7 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
               {content}
             </Link>
           ) : (
-            <button key={item.label} type="button" className={styles.navItem} onClick={logout} disabled={leaving}>
+            <button key={item.label} type="button" className={styles.navItem} onClick={() => setConfirming(true)} disabled={leaving}>
               {content}
             </button>
           );
@@ -107,6 +110,7 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
       </nav>
       <hr className={styles.sep} />
       <DailyActivity onNavigate={onNavigate} />
+      {confirming && <LogoutConfirm busy={leaving} onCancel={() => setConfirming(false)} onConfirm={logout} />}
     </aside>
   );
 }

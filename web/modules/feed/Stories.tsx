@@ -14,7 +14,7 @@ const STORY_MS = 6000;
 
 /** "Stories" strip at the top of the Newsfeed (design reference), with add, viewer and delete. */
 export default function Stories() {
-  const { api, me, notify } = useSession();
+  const { api, me, notify, postsVersion } = useSession();
   const [groups, setGroups] = useState<StoryGroup[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
@@ -28,7 +28,7 @@ export default function Stories() {
       .listStories()
       .then(setGroups)
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load stories.'));
-  }, [api]);
+  }, [api, postsVersion]);
   useEffect(load, [load]);
 
   const measure = useCallback(() => {
@@ -282,7 +282,8 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: StoryGroup
   );
 }
 
-function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
+/** New story (photo + caption). Also opened from the + button (Create → Story). */
+export function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const { api } = useSession();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);

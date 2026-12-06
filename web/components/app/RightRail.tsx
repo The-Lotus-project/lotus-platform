@@ -2,56 +2,52 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { compactNumber, type Announcement, type Community, type EventItem, type MarketCategory } from '@/lib/lotus';
+import { compactNumber, type Announcement, type Community, type EventItem, type Listing } from '@/lib/lotus';
+import { price } from '@/modules/marketplace/format';
 import { CalendarIcon, ClockIcon, GlobeIcon, StoreIcon, UsersIcon } from './AppIcons';
+import { useT } from './Preferences';
 import { useSession } from './SessionProvider';
 import styles from './shell.module.css';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' });
 const month = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase();
 
-type Slot<T> = { data: T; loading: boolean; error: string | null };
-const initial = <T,>(data: T): Slot<T> => ({ data, loading: true, error: null });
-
-/** Loads one rail panel and keeps loading / error state, with a retry. */
-function useSlot<T>(load: () => Promise<T>, empty: T) {
-  const [slot, setSlot] = useState<Slot<T>>(() => initial(empty));
-  const run = useCallback(() => {
-    setSlot((s) => ({ ...s, loading: true, error: null }));
+/** Loads one rail section. A section that fails to load stays hidden, like an empty one. */
+function useRailData<T>(load: () => Promise<T[]>) {
+  const [data, setData] = useState<T[]>([]);
+  useEffect(() => {
+    let alive = true;
     load()
-      .then((data) => setSlot({ data, loading: false, error: null }))
-      .catch((e) => setSlot({ data: empty, loading: false, error: e instanceof Error ? e.message : 'Could not load.' }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .then((rows) => alive && setData(rows))
+      .catch(() => alive && setData([]));
+    return () => {
+      alive = false;
+    };
   }, [load]);
-  useEffect(run, [run]);
-  return [slot, setSlot, run] as const;
+  return [data, setData] as const;
 }
 
 /**
- * Upcoming Events, Communities, Ad / Announcement and Marketplace, in that order.
- * All four panels are reserved slots: they always render at their designed size,
- * with a loading, error or empty state when there is nothing to show.
+ * Right sidebar: Upcoming Events, Communities, Advertisements, Announcement and Marketplace.
+ * Events, Communities and Marketplace show only what an administrator pinned; Advertisements
+ * only live ads. A section with nothing to show is not drawn at all, so no empty placeholders.
+ * The column itself keeps its width.
  */
 export default function RightRail() {
   const { api, notify } = useSession();
-  const loadEvents = useCallback(() => api.listEvents(), [api]);
-  const loadCommunities = useCallback(() => api.listCommunities(), [api]);
-  const loadMarket = useCallback(() => api.listMarketCategories(), [api]);
-  const loadAd = useCallback(() => api.getAnnouncement(), [api]);
-  const [events, , retryEvents] = useSlot<EventItem[]>(loadEvents, []);
-  const [communities, setCommunities, retryCommunities] = useSlot<Community[]>(loadCommunities, []);
-  const [market, , retryMarket] = useSlot<MarketCategory[]>(loadMarket, []);
-  const [ad, , retryAd] = useSlot<Announcement | null>(loadAd, null);
+  const t = useT();
+  const [events] = useRailData<EventItem>(useCallback(() => api.listEvents(), [api]));
+  const [communities, setCommunities] = useRailData<Community>(useCallback(() => api.listCommunities(), [api]));
+  const [ads] = useRailData<Announcement>(useCallback(() => api.listAds(), [api]));
+  const [notice] = useRailData<Announcement>(useCallback(() => api.getAnnouncement().then((a) => (a ? [a] : [])), [api]));
+  const [listings] = useRailData<Listing>(useCallback(() => api.listFeaturedListings(), [api]));
   const [busy, setBusy] = useState<string | null>(null);
 
   const toggleJoin = async (c: Community) => {
     setBusy(c.id);
     try {
       await api.setCommunityMembership(c.id, !c.joined);
-      setCommunities((s) => ({
-        ...s,
-        data: s.data.map((x) => (x.id === c.id ? { ...x, joined: !c.joined, memberCount: x.memberCount + (c.joined ? -1 : 1) } : x)),
-      }));
+      setCommunities((cur) => cur.map((x) => (x.id === c.id ? { ...x, joined: !c.joined, memberCount: x.memberCount + (c.joined ? -1 : 1) } : x)));
       notify(c.joined ? `You left ${c.name}.` : `You joined ${c.name}.`);
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Could not update membership.', 'error');
@@ -61,20 +57,14 @@ export default function RightRail() {
   };
 
   return (
-    <aside className={styles.rail} aria-label="Events, communities, announcements and marketplace">
-      <section className={`${styles.box} ${styles.slotEvents}`} aria-labelledby="rail-events">
-        <div className={styles.boxHead}>
-          <h2 id="rail-events">Upcoming Events</h2>
-          <Link href="/vedic-calendar">See all</Link>
-        </div>
-        <SlotBody
-          slot={events}
-          retry={retryEvents}
-          rows={3}
-          empty={<EmptySlot icon={<CalendarIcon />} text="No upcoming events yet." link={{ href: '/vedic-calendar', label: 'Open Vedic Calendar' }} />}
-          isEmpty={events.data.length === 0}
-        >
-          {events.data.map((e) => (
+    <aside className={styles.rail} aria-label={t('Events, communities, advertisements and marketplace')}>
+      {events.length > 0 && (
+        <section className={styles.box} aria-labelledby="rail-events">
+          <div className={styles.boxHead}>
+            <h2 id="rail-events">{t('Upcoming Events')}</h2>
+            <Link href="/vedic-calendar">{t('See all')}</Link>
+          </div>
+          {events.map((e) => (
             <Link key={e.id} href={`/vedic-calendar?event=${e.id}`} className={styles.event}>
               <span className={styles.date}>
                 <b>{day(e.startsAt)}</b>
@@ -99,22 +89,16 @@ export default function RightRail() {
               </span>
             </Link>
           ))}
-        </SlotBody>
-      </section>
+        </section>
+      )}
 
-      <section className={`${styles.box} ${styles.slotCommunity}`} aria-labelledby="rail-community">
-        <div className={styles.boxHead}>
-          <h2 id="rail-community">Communities</h2>
-          <Link href="/groups">See all</Link>
-        </div>
-        <SlotBody
-          slot={communities}
-          retry={retryCommunities}
-          rows={4}
-          empty={<EmptySlot icon={<UsersIcon />} text="No communities to join yet." link={{ href: '/groups', label: 'Explore communities' }} />}
-          isEmpty={communities.data.length === 0}
-        >
-          {communities.data.map((c) => (
+      {communities.length > 0 && (
+        <section className={styles.box} aria-labelledby="rail-community">
+          <div className={styles.boxHead}>
+            <h2 id="rail-community">{t('Communities')}</h2>
+            <Link href="/groups">{t('See all')}</Link>
+          </div>
+          {communities.map((c) => (
             <div key={c.id} className={styles.community}>
               {c.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -126,7 +110,9 @@ export default function RightRail() {
               )}
               <Link href={`/groups/${c.id}`} className={styles.communityName}>
                 <b>{c.name}</b>
-                <small>{compactNumber(c.memberCount)} Members</small>
+                <small>
+                  {compactNumber(c.memberCount)} {t('Members')}
+                </small>
               </Link>
               <button
                 type="button"
@@ -134,130 +120,96 @@ export default function RightRail() {
                 onClick={() => toggleJoin(c)}
                 disabled={busy === c.id}
                 aria-pressed={c.joined}
-                aria-label={`${c.joined ? 'Leave' : 'Join'} ${c.name}`}
+                aria-label={`${c.joined ? t('Leave') : t('Join')} ${c.name}`}
               >
-                {busy === c.id ? '…' : c.joined ? 'Joined' : 'Join'}
+                {busy === c.id ? '…' : c.joined ? t('Joined') : t('Join')}
               </button>
             </div>
           ))}
-        </SlotBody>
-      </section>
+        </section>
+      )}
 
-      <section className={`${styles.box} ${styles.slotAd}`} aria-labelledby="rail-ad">
-        <div className={styles.adHead}>
-          <span id="rail-ad">
-            <GlobeIcon /> Ad / Announcement
-          </span>
-          {ad.data && <AnnouncementLink href={ad.data.linkUrl}>View All</AnnouncementLink>}
-        </div>
-        <SlotBody
-          slot={ad}
-          retry={retryAd}
-          rows={1}
-          isEmpty={!ad.data}
-          empty={
-            <div className={styles.adEmpty}>
-              <b>LOTUS</b>
-              <span>Connect · Learn · Practice · Grow</span>
-              <small>No announcement right now.</small>
-            </div>
-          }
-        >
-          {ad.data && (
-            <AnnouncementLink href={ad.data.linkUrl} label={ad.data.title}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ad.data.imageUrl} alt={ad.data.title} className={styles.adImg} />
-            </AnnouncementLink>
-          )}
-        </SlotBody>
-      </section>
+      {ads.length > 0 && (
+        <section className={styles.box} aria-labelledby="rail-ads">
+          <div className={styles.adHead}>
+            <span id="rail-ads">
+              <GlobeIcon /> {t('Advertisements')}
+            </span>
+          </div>
+          <div className={styles.adList}>
+            {ads.map((a) => (
+              <PromoCard key={a.id} item={a} />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className={`${styles.box} ${styles.slotMarket}`} aria-labelledby="rail-market">
-        <div className={styles.boxHead}>
-          <h2 id="rail-market">Marketplace</h2>
-          <Link href="/marketplace">See all</Link>
-        </div>
-        <SlotBody
-          slot={market}
-          retry={retryMarket}
-          rows={2}
-          empty={<EmptySlot icon={<StoreIcon />} text="No marketplace categories yet." link={{ href: '/marketplace', label: 'Open Marketplace' }} />}
-          isEmpty={market.data.length === 0}
-        >
+      {notice.length > 0 && (
+        <section className={styles.box} aria-labelledby="rail-notice">
+          <div className={styles.adHead}>
+            <span id="rail-notice">
+              <GlobeIcon /> {t('Announcement')}
+            </span>
+          </div>
+          <PromoCard item={notice[0]} />
+        </section>
+      )}
+
+      {listings.length > 0 && (
+        <section className={styles.box} aria-labelledby="rail-market">
+          <div className={styles.boxHead}>
+            <h2 id="rail-market">{t('Marketplace')}</h2>
+            <Link href="/marketplace">{t('See all')}</Link>
+          </div>
           <div className={styles.market}>
-            {market.data.map((m) => (
-              <Link key={m.id} href={`/marketplace?category=${m.id}`} className={styles.marketTile}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.imageUrl} alt="" />
-                <span>{m.name}</span>
+            {listings.map((l) => (
+              <Link key={l.id} href={`/marketplace/${l.id}`} className={styles.marketTile} title={l.title}>
+                {l.imageUrls[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={l.imageUrls[0]} alt="" />
+                ) : (
+                  <i className={styles.marketNoImg} aria-hidden>
+                    <StoreIcon />
+                  </i>
+                )}
+                <span>
+                  {l.title}
+                  <small>{price(l.price, l.currency)}</small>
+                </span>
               </Link>
             ))}
           </div>
-        </SlotBody>
-      </section>
+        </section>
+      )}
     </aside>
   );
 }
 
-/** Announcements can point inside LOTUS or to another website (opened in a new tab). */
-function AnnouncementLink({ href, label, children }: { href: string; label?: string; children: ReactNode }) {
+/** One advertisement or announcement: image, title and text, linking inside LOTUS or to another website. */
+function PromoCard({ item }: { item: Announcement }) {
+  const body = (
+    <>
+      {item.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.imageUrl} alt="" className={styles.adImg} />
+      )}
+      <b className={styles.adTitle}>{item.title}</b>
+      {item.body && <small className={styles.adBody}>{item.body}</small>}
+    </>
+  );
+  if (!item.linkUrl) return <div className={styles.adCard}>{body}</div>;
+  return <PromoLink href={item.linkUrl}>{body}</PromoLink>;
+}
+
+function PromoLink({ href, children }: { href: string; children: ReactNode }) {
   const external = /^https?:\/\//i.test(href);
   return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+    <a href={href} target="_blank" rel="noopener noreferrer sponsored" className={styles.adCard}>
       {children}
     </a>
   ) : (
-    <Link href={href || '/feed'} aria-label={label}>
+    <Link href={href} className={styles.adCard}>
       {children}
     </Link>
-  );
-}
-
-function SlotBody<T>({
-  slot,
-  retry,
-  rows,
-  isEmpty,
-  empty,
-  children,
-}: {
-  slot: Slot<T>;
-  retry: () => void;
-  rows: number;
-  isEmpty: boolean;
-  empty: ReactNode;
-  children: ReactNode;
-}) {
-  if (slot.loading)
-    return (
-      <div className={styles.slotSkeleton} aria-busy="true" aria-label="Loading">
-        {Array.from({ length: rows }, (_, i) => (
-          <span key={i} />
-        ))}
-      </div>
-    );
-  if (slot.error)
-    return (
-      <div className={styles.slotEmpty} role="alert">
-        <p>{slot.error}</p>
-        <button type="button" className={styles.slotLink} onClick={retry}>
-          Try again
-        </button>
-      </div>
-    );
-  return <>{isEmpty ? empty : children}</>;
-}
-
-function EmptySlot({ icon, text, link }: { icon: ReactNode; text: string; link: { href: string; label: string } }) {
-  return (
-    <div className={styles.slotEmpty}>
-      <span className={styles.slotIcon} aria-hidden>
-        {icon}
-      </span>
-      <p>{text}</p>
-      <Link href={link.href} className={styles.slotLink}>
-        {link.label}
-      </Link>
-    </div>
   );
 }

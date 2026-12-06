@@ -426,3 +426,64 @@ a.stat:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Right Sidebar page */
+.adPreview {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  max-height: 20rem;
+  object-fit: cover;
+  border-radius: 1.2rem;
+  margin: 0.4rem 0;
+}
+.pinList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.pinRow {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1.2rem;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e5e7eb);
+  min-width: 0;
+}
+.pinRow img,
+.pinNoImg {
+  width: 4.8rem;
+  height: 4.8rem;
+  flex: none;
+  border-radius: 1rem;
+  object-fit: cover;
+  background: var(--surface-2, #f3f4f6);
+}
+.pinText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.pinText b {
+  font-size: 1.5rem;
+  color: var(--ink, #111827);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pinText small {
+  font-size: 1.25rem;
+  color: var(--muted, #6b7280);
+}
+@media (max-width: 480px) {
+  .pinRow {
+    flex-wrap: wrap;
+  }
+  .pinText {
+    flex-basis: calc(100% - 6rem);
+  }
+}

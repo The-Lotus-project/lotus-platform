@@ -12,7 +12,7 @@ import Stories from './Stories';
 
 /** Newsfeed: Stories, then the endless list of posts from the community. (Section tabs live in the header.) */
 export default function FeedView() {
-  const { api } = useSession();
+  const { api, bumpPosts } = useSession();
   const params = useSearchParams();
   const focusId = params.get('post');
   const { posts, loading, error, done, retry, remove, prepend, sentinel } = usePostList();
@@ -70,6 +70,10 @@ export default function FeedView() {
           onCreated={(p) => {
             prepend(p);
             setCreating(false);
+          }}
+          onDone={() => {
+            setCreating(false);
+            bumpPosts();
           }}
         />
       )}

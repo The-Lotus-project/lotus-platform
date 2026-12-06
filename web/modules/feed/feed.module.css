@@ -6,7 +6,7 @@
 
 
 .skeleton {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   padding: 2.4rem;
   display: flex;
@@ -33,12 +33,12 @@
 }
 
 .state {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   padding: 3.2rem;
   text-align: center;
   font-size: 1.5rem;
-  color: #555;
+  color: var(--text-soft, #555);
 }
 .state button {
   margin-top: 1.4rem;
@@ -55,7 +55,7 @@
 .end {
   text-align: center;
   padding: 1.2rem 0 2.4rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.4rem;
 }
 

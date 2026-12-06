@@ -7,7 +7,7 @@ import Avatar from '@/components/app/Avatar';
 import { useSession } from '@/components/app/SessionProvider';
 import styles from '../profile.module.css';
 
-/** Friends tab: friends, and for the owner, requests to accept or decline. */
+/** Soulmate tab: Soulmates, and for the owner, requests to accept or decline. */
 export default function FriendsTab({ profile, isMe }: { profile: Profile; isMe: boolean }) {
   const { api, notify } = useSession();
   const [list, setList] = useState<Friend[] | null>(null);
@@ -20,14 +20,14 @@ export default function FriendsTab({ profile, isMe }: { profile: Profile; isMe: 
     try {
       await api.respondFriendRequest(f.profile.id, accept);
       setList((l) => (l ?? []).flatMap((x) => (x.profile.id !== f.profile.id ? [x] : accept ? [{ ...x, status: 'friends' as const }] : [])));
-      notify(accept ? `You and ${f.profile.fullName} are now friends.` : 'Request declined.');
+      notify(accept ? `You and ${f.profile.fullName} are now Soulmates.` : 'Request declined.');
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Something went wrong.', 'error');
     }
   };
 
   const unfriend = async (f: Friend) => {
-    const msg = f.status === 'friends' ? `Remove ${f.profile.fullName} from your friends?` : 'Cancel this friend request?';
+    const msg = f.status === 'friends' ? `Remove ${f.profile.fullName} from your Soulmates?` : 'Cancel this Soulmate request?';
     if (!window.confirm(msg)) return;
     try {
       await api.removeFriend(f.profile.id);
@@ -55,10 +55,10 @@ export default function FriendsTab({ profile, isMe }: { profile: Profile; isMe: 
   );
 
   return (
-    <section className={styles.panel} aria-label="Friends">
+    <section className={styles.panel} aria-label="Soulmates">
       {isMe && requests.length > 0 && (
         <>
-          <h2 className={styles.panelTitle}>Friend requests ({requests.length})</h2>
+          <h2 className={styles.panelTitle}>Soulmate requests ({requests.length})</h2>
           {requests.map((f) =>
             row(
               f,
@@ -74,13 +74,13 @@ export default function FriendsTab({ profile, isMe }: { profile: Profile; isMe: 
           )}
         </>
       )}
-      <h2 className={styles.panelTitle}>Friends ({friends.length})</h2>
-      {friends.length === 0 && <p className={styles.emptySmall}>No friends yet.</p>}
+      <h2 className={styles.panelTitle}>Soulmates ({friends.length})</h2>
+      {friends.length === 0 && <p className={styles.emptySmall}>No Soulmates yet.</p>}
       {friends.map((f) =>
         row(
           f,
           <button type="button" className={styles.btnOutline} onClick={() => unfriend(f)}>
-            Unfriend
+            Remove Soulmate
           </button>,
         ),
       )}

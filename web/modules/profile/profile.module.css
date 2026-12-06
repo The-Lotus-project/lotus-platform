@@ -6,7 +6,7 @@
   gap: 1.6rem;
 }
 .cardBase {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
 }
@@ -65,10 +65,10 @@
   width: 21.4rem;
   height: 21.4rem;
   border-radius: 50%;
-  border: 0.6rem solid #fff;
+  border: 0.6rem solid var(--surface, #fff);
   box-shadow: 0 0.4rem 1.6rem rgba(0, 0, 0, 0.12);
   overflow: hidden;
-  background: #fef0e4;
+  background: var(--o-soft, #fef0e4);
   display: grid;
   place-items: center;
 }
@@ -91,7 +91,7 @@
   height: 3.4rem;
   border-radius: 50%;
   background: #f47b20;
-  border: 0.3rem solid #fff;
+  border: 0.3rem solid var(--surface, #fff);
   color: #fff;
   display: grid;
   place-items: center;
@@ -116,7 +116,7 @@
 .meta {
   margin-top: 0.8rem;
   font-size: 1.5rem;
-  color: #555;
+  color: var(--text-soft, #555);
 }
 .meta i {
   font-style: normal;
@@ -125,14 +125,14 @@
 .bio {
   margin-top: 1rem;
   font-size: 1.5rem;
-  color: #333;
+  color: var(--text-strong, #333);
   white-space: pre-line;
 }
 .site {
   display: inline-block;
   margin-top: 0.6rem;
   font-size: 1.35rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
 }
 .site:hover {
   color: #f47b20;
@@ -178,12 +178,12 @@
   width: 4rem;
   height: 4rem;
   border-radius: 1rem;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--line-2, #e3e3e3);
   display: grid;
   place-items: center;
   font-size: 1.9rem;
-  color: #333;
-  background: #fff;
+  color: var(--text-strong, #333);
+  background: var(--surface, #fff);
 }
 .btnGhost:hover {
   border-color: #f47b20;
@@ -193,11 +193,11 @@
   height: 3.6rem;
   padding: 0 1.4rem;
   border-radius: 1rem;
-  border: 1px solid #e3e3e3;
-  background: #fff;
+  border: 1px solid var(--line-2, #e3e3e3);
+  background: var(--surface, #fff);
   font-size: 1.4rem;
   font-weight: 600;
-  color: #333;
+  color: var(--text-strong, #333);
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -220,13 +220,13 @@
   font-size: 1.4rem;
 }
 .btnDanger:hover {
-  background: #fdecec;
+  background: var(--danger-soft, #fdecec);
 }
 
 .tabs {
   display: flex;
   gap: 0.6rem;
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--line, #ececec);
   padding: 0 1.8rem;
   height: 4.8rem;
   overflow-x: auto;
@@ -239,7 +239,7 @@
   padding: 0 1.8rem;
   font-size: 1.5rem;
   font-weight: 500;
-  color: #333;
+  color: var(--text-strong, #333);
   border-bottom: 0.3rem solid transparent;
 }
 .tab:hover {
@@ -291,13 +291,13 @@
 .field svg {
   flex: none;
   font-size: 1.7rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   margin-top: 0.2rem;
 }
 .field small {
   display: block;
   font-size: 1.25rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
 }
 .field b {
   display: block;
@@ -314,7 +314,7 @@
   align-items: start;
 }
 .list {
-  border: 1px solid #ececec;
+  border: 1px solid var(--line, #ececec);
   border-radius: 1.2rem;
   overflow: hidden;
 }
@@ -330,16 +330,16 @@
   text-align: left;
 }
 .skill + .skill {
-  border-top: 1px solid #f3f3f3;
+  border-top: 1px solid var(--line-2, #f3f3f3);
 }
 button.skill:hover,
 button.cert:hover {
-  background: #fffaf6;
+  background: var(--surface-2, #fffaf6);
 }
 .skillIcon {
   flex: none;
   font-size: 1.8rem;
-  color: #333;
+  color: var(--text-strong, #333);
 }
 .skillName {
   flex: 1;
@@ -350,7 +350,7 @@ button.cert:hover {
 .chev {
   flex: none;
   font-size: 1.4rem;
-  color: #999;
+  color: var(--text-faint, #999);
   margin-left: 1rem;
 }
 .level {
@@ -365,11 +365,11 @@ button.cert:hover {
   color: #d4600b;
 }
 .lvBeginner {
-  background: #fff1e5;
+  background: var(--o-soft-2, #fff1e5);
   color: #e68a3e;
 }
 .lvLearning {
-  background: #f3f3f3;
+  background: var(--surface-2, #f3f3f3);
   color: #888;
 }
 .lvAdvanced {
@@ -385,7 +385,7 @@ button.cert:hover {
   text-align: left;
 }
 .cert + .cert {
-  border-top: 1px solid #f3f3f3;
+  border-top: 1px solid var(--line-2, #f3f3f3);
 }
 .cert img,
 .certIconEmpty {
@@ -411,7 +411,7 @@ button.cert:hover {
 .certText small {
   display: block;
   font-size: 1.25rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
 }
 .certText em {
   font-style: normal;
@@ -434,8 +434,8 @@ button.cert:hover {
   gap: 0.8rem;
   width: 100%;
   height: 4rem;
-  border-top: 1px solid #f3f3f3;
-  color: #555;
+  border-top: 1px solid var(--line-2, #f3f3f3);
+  color: var(--text-soft, #555);
   font-size: 1.4rem;
 }
 .addRow svg {
@@ -443,11 +443,11 @@ button.cert:hover {
 }
 .addRow:hover {
   color: #f47b20;
-  background: #fffaf6;
+  background: var(--surface-2, #fffaf6);
 }
 .emptySmall {
   padding: 1.2rem 1.4rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.4rem;
 }
 .inlineLink {
@@ -480,7 +480,7 @@ button.cert:hover {
 }
 .hint {
   margin-top: 1.6rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.35rem;
 }
 .tiles {
@@ -489,8 +489,8 @@ button.cert:hover {
   gap: 1.2rem;
 }
 .tile {
-  border: 1px solid #f1e3d6;
-  background: #fffaf6;
+  border: 1px solid var(--line-2, #f1e3d6);
+  background: var(--surface-2, #fffaf6);
   border-radius: 1.4rem;
   padding: 1.6rem;
 }
@@ -502,21 +502,21 @@ button.cert:hover {
 }
 .tile small {
   font-size: 1.35rem;
-  color: #555;
+  color: var(--text-soft, #555);
 }
 .person {
   display: flex;
   align-items: center;
   gap: 1.2rem;
   padding: 1rem 0;
-  border-top: 1px solid #f3f3f3;
+  border-top: 1px solid var(--line-2, #f3f3f3);
 }
 .personName b {
   display: block;
   font-size: 1.5rem;
 }
 .personName small {
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.3rem;
 }
 .personName:hover b {
@@ -533,14 +533,14 @@ button.cert:hover {
   align-items: center;
   gap: 1.6rem;
   padding: 1.2rem 0;
-  border-top: 1px solid #f3f3f3;
+  border-top: 1px solid var(--line-2, #f3f3f3);
 }
 .course b {
   display: block;
   font-size: 1.5rem;
 }
 .course small {
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.3rem;
 }
 .course em {
@@ -567,7 +567,7 @@ button.cert:hover {
   gap: 1.2rem;
 }
 .badge {
-  border: 1px solid #f1e3d6;
+  border: 1px solid var(--line-2, #f1e3d6);
   border-radius: 1.4rem;
   padding: 1.6rem;
   text-align: center;
@@ -583,14 +583,14 @@ button.cert:hover {
 .badge small {
   display: block;
   margin-top: 0.4rem;
-  color: #666;
+  color: var(--text-soft, #666);
   font-size: 1.3rem;
 }
 .badge em {
   display: block;
   margin-top: 0.8rem;
   font-style: normal;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.2rem;
 }
 .timeline {
@@ -600,7 +600,7 @@ button.cert:hover {
   display: flex;
   gap: 1.2rem;
   padding: 1rem 0;
-  border-top: 1px solid #f3f3f3;
+  border-top: 1px solid var(--line-2, #f3f3f3);
 }
 .timeline li span {
   font-size: 2rem;
@@ -615,7 +615,7 @@ button.cert:hover {
 }
 .timeline small {
   display: block;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-size: 1.25rem;
 }
 
@@ -631,7 +631,7 @@ button.cert:hover {
   gap: 0.6rem;
   font-size: 1.35rem;
   font-weight: 600;
-  color: #333;
+  color: var(--text-strong, #333);
 }
 .form input,
 .form textarea,
@@ -639,13 +639,13 @@ button.cert:hover {
   width: 100%;
   height: 4.2rem;
   padding: 0 1.2rem;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--line-2, #e3e3e3);
   border-radius: 1rem;
   font-family: inherit;
   font-size: 1.5rem;
   font-weight: 400;
   outline: none;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .form textarea {
   height: auto;
@@ -661,7 +661,7 @@ button.cert:hover {
 .form label small {
   align-self: flex-end;
   font-weight: 400;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
 }
 .formRow {
   display: grid;
@@ -671,7 +671,7 @@ button.cert:hover {
 .prefixed {
   display: flex;
   align-items: center;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--line-2, #e3e3e3);
   border-radius: 1rem;
 }
 .prefixed:focus-within {
@@ -680,7 +680,7 @@ button.cert:hover {
 .prefixed i {
   font-style: normal;
   padding-left: 1.2rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
   font-weight: 400;
 }
 .form .prefixed input {
@@ -689,7 +689,7 @@ button.cert:hover {
 }
 .readOnly {
   font-size: 1.3rem;
-  color: #8a8a8a;
+  color: var(--text-faint, #8a8a8a);
 }
 .error {
   color: #c62828;
@@ -706,7 +706,7 @@ button.cert:hover {
   height: 5.6rem;
   border-radius: 1rem;
   object-fit: cover;
-  background: #fef0e4;
+  background: var(--o-soft, #fef0e4);
   display: grid;
   place-items: center;
   font-size: 2.8rem;
@@ -813,7 +813,7 @@ button.cert:hover {
   z-index: 30;
   min-width: 22rem;
   padding: 0.6rem;
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 1.2rem;
   box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, 0.14);
 }
@@ -826,13 +826,310 @@ button.cert:hover {
   border-radius: 0.8rem;
   font-size: 1.4rem;
   text-align: left;
-  color: #333;
+  color: var(--text-strong, #333);
 }
 .moreMenu button:hover,
 .moreMenu button:focus-visible {
-  background: #faf6f2;
+  background: var(--surface-2, #faf6f2);
 }
 .moreMenu svg {
   font-size: 1.7rem;
   flex: none;
+}
+
+/* ---- Links under the bio ---- */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.6rem;
+}
+.links .site {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.links .site svg {
+  font-size: 1.4rem;
+  flex: none;
+}
+
+/* ---- Profile Editing Interface ---- */
+.editor {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: 2rem;
+  min-height: 42rem;
+}
+.editorNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-right: 1px solid var(--line-2, #e3e3e3);
+  padding-right: 1.2rem;
+}
+.editorTab {
+  text-align: left;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-strong, #333);
+  min-height: 4rem;
+}
+.editorTab:hover {
+  background: var(--o-soft-2, #fff4ec);
+}
+.editorTabOn,
+.editorTabOn:hover {
+  background: #f47b20;
+  color: #fff;
+}
+.editorBody {
+  min-width: 0;
+}
+.editorTitle {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 1.4rem;
+  color: var(--ink, #1a1a1a);
+}
+.editorStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.editorHint {
+  font-size: 1.3rem;
+  color: var(--text-faint, #8a8a8a);
+}
+.editorActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+.editorAvatar,
+.editorCover {
+  overflow: hidden;
+  background: var(--o-soft-2, #fff4ec);
+  display: grid;
+  place-items: center;
+  color: #f47b20;
+  font-size: 4.4rem;
+  font-weight: 700;
+}
+.editorAvatar {
+  width: 16rem;
+  height: 16rem;
+  border-radius: 50%;
+  align-self: center;
+}
+.editorCover {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  border-radius: 1.2rem;
+}
+.editorAvatar img,
+.editorCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roleGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.roleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: 99rem;
+  border: 1px solid var(--line-2, #e3e3e3);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-strong, #333);
+}
+.roleChip:hover {
+  border-color: #f47b20;
+}
+.roleChipOn,
+.roleChipOn:hover {
+  background: #f47b20;
+  border-color: #f47b20;
+  color: #fff;
+}
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.linkRow > svg {
+  flex: none;
+  font-size: 1.8rem;
+  color: var(--text-faint, #8a8a8a);
+}
+.linkRow input {
+  flex: 1;
+  min-width: 0;
+  height: 4.2rem;
+  padding: 0 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--input-line, #dcdcdc);
+  font-size: 1.4rem;
+  background: var(--surface, #fff);
+  color: var(--ink, #1a1a1a);
+}
+.linkRow input:focus {
+  outline: none;
+  border-color: #f47b20;
+}
+.linkRemove {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  color: var(--text-faint, #8a8a8a);
+}
+.linkRemove:hover {
+  color: #d64545;
+  background: var(--o-soft-2, #fff4ec);
+}
+.commSearch {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 4.2rem;
+  padding: 0 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--input-line, #dcdcdc);
+  background: var(--surface, #fff);
+}
+.commSearch:focus-within {
+  border-color: #f47b20;
+}
+.commSearch svg {
+  color: var(--text-faint, #8a8a8a);
+  font-size: 1.7rem;
+}
+.commSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1.4rem;
+  color: var(--ink, #1a1a1a);
+}
+.commGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.commGroup h4 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-strong, #333);
+}
+.commRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.commRow img,
+.commNoImg {
+  flex: none;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+.commNoImg {
+  display: grid;
+  place-items: center;
+  background: var(--o-soft-2, #fff4ec);
+  color: #f47b20;
+  font-size: 2rem;
+}
+.commText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.commText b {
+  font-size: 1.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink, #1a1a1a);
+}
+.commText small {
+  font-size: 1.2rem;
+  color: var(--text-faint, #8a8a8a);
+}
+.commRow > button {
+  flex: none;
+}
+.aboutComms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+@media (max-width: 700px) {
+  .editor {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    min-height: 0;
+  }
+  .editorNav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-2, #e3e3e3);
+    padding: 0 0 0.8rem;
+    scrollbar-width: thin;
+  }
+  .editorTab {
+    flex: none;
+    white-space: nowrap;
+  }
+  .editorAvatar {
+    width: 12rem;
+    height: 12rem;
+  }
+}
+
+/* Activity: remove your own items */
+.timelineMain {
+  flex: 1;
+  min-width: 0;
+}
+.timelineRemove {
+  flex: none;
+  align-self: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  color: var(--text-faint, #8a8a8a);
+}
+.timelineRemove:hover,
+.timelineRemove:focus-visible {
+  color: #d64545;
+  background: var(--o-soft-2, #fff4ec);
 }

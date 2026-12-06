@@ -63,6 +63,8 @@ import type {
   SearchResults,
   Skill,
   StoryGroup,
+  FeaturedItem,
+  FeaturedKind,
 } from './types';
 
 export type ImageBucket = 'avatars' | 'covers' | 'post-images' | 'certificates' | 'stories' | 'market-images' | 'reels';
@@ -118,6 +120,14 @@ export interface LotusApi {
   setCommunityMembership(communityId: string, join: boolean): Promise<void>;
   listMarketCategories(): Promise<MarketCategory[]>;
   getAnnouncement(): Promise<Announcement | null>;
+  /** Live advertisements (at most three) for the right sidebar. */
+  listAds(): Promise<Announcement[]>;
+  /** Marketplace listings an administrator pinned to the right sidebar. */
+  listFeaturedListings(): Promise<Listing[]>;
+  /** Everything pinned to the right sidebar (Admin Panel). */
+  listFeatured(): Promise<FeaturedItem[]>;
+  /** Administrators only (checked in the database). */
+  setFeatured(kind: FeaturedKind, itemId: string, featured: boolean): Promise<void>;
   getDailyActivity(): Promise<DailyActivity>;
   updateDailyActivity(patch: Partial<Omit<DailyActivity, 'day'>>): Promise<DailyActivity>;
 
@@ -136,6 +146,10 @@ export interface LotusApi {
   listCourses(userId: string): Promise<Course[]>;
   listBadges(userId: string): Promise<Badge[]>;
   listActivity(userId: string): Promise<ActivityItem[]>;
+  /** Removes one item from your own Activity (the post, comment or reaction itself stays). */
+  removeActivity(itemKey: string): Promise<void>;
+  /** Communities a member belongs to (memberships are visible to signed-in members). */
+  listMemberCommunities(userId: string): Promise<Community[]>;
 
   // header
   /** Newest first. `before` is a NotificationItem.cursor. */
@@ -177,6 +191,8 @@ export interface LotusApi {
 
   // marketplace
   listAllMarketCategories(): Promise<MarketCategory[]>;
+  /** LOTUS administrators only (enforced by RLS). */
+  addMarketCategory(name: string, imageUrl: string): Promise<MarketCategory>;
   listListings(query: ListingQuery): Promise<Listing[]>;
   getListing(id: string): Promise<Listing | null>;
   saveListing(input: ListingInput & { id?: string }): Promise<Listing>;

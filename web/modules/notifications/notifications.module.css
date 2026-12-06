@@ -16,7 +16,7 @@
   line-height: 1.45;
 }
 .item:hover {
-  background: #faf6f2;
+  background: var(--surface-2, #faf6f2);
 }
 .item:focus-visible {
   outline: 0.25rem solid var(--o);
@@ -72,7 +72,7 @@
   display: grid;
   place-items: center;
   font-size: 1.6rem;
-  color: #aaa;
+  color: var(--text-faint, #aaa);
   opacity: 0;
 }
 .itemRow:hover .remove,

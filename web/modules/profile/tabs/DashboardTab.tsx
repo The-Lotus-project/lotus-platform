@@ -20,7 +20,7 @@ export default function DashboardTab({ profile, isMe }: { profile: Profile; isMe
     { label: 'Posts', value: compactNumber(stats.posts) },
     { label: 'Reactions received', value: compactNumber(stats.reactionsReceived) },
     { label: 'Comments written', value: compactNumber(stats.comments) },
-    { label: 'Friends', value: compactNumber(stats.friends) },
+    { label: 'Soulmates', value: compactNumber(stats.friends) },
     ...(isMe
       ? [
           { label: 'Rounds chanted today', value: `${stats.chantRoundsToday}/${DAILY_GOALS.chantRounds}` },

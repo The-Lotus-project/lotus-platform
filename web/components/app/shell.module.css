@@ -14,7 +14,7 @@
 }
 
 .card {
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 2rem;
   box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
 }
@@ -89,7 +89,7 @@
   transition: background 0.15s, color 0.15s;
 }
 .navItem:hover {
-  background: #faf6f2;
+  background: var(--surface-2, #faf6f2);
 }
 .navIcon {
   font-size: 2.2rem;
@@ -207,16 +207,16 @@
   margin-left: auto;
 }
 .headBar .iconBtn {
-  width: 4.4rem;
-  height: 4.4rem;
-  font-size: 2.1rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  font-size: 1.9rem;
 }
 .iconBtn {
   position: relative;
   width: 4.6rem;
   height: 4.6rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.07);
   display: grid;
   place-items: center;
@@ -255,7 +255,7 @@
   font-weight: 700;
   display: grid;
   place-items: center;
-  border: 0.2rem solid #fff;
+  border: 0.2rem solid var(--surface, #fff);
 }
 .menuBtn {
   display: none;
@@ -269,7 +269,7 @@
   width: 38rem;
   max-width: calc(100vw - 3.2rem);
   padding: 1.4rem;
-  background: #fff;
+  background: var(--surface, #fff);
   border-radius: 1.6rem;
   box-shadow: 0 1.2rem 4rem rgba(0, 0, 0, 0.14);
 }
@@ -295,7 +295,7 @@
   line-height: 1.4;
 }
 .popRow:hover {
-  background: #faf6f2;
+  background: var(--surface-2, #faf6f2);
 }
 .popRow b {
   font-weight: 600;
@@ -325,7 +325,7 @@
   width: 100%;
   height: 4.4rem;
   padding: 0 1.6rem;
-  border: 1px solid #e3e3e3;
+  border: 1px solid var(--line-2, #e3e3e3);
   border-radius: 2.2rem;
   font-size: 1.5rem;
   outline: none;
@@ -395,7 +395,7 @@
   width: 5.2rem;
   height: 6.4rem;
   border-radius: 1rem;
-  border: 1px solid #eee;
+  border: 1px solid var(--line-2, #eee);
   border-top: 0.3rem solid var(--o);
   display: flex;
   flex-direction: column;
@@ -473,8 +473,8 @@
   height: 3.2rem;
   padding: 0 1.2rem;
   border-radius: 1.6rem;
-  border: 0.15rem solid #f2c9a8;
-  color: #555;
+  border: 0.15rem solid var(--o-line, #f2c9a8);
+  color: var(--text-soft, #555);
   font-size: 1.3rem;
   transition: background 0.15s, color 0.15s;
 }
@@ -513,7 +513,10 @@
   position: absolute;
   inset: auto 0 0 0;
   text-align: center;
-  padding: 2rem 0 0.7rem;
+  padding: 2rem 0.6rem 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: #fff;
   font-weight: 600;
   font-size: 1.4rem;
@@ -543,6 +546,48 @@
   height: 11.2rem;
   object-fit: cover;
   border-radius: 1.2rem;
+}
+.adList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.adCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--ink);
+}
+.adCard:hover .adTitle {
+  color: var(--o);
+}
+.adTitle {
+  font-size: 1.45rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.adBody {
+  font-size: 1.3rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.marketNoImg {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  color: var(--o);
+  background: var(--o-soft);
+}
+.marketTile span small {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 500;
 }
 
 /* ---------- shared bits ---------- */
@@ -637,6 +682,29 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.ghostBtn {
+  height: 4rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line, #ececec);
+  background: var(--card, #fff);
+  color: var(--ink, #1a1a1a);
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+.ghostBtn:hover {
+  border-color: var(--o, #f47b20);
+  color: var(--o, #f47b20);
+}
+.ghostBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.confirmText {
+  font-size: 1.6rem;
+  line-height: 1.5;
+  color: var(--text, #444);
+}
 
 .fullState {
   min-height: 100vh;
@@ -710,7 +778,7 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: 0 0.1rem 0 var(--line);
 }
 .headerInner {
@@ -736,6 +804,13 @@
   height: 4.6rem;
   flex: none;
 }
+/* The LOTUS wordmark logo (uploaded artwork, shown as is). */
+.logoWordmark {
+  display: block;
+  width: auto;
+  height: 3.2rem;
+  max-width: 100%;
+}
 .logo b {
   font-size: 3.4rem;
   font-weight: 800;
@@ -760,10 +835,10 @@
   align-items: center;
   gap: 1rem;
   min-width: 0;
-  height: 6.4rem;
-  padding: 0 1rem;
+  height: 5.2rem;
+  padding: 0 0.8rem;
   border-radius: 1.6rem;
-  background: #f4f4f4;
+  background: var(--surface-2, #f4f4f4);
 }
 .sectionTabs {
   display: flex;
@@ -775,12 +850,12 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  height: 4.8rem;
-  padding: 0 1.6rem;
-  border-radius: 1.2rem;
-  font-size: 1.65rem;
+  height: 3.8rem;
+  padding: 0 1.4rem;
+  border-radius: 1rem;
+  font-size: 1.55rem;
   font-weight: 600;
-  color: #333;
+  color: var(--text-strong, #333);
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
@@ -804,7 +879,7 @@
   width: 11rem;
   height: 4rem;
   border-radius: 2.1rem;
-  background: #fff;
+  background: var(--surface, #fff);
   box-shadow: inset 0 0.1rem 0.3rem rgba(0, 0, 0, 0.08);
 }
 .searchField {
@@ -876,7 +951,7 @@
   padding: 1.6rem;
   border: 0.15rem dashed #f2d9c4;
   border-radius: 1.4rem;
-  background: #fffaf6;
+  background: var(--surface-2, #fffaf6);
   text-align: center;
   color: var(--text);
   font-size: 1.35rem;
@@ -1085,6 +1160,9 @@
     width: 3.6rem;
     height: 3.6rem;
   }
+  .logoWordmark {
+    height: 2.4rem;
+  }
   .headBar {
     background: none;
     padding: 0;
@@ -1155,7 +1233,7 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding: 0.6rem 0.4rem calc(0.6rem + env(safe-area-inset-bottom));
-    background: #fff;
+    background: var(--surface, #fff);
     box-shadow: 0 -0.1rem 0 var(--line), 0 -0.4rem 1.6rem rgba(0, 0, 0, 0.06);
   }
   .bottomNav a,
@@ -1168,7 +1246,7 @@
     border-radius: 1rem;
     font-size: 1.1rem;
     font-weight: 600;
-    color: #555;
+    color: var(--text-soft, #555);
   }
   .bottomNav svg {
     font-size: 2.2rem;

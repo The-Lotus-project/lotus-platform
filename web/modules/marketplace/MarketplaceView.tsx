@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, Loading, PageHeader } from '@/components/ui/Sta
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { price } from './format';
+import CategoryModal from './CategoryModal';
 import ListingFormModal from './ListingFormModal';
 import styles from './marketplace.module.css';
 
@@ -18,7 +19,8 @@ type View = 'browse' | 'saved' | 'mine';
 
 /** Marketplace: categories, search, sort, saved items and the member's own listings. */
 export default function MarketplaceView() {
-  const { api, me, notify } = useSession();
+  const { api, me, notify, creator } = useSession();
+  const [addingCategory, setAddingCategory] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -120,6 +122,11 @@ export default function MarketplaceView() {
               {c.name}
             </button>
           ))}
+          {creator?.isAdmin && (
+            <button type="button" className={`${ui.tab} ${styles.addCat}`} onClick={() => setAddingCategory(true)} aria-label="Add a category" title="Add a category">
+              <PlusIcon />
+            </button>
+          )}
         </div>
         {categories.error && <p className={ui.error}>{categories.error}</p>}
 
@@ -173,6 +180,18 @@ export default function MarketplaceView() {
           </div>
         )}
       </section>
+
+      {addingCategory && (
+        <CategoryModal
+          onClose={() => setAddingCategory(false)}
+          onSaved={(c) => {
+            categories.setData((cur) => [...(cur ?? []), c]);
+            setAddingCategory(false);
+            notify(`Category “${c.name}” added.`);
+            setParam('category', c.id);
+          }}
+        />
+      )}
 
       {selling && categories.data && (
         <ListingFormModal
