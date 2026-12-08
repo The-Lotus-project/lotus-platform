@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import AuthShell, { Progress } from '@/components/AuthShell';
 import { TermsLink } from '@/components/TermsProvider';
+import { CAPTCHA_MESSAGES, isCaptchaError, useCaptcha } from '@/components/Captcha';
 import { ArrowRight, Check } from '@/components/Icons';
 import { COMMUNITY_RULES as R } from '@/content/communityRules';
 import { clearSignup, loadSignup } from '@/components/signupStore';
@@ -17,9 +18,11 @@ export default function SignupStep3() {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const captcha = useCaptcha();
 
   const onAgree = async () => {
     if (!agreed || busy) return;
+    if (!captcha.ready) return setError(CAPTCHA_MESSAGES.required);
     const data = loadSignup();
     const password = takeSignupPassword();
     if (!data.email || !password) {
@@ -38,6 +41,7 @@ export default function SignupStep3() {
       email: data.email,
       password,
       options: {
+        captchaToken: captcha.token,
         emailRedirectTo: `${window.location.origin}/auth/confirm?next=/feed`,
         // Copied into public.profiles by the on_auth_user_created_lotus trigger (supabase/feed_profile_schema.sql).
         data: {
@@ -52,9 +56,11 @@ export default function SignupStep3() {
         },
       },
     });
+    // A token works once, so get a fresh one after every attempt.
+    captcha.reset();
     if (signUpError) {
       setBusy(false);
-      setError(signUpError.message === 'Failed to fetch' ? 'Could not reach LOTUS. Check your internet connection and try again.' : signUpError.message);
+      setError(isCaptchaError(signUpError.message) ? CAPTCHA_MESSAGES.failed : signUpError.message === 'Failed to fetch' ? 'Could not reach LOTUS. Check your internet connection and try again.' : signUpError.message);
       return;
     }
     clearSignup();
@@ -96,15 +102,17 @@ export default function SignupStep3() {
         I agree to the LOTUS Community Rules
       </label>
 
-      {error && (
+      {captcha.widget}
+
+      {(error || captcha.message) && (
         <p className="form-error" role="alert">
-          {error}
+          {error || captcha.message}
         </p>
       )}
 
       <div className="terms-actions">
         <TermsLink className="underline-link">Terms &amp; Privacy Policy</TermsLink>
-        <button type="button" className="btn-primary btn-compact" disabled={!agreed || busy} onClick={onAgree}>
+        <button type="button" className="btn-primary btn-compact" disabled={!agreed || busy || !captcha.ready} onClick={onAgree}>
           {busy ? 'Creating account…' : 'I Agree & Continue'} <ArrowRight />
         </button>
       </div>

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { CAPTCHA_MESSAGES, isCaptchaError, useCaptcha } from '@/components/Captcha';
 import ui from '@/components/ui/ui.module.css';
 import { getSupabase } from '@/lib/supabase/client';
 import { LotusMarkGreen, ThemeToggle } from './AdminShell';
@@ -22,16 +23,19 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const captcha = useCaptcha({ theme: 'auto' });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!captcha.ready) return setError(CAPTCHA_MESSAGES.required);
     setBusy(true);
     setError(null);
     const sb = getSupabase();
     try {
-      const { error: signInError } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+      const { error: signInError } = await sb.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken: captcha.token } });
+      captcha.reset();
       if (signInError) {
-        setError(/confirm/i.test(signInError.message) ? 'Please confirm your email address first.' : 'The email or password is not correct.');
+        setError(isCaptchaError(signInError.message) ? CAPTCHA_MESSAGES.failed : /confirm/i.test(signInError.message) ? 'Please confirm your email address first.' : 'The email or password is not correct.');
         return;
       }
       const { data: uid } = await sb.auth.getUser();
@@ -73,12 +77,13 @@ export default function AdminLogin() {
             <span className={ui.label}>Password</span>
             <input className={ui.input} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
-          {error && (
+          {captcha.widget}
+          {(error || captcha.message) && (
             <p className={panel.error} role="alert">
-              {error}
+              {error || captcha.message}
             </p>
           )}
-          <button type="submit" className={`${ui.btn} ${panel.full}`} disabled={busy || !email.trim() || !password}>
+          <button type="submit" className={`${ui.btn} ${panel.full}`} disabled={busy || !email.trim() || !password || !captcha.ready}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

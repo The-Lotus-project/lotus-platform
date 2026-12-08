@@ -104,6 +104,7 @@ See `.env.example` for the full list. Set the variables in your host (for Vercel
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | no (publishable/anon key) |
 | `SUPABASE_SERVICE_ROLE_KEY` | for account deletion and cleanup | **yes, server only** |
 | `CRON_SECRET` | for the cleanup job | **yes**, 16+ characters |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | for the CAPTCHA (Cloudflare Turnstile site key) | no (public). The **secret** key goes only in Supabase → Authentication → Attack Protection |
 | `NEXT_PUBLIC_AUTH_PROVIDERS` | optional | no |
 | `ANTHROPIC_API_KEY`, `LOTUS_AI_MODEL` | optional (Lotus AI) | key is **secret** |
 
