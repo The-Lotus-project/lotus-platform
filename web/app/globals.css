@@ -877,3 +877,15 @@ a {
     transition: none !important;
   }
 }
+
+/* Cloudflare Turnstile security check (login, sign-up, password reset, Admin Panel sign-in) */
+.captcha {
+  width: 100%;
+  min-height: 65px; /* the widget's height, so the form does not jump while it loads */
+  display: flex;
+  justify-content: center;
+}
+.captcha > div {
+  width: 100%;
+  max-width: 100%;
+}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import AuthShell, { Progress } from '@/components/AuthShell';
+import { CAPTCHA_MESSAGES, isCaptchaError, useCaptcha } from '@/components/Captcha';
 import { Field } from '@/components/Field';
 import { ArrowRight, FacebookLogo, GoogleLogo, InstagramLogo, Lock, Mail } from '@/components/Icons';
 import { createClient } from '@/utils/supabase/client';
@@ -30,17 +31,27 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    if (!captcha.ready) return setError(CAPTCHA_MESSAGES.required);
     setBusy(true);
     setError('');
-    const { error: signInError } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    const { error: signInError } = await createClient().auth.signInWithPassword({
+      email: email.trim(),
+      password,
+      options: { captchaToken: captcha.token },
+    });
+    // A token works once, so get a fresh one after every attempt.
+    captcha.reset();
     if (signInError) {
       setBusy(false);
       setError(
-        signInError.message === 'Invalid login credentials'
+        isCaptchaError(signInError.message)
+          ? CAPTCHA_MESSAGES.failed
+          : signInError.message === 'Invalid login credentials'
           ? 'Wrong email or password.'
           : signInError.message === 'Email not confirmed'
             ? 'Please confirm your email first. Open the link we sent you.'
@@ -92,9 +103,12 @@ function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        {(error || checkEmail || reset) && (
-          <p className="form-error" role={error ? 'alert' : 'status'} style={error ? undefined : { color: '#2e7d32' }}>
+        {captcha.widget}
+
+        {(error || captcha.message || checkEmail || reset) && (
+          <p className="form-error" role={error || captcha.message ? 'alert' : 'status'} style={error || captcha.message ? undefined : { color: '#2e7d32' }}>
             {error ||
+              captcha.message ||
               (reset
                 ? 'Your password was changed. Please sign in with your new password.'
                 : 'Account created! Please open the link we emailed you, then sign in here.')}
@@ -113,7 +127,7 @@ function LoginForm() {
           </span>
         </div>
 
-        <button type="submit" className="btn-primary" disabled={busy}>
+        <button type="submit" className="btn-primary" disabled={busy || !captcha.ready}>
           {busy ? 'Signing in…' : 'Sign in'} <ArrowRight />
         </button>
       </form>
