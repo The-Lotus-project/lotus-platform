@@ -1,0 +1,61 @@
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+
+.skeleton {
+  background: var(--surface, #fff);
+  border-radius: 2rem;
+  padding: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.skeleton span {
+  height: 1.6rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(90deg, #f2efec 25%, #faf8f6 50%, #f2efec 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+.skeleton span:first-child {
+  width: 40%;
+}
+.skeleton span:last-child {
+  height: 20rem;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.state {
+  background: var(--surface, #fff);
+  border-radius: 2rem;
+  padding: 3.2rem;
+  text-align: center;
+  font-size: 1.5rem;
+  color: var(--text-soft, #555);
+}
+.state button {
+  margin-top: 1.4rem;
+  height: 4rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  background: #f47b20;
+  color: #fff;
+  font-weight: 600;
+}
+.sentinel {
+  height: 1px;
+}
+.end {
+  text-align: center;
+  padding: 1.2rem 0 2.4rem;
+  color: var(--text-faint, #8a8a8a);
+  font-size: 1.4rem;
+}
+

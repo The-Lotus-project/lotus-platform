@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Book, LotusMark, Sprout, Target, Users } from './Icons';
+import { Book, Sprout, Target, Users } from './Icons';
 
 const FEATURES = [
   { Icon: Users, title: 'Connect', text: 'Connect with like-minded people' },
@@ -28,8 +28,9 @@ export default function AuthShell({
   return (
     <main className="stage">
       <section className="hero" aria-label="About LOTUS">
-        <LotusMark className="hero-logo" />
-        <p className="hero-wordmark">LOTUS</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/lotus-combo-mark.png" alt="LOTUS" className="hero-logo" width={600} height={774} />
+        <p className="hero-brand-tagline">A Spiritual Social Community</p>
         <p className="hero-tagline">
           A calm place to meet people, gain knowledge,
           <br />
@@ -53,6 +54,11 @@ export default function AuthShell({
       <div className="divider" aria-hidden />
 
       <div className="card-col">
+      <div className="mobile-brand">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/lotus-combo-mark.png" alt="LOTUS" width={600} height={774} />
+        <p className="hero-brand-tagline">A Spiritual Social Community</p>
+      </div>
       <section className="card">
         <span className="badge">
           <i />

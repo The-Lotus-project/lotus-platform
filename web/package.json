@@ -6,19 +6,32 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:db": "vitest run tests/db"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "lucide-react": "^1.84.0",
     "next": "15.5.29",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.1.11",
     "@types/node": "22.15.3",
+    "@types/pg": "^8.23.1",
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
-    "typescript": "5.8.3"
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "pg": "^8.23.1",
+    "tailwindcss": "4.1.11",
+    "typescript": "5.8.3",
+    "vitest": "^3.2.7"
   }
 }

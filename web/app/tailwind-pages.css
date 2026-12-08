@@ -1,0 +1,51 @@
+/*
+ * Tailwind for the two pages written with Tailwind classes:
+ * /terms and /signup/profile. Imported only by those pages.
+ *
+ * - Theme + utilities only: no Tailwind base reset, so nothing else on the
+ *   site changes. Classes are generated only from those two files.
+ * - The rest of LOTUS scales the root font size to fit the window
+ *   (globals.css), so Tailwind's rem-based sizes are pinned to the standard
+ *   16px scale here; these two pages keep the sizes they were written for.
+ * - Utilities are not in a cascade layer, so the global `* { margin: 0;
+ *   padding: 0 }` reset can't override them.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "./terms/page.tsx";
+@source "./signup/profile/page.tsx";
+
+@theme {
+  --spacing: 4px;
+  --container-4xl: 896px;
+  --radius-3xl: 24px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+}
+
+/*
+ * The part of Tailwind's base reset these pages were written with, limited
+ * to inside <main data-tw-page>. Zero specificity, so every utility wins.
+ */
+:where([data-tw-page]) :where(*, ::before, ::after) {
+  box-sizing: border-box;
+  border: 0 solid;
+  margin: 0;
+  padding: 0;
+}
+:where([data-tw-page]) :where(input, select, textarea, button) {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+:where([data-tw-page]) :where(img, svg) {
+  display: block;
+  vertical-align: middle;
+}

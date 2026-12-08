@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import "../../tailwind-pages.css";
 import { useState, type FormEvent } from "react";
 
 function LotusLogo() {
@@ -173,7 +174,7 @@ export default function SignupProfilePage() {
     "h-full w-full appearance-none bg-transparent text-[15px] text-[#888888] outline-none cursor-pointer";
 
   return (
-    <main className="min-h-screen bg-white px-5 py-10 sm:px-8 lg:flex lg:items-center lg:justify-center lg:px-12 lg:py-8">
+    <main data-tw-page className="min-h-screen bg-white px-5 py-10 sm:px-8 lg:flex lg:items-center lg:justify-center lg:px-12 lg:py-8">
       <div className="mx-auto grid w-full max-w-[1500px] items-center gap-10 lg:grid-cols-[1.65fr_1px_1fr] lg:gap-14">
 
         {/* LOTUS Brand Section */}

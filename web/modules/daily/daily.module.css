@@ -1,0 +1,133 @@
+.today {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  gap: 1.6rem;
+}
+.rowHead {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+}
+.img {
+  width: 5.2rem;
+  height: 5.2rem;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex: none;
+}
+.count {
+  margin: 1.6rem 0 0.8rem;
+  font-size: 1.5rem;
+  color: var(--text);
+}
+.count b {
+  font-size: 3rem;
+  color: var(--o);
+  font-weight: 800;
+}
+.bar {
+  height: 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--o-soft-2, #f6e3d3);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--o);
+  border-radius: 0.5rem;
+  transition: width 0.25s;
+}
+.controls {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.2rem;
+  margin: 1.6rem 0;
+}
+.stats div {
+  padding: 1.4rem;
+  border-radius: 1.4rem;
+  background: var(--surface-2, #fffaf6);
+  border: 0.1rem solid #f6e3d3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.stats svg {
+  color: var(--o);
+  font-size: 2rem;
+}
+.stats b {
+  font-size: 2.6rem;
+  font-weight: 800;
+}
+.stats small {
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+.chart {
+  height: 14rem;
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 0.3rem;
+  align-items: end;
+  padding: 0.6rem;
+  border-radius: 1.2rem;
+  background: var(--surface-2, #fcfbfa);
+}
+.col {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.col i {
+  width: 100%;
+  min-height: 0.3rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+  background: #f8c79f;
+}
+.col .full {
+  background: var(--o);
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.2rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+.table {
+  width: 100%;
+  margin-top: 1.6rem;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+}
+.table caption {
+  text-align: left;
+  padding-bottom: 0.6rem;
+}
+.table th,
+.table td {
+  padding: 0.8rem;
+  text-align: left;
+  border-bottom: 0.1rem solid var(--line);
+}
+.table thead th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+.table tbody th {
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar span {
+    transition: none;
+  }
+}

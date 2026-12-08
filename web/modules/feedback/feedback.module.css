@@ -1,0 +1,58 @@
+.fieldset {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.cat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.2rem 1.4rem;
+  border: 0.15rem solid var(--line-2, #e7e7e7);
+  border-radius: 1.2rem;
+  cursor: pointer;
+  font-size: 1.5rem;
+}
+.cat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cat small {
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+.cat:focus-within {
+  outline: 0.25rem solid var(--o);
+  outline-offset: 0.2rem;
+}
+.catOn {
+  border-color: var(--o);
+  background: var(--o-soft);
+}
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.star {
+  font-size: 3rem;
+  line-height: 1;
+  color: #ddd;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.8rem;
+}
+.star:focus-visible {
+  outline: 0.25rem solid var(--o);
+}
+.starOn {
+  color: var(--o);
+}

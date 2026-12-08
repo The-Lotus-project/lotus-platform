@@ -1,0 +1,45 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.2rem;
+}
+.use {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.6rem;
+  border-radius: 1.4rem;
+  background: var(--surface-2, #fffaf6);
+  border: 0.1rem solid #f6e3d3;
+  font-size: 1.4rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+a.use:hover {
+  border-color: var(--o);
+}
+a.use:focus-visible {
+  outline: 0.25rem solid var(--o);
+}
+.use b {
+  font-size: 1.7rem;
+  color: var(--o);
+}
+.use svg {
+  font-size: 2.4rem;
+  color: var(--o);
+}
+.vr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+.center {
+  text-align: center;
+}
+.center a {
+  color: var(--o);
+  font-weight: 600;
+}
