@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createClient } from '@/utils/supabase/server';
+import { safeNext } from '@/lib/safeNext';
 
 /**
  * The link in the "Confirm your signup" email lands here.
@@ -10,8 +11,7 @@ import { createClient } from '@/utils/supabase/server';
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const nextParam = url.searchParams.get('next');
-  const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/feed';
+  const next = safeNext(url.searchParams.get('next'));
   const supabase = createClient(await cookies());
 
   const code = url.searchParams.get('code');

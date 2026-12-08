@@ -9,9 +9,7 @@ import { Field } from '@/components/Field';
 import { ArrowRight, FacebookLogo, GoogleLogo, InstagramLogo, Lock, Mail } from '@/components/Icons';
 import { createClient } from '@/utils/supabase/client';
 import { startSocialSignIn, type SocialProvider } from '@/components/socialAuth';
-
-/** Only allow redirects to pages on this site (e.g. /feed), never to another website. */
-const safeNext = (value: string | null) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/feed');
+import { safeNext } from '@/lib/safeNext';
 
 export default function LoginPage() {
   // useSearchParams needs a Suspense boundary in the App Router.
