@@ -333,3 +333,4 @@ export const PaletteIcon = icon(
     <path d="M7.5 10.5h.01M12 7.5h.01M16.5 10.5h.01" />
   </>,
 );
+export const RupeeIcon = icon(<path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l9 7" />);

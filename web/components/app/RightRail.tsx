@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { compactNumber, type Announcement, type Community, type EventItem, type Listing } from '@/lib/lotus';
+import { useAdTracking } from '@/components/ads/useAdTracking';
 import { price } from '@/modules/marketplace/format';
 import { CalendarIcon, ClockIcon, GlobeIcon, StoreIcon, UsersIcon } from './AppIcons';
 import { useT } from './Preferences';
@@ -138,7 +139,7 @@ export default function RightRail() {
           </div>
           <div className={styles.adList}>
             {ads.map((a) => (
-              <PromoCard key={a.id} item={a} />
+              <TrackedAd key={a.id} item={a} />
             ))}
           </div>
         </section>
@@ -182,6 +183,16 @@ export default function RightRail() {
         </section>
       )}
     </aside>
+  );
+}
+
+/** A right-sidebar advertisement, counted when seen or clicked (anonymous daily counts). */
+function TrackedAd({ item }: { item: Announcement }) {
+  const { ref, onClick } = useAdTracking<HTMLDivElement>(item.id);
+  return (
+    <div ref={ref} onClickCapture={onClick}>
+      <PromoCard item={item} />
+    </div>
   );
 }
 

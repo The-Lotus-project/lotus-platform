@@ -29,6 +29,7 @@ const WHAT: Record<ReportTarget, string> = {
   community: 'community',
   message: 'message',
   profile: 'profile',
+  ad: 'advertisement',
 };
 
 /** Report something to the LOTUS moderators (Terms §13). The database stores a snapshot for review. */

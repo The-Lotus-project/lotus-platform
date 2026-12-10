@@ -1,0 +1,64 @@
+/* Feed advertisement: the same card shape as a post, labelled "Sponsored". */
+.card {
+  background: var(--surface, #fff);
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem 2.2rem 1rem;
+}
+.label {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint, #8a8a8a);
+}
+.report {
+  display: inline-grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-faint, #8a8a8a);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+.report:hover,
+.report:focus-visible {
+  background: var(--surface-2, #f4f4f4);
+  color: inherit;
+}
+.body {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.img {
+  display: block;
+  width: 100%;
+  max-height: 42rem;
+  object-fit: cover;
+}
+.text {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.4rem 2.2rem 2rem;
+}
+.text b {
+  font-size: 1.6rem;
+}
+.text small {
+  font-size: 1.4rem;
+  color: var(--text-faint, #8a8a8a);
+  white-space: pre-line;
+}
+a.body:hover .text b {
+  color: var(--o, #f47b20);
+}

@@ -1,0 +1,59 @@
+.minus {
+  color: var(--text-soft);
+}
+.negative {
+  color: var(--danger);
+}
+.zero td {
+  color: var(--text-soft);
+}
+.share {
+  width: 30%;
+  min-width: 8rem;
+}
+.void td {
+  opacity: 0.55;
+}
+.void td b {
+  text-decoration: line-through;
+}
+.statement {
+  max-width: 64rem;
+}
+.statement td:first-child {
+  white-space: normal;
+}
+.head td {
+  padding-top: 1.6rem;
+  font-weight: 700;
+  border-top: 0;
+}
+.total td {
+  font-weight: 700;
+  border-top: 2px solid var(--line);
+}
+.checks {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+  font-size: 1.4rem;
+}
+.checks li > span:first-child {
+  margin-top: 0.1rem;
+}
+.money {
+  font-size: 2.6rem;
+  white-space: nowrap;
+}
+.tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}

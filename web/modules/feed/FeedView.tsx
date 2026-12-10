@@ -1,8 +1,10 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { Post } from '@/lib/lotus';
+import { getFeedAds, type FeedAd } from '@/lib/lotus/revenueApi';
+import SponsoredCard from '@/components/ads/SponsoredCard';
 import { useSession } from '@/components/app/SessionProvider';
 import CreateGate, { type CreateChoice } from '@/components/creator/CreateGate';
 import CreateMenu from '@/components/creator/CreateMenu';
@@ -19,6 +21,12 @@ export default function FeedView() {
   const { posts, loading, error, done, retry, remove, prepend, sentinel } = usePostList();
   const [focused, setFocused] = useState<Post | null>(null);
   const [creating, setCreating] = useState<CreateChoice | null>(null);
+  // Balanced advertising: at most one sponsored card every N posts (admin setting, never before post N).
+  const [feedAds, setFeedAds] = useState<{ every: number; ads: FeedAd[] }>({ every: 0, ads: [] });
+
+  useEffect(() => {
+    getFeedAds().then(setFeedAds, () => undefined);
+  }, []);
 
   // A shared link (/feed?post=…) shows that post first, even if it is older than the first page.
   useEffect(() => {
@@ -32,9 +40,16 @@ export default function FeedView() {
     <div className={styles.feed}>
       <Stories />
 
-      {list.map((p) => (
-        <PostCard key={p.id} post={p} highlight={p.id === focusId} onDeleted={remove} />
-      ))}
+      {list.map((p, i) => {
+        const slot =
+          feedAds.every > 0 && feedAds.ads.length > 0 && (i + 1) % feedAds.every === 0 ? feedAds.ads[((i + 1) / feedAds.every - 1) % feedAds.ads.length] : null;
+        return (
+          <Fragment key={p.id}>
+            <PostCard post={p} highlight={p.id === focusId} onDeleted={remove} />
+            {slot && <SponsoredCard ad={slot} />}
+          </Fragment>
+        );
+      })}
 
       {loading && (
         <div className={styles.skeleton} aria-busy="true" aria-label="Loading posts">
