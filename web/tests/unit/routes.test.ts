@@ -25,7 +25,16 @@ function fakeAdmin() {
   };
   const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
     if (fn === 'purge_expired_stories') return { data: [{ bucket: 'stories', path: `${UID}/old.jpg` }], error: null };
-    if (fn === 'list_orphaned_media') return { data: args.p_bucket === 'post-images' ? [{ path: `${UID}/orphan.jpg` }] : [], error: null };
+    if (fn === 'list_orphaned_media')
+      return {
+        data:
+          args.p_bucket === 'post-images'
+            ? [{ path: `${UID}/orphan.jpg` }]
+            : args.p_bucket === 'reels'
+              ? [{ path: `${UID}/post-video.mp4` }, { path: `${UID}/unused.mp4` }]
+              : [],
+        error: null,
+      };
     return { data: null, error: { code: '42883' } };
   });
   const upserts: Record<string, unknown>[] = [];
@@ -33,6 +42,12 @@ function fakeAdmin() {
     upsert: vi.fn(async (row: Record<string, unknown>) => {
       upserts.push(row);
       return { error: null };
+    }),
+    // posts.video_url: a post video that list_orphaned_media() does not know about.
+    select: () => ({
+      neq: () => ({
+        limit: async () => ({ data: [{ video_url: `https://x.supabase.co/storage/v1/object/public/reels/${UID}/post-video.mp4` }], error: null }),
+      }),
     }),
   }));
   return { client: { auth: { admin: { deleteUser } }, storage, rpc, from } as unknown as SupabaseClient, removed, deleteUser, rpc, upserts };
@@ -80,7 +95,9 @@ describe('/api/cron/cleanup', () => {
     const admin = fakeAdmin();
     const r = await handleCleanup(req(`Bearer ${SECRET}`), { admin: admin.client, cronSecret: SECRET });
     expect(r.status).toBe(200);
-    expect(admin.removed).toEqual(expect.arrayContaining([`stories:${UID}/old.jpg`, `post-images:${UID}/orphan.jpg`]));
+    expect(admin.removed).toEqual(expect.arrayContaining([`stories:${UID}/old.jpg`, `post-images:${UID}/orphan.jpg`, `reels:${UID}/unused.mp4`]));
+    // A video used by a post is never deleted, even when the database list misses it.
+    expect(admin.removed).not.toContain(`reels:${UID}/post-video.mp4`);
     const body = (await r.json()) as { report: Record<string, number> };
     expect(body.report.storiesDeleted).toBe(1);
     // The run is remembered for Admin Panel > System & Infrastructure.
