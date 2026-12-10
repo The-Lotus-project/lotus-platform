@@ -229,62 +229,6 @@
   color: var(--o);
   transform: translateY(-0.1rem);
 }
-/* The + menu: a slim three-item list (Story, Reels, Post) under the + button. */
-.createWrap {
-  position: relative;
-  display: flex;
-}
-.createMenu {
-  position: absolute;
-  top: calc(100% + 0.6rem);
-  right: 0;
-  z-index: 40;
-  min-width: 13.6rem;
-  padding: 0.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  background: var(--surface, #fff);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.12);
-  animation: createMenuIn 0.12s ease-out;
-}
-@keyframes createMenuIn {
-  from {
-    opacity: 0;
-    transform: translateY(-0.4rem);
-  }
-}
-.createItem {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.7rem 1rem;
-  border-radius: 0.7rem;
-  font-size: 1.45rem;
-  font-weight: 500;
-  color: var(--ink);
-  text-align: left;
-  transition: background 0.12s, color 0.12s;
-}
-.createItem svg {
-  flex: none;
-  font-size: 1.8rem;
-  color: var(--o);
-}
-.createItem:hover,
-.createItem:focus-visible {
-  background: var(--o-soft);
-  color: var(--o);
-  outline: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .createMenu {
-    animation: none;
-  }
-}
 .iconBtnPlain {
   width: 3.6rem;
   height: 3.6rem;
