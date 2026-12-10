@@ -46,6 +46,21 @@ export function applyDesktopMode(on: boolean): void {
   });
   if (on) document.documentElement.setAttribute('data-desktop-mode', 'on');
   else document.documentElement.removeAttribute('data-desktop-mode');
+  fitDesktopWidth(on);
+}
+
+/**
+ * Some phone browsers (for example Chrome with its own "Desktop site" option, or an
+ * installed app) do not honour width=1440 and lay the page out about 980px wide, where
+ * the tablet layout would apply. Then the whole desktop design is scaled down to the
+ * width the browser gave (CSS variable --desktop-scale), and the shell keeps its
+ * three desktop columns (see shell.module.css), so it still looks like a laptop screen.
+ */
+export function fitDesktopWidth(on: boolean): void {
+  const root = document.documentElement;
+  const w = root.clientWidth;
+  if (on && w > 0 && w < DESKTOP_WIDTH) root.style.setProperty('--desktop-scale', String(w / DESKTOP_WIDTH));
+  else root.style.removeProperty('--desktop-scale');
 }
 
 export function setDesktopMode(on: boolean): void {
@@ -65,4 +80,4 @@ export function setDesktopMode(on: boolean): void {
  * later in the page, so a small observer sets any viewport tag added while the
  * page loads, and stops once the page has loaded.
  */
-export const DESKTOP_MODE_BOOT_SCRIPT = `(function(){try{if(localStorage.getItem(${JSON.stringify(DESKTOP_MODE_KEY)})!=='on')return;var V=${JSON.stringify(DESKTOP_VIEWPORT)};var fix=function(){var ms=document.querySelectorAll('meta[name="viewport"]');for(var i=0;i<ms.length;i++){if(ms[i].content!==V)ms[i].content=V;}return ms.length;};if(!fix()){var m=document.createElement('meta');m.name='viewport';m.content=V;document.head.appendChild(m);}document.documentElement.setAttribute('data-desktop-mode','on');var o=new MutationObserver(fix);o.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('load',function(){fix();o.disconnect();});}catch(e){}})();`;
+export const DESKTOP_MODE_BOOT_SCRIPT = `(function(){try{if(localStorage.getItem(${JSON.stringify(DESKTOP_MODE_KEY)})!=='on')return;var V=${JSON.stringify(DESKTOP_VIEWPORT)};var fix=function(){var ms=document.querySelectorAll('meta[name="viewport"]');for(var i=0;i<ms.length;i++){if(ms[i].content!==V)ms[i].content=V;}return ms.length;};if(!fix()){var m=document.createElement('meta');m.name='viewport';m.content=V;document.head.appendChild(m);}var r=document.documentElement;r.setAttribute('data-desktop-mode','on');var fit=function(){var w=r.clientWidth;if(w>0&&w<${DESKTOP_WIDTH})r.style.setProperty('--desktop-scale',String(w/${DESKTOP_WIDTH}));else r.style.removeProperty('--desktop-scale');};fit();var o=new MutationObserver(fix);o.observe(r,{childList:true,subtree:true});window.addEventListener('load',function(){fix();fit();o.disconnect();});}catch(e){}})();`;

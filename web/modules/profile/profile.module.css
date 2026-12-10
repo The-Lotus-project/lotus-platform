@@ -760,6 +760,12 @@ button.cert:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Desktop Mode on a narrower browser: keep the desktop columns (see lib/desktopMode.ts). */
+@media (min-width: 901px) and (max-width: 1100px) {
+  :global(html[data-desktop-mode='on']) .row {
+    grid-template-columns: 25rem minmax(0, 1fr);
+  }
+}
 @media (max-width: 720px) {
   .posts {
     padding: 1.6rem;
