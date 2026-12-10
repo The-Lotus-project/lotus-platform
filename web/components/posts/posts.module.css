@@ -632,7 +632,21 @@
   background: #000;
 }
 .videoPick {
+  position: relative;
   margin-top: 1.2rem;
+}
+.videoRemove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
 }
 .videoPreview {
   display: block;
