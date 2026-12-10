@@ -144,7 +144,7 @@ export default function SystemView({ status: s }: { status: SystemStatus }) {
         </h2>
         <ul className={panel.depList}>
           <li>Application errors and system logs: kept by Vercel (Project → Logs) and Supabase (Logs). Showing them here needs a Vercel access token and a log or error service, which LOTUS does not have yet.</li>
-          <li>Performance monitoring: Vercel Speed Insights can be turned on for the project; it is not on now.</li>
+          <li>Performance monitoring: Vercel Speed Insights can be turned on for the project; LOTUS does not read it yet.</li>
           <li>
             Database size and file storage: see <Link href="/admin/database">Database & Backup</Link>.
           </li>

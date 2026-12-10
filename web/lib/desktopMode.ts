@@ -32,14 +32,18 @@ export function readDesktopMode(): boolean {
 
 /** Points the page's viewport tag at the chosen mode and marks <html> for styling. */
 export function applyDesktopMode(on: boolean): void {
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-  if (!meta) {
-    meta = document.createElement('meta');
+  const want = viewportFor(on);
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="viewport"]');
+  if (!metas.length) {
+    const meta = document.createElement('meta');
     meta.name = 'viewport';
+    meta.content = want;
     document.head.appendChild(meta);
   }
-  const want = viewportFor(on);
-  if (meta.content !== want) meta.content = want;
+  // Next.js may stream its own viewport tag after ours: every copy gets the same value.
+  metas.forEach((m) => {
+    if (m.content !== want) m.content = want;
+  });
   if (on) document.documentElement.setAttribute('data-desktop-mode', 'on');
   else document.documentElement.removeAttribute('data-desktop-mode');
 }
@@ -56,7 +60,9 @@ export function setDesktopMode(on: boolean): void {
 }
 
 /**
- * Runs before the page is painted (first thing in <body>, after <head> is parsed),
- * so a phone in Desktop Mode never flashes the mobile layout first.
+ * Runs before the page is painted (first thing in <body>), so a phone in Desktop Mode
+ * never flashes the mobile layout first. Next.js can stream its own viewport tag
+ * later in the page, so a small observer sets any viewport tag added while the
+ * page loads, and stops once the page has loaded.
  */
-export const DESKTOP_MODE_BOOT_SCRIPT = `(function(){try{if(localStorage.getItem(${JSON.stringify(DESKTOP_MODE_KEY)})!=='on')return;var m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}m.content=${JSON.stringify(DESKTOP_VIEWPORT)};document.documentElement.setAttribute('data-desktop-mode','on');}catch(e){}})();`;
+export const DESKTOP_MODE_BOOT_SCRIPT = `(function(){try{if(localStorage.getItem(${JSON.stringify(DESKTOP_MODE_KEY)})!=='on')return;var V=${JSON.stringify(DESKTOP_VIEWPORT)};var fix=function(){var ms=document.querySelectorAll('meta[name="viewport"]');for(var i=0;i<ms.length;i++){if(ms[i].content!==V)ms[i].content=V;}return ms.length;};if(!fix()){var m=document.createElement('meta');m.name='viewport';m.content=V;document.head.appendChild(m);}document.documentElement.setAttribute('data-desktop-mode','on');var o=new MutationObserver(fix);o.observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('load',function(){fix();o.disconnect();});}catch(e){}})();`;

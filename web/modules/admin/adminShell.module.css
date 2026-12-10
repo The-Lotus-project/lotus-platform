@@ -6,7 +6,7 @@
  */
 
 .shell {
-  --side-w: 29rem;
+  --side-w: 30rem;
   --rail-w: 7.2rem;
 }
 
@@ -114,9 +114,10 @@
   font-size: 2rem;
 }
 .navLabel {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0.4rem 0;
+  min-width: 0;
 }
 .navGroup {
   display: flex;
