@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import ui from '@/components/ui/ui.module.css';
 import { getSupabase } from '@/lib/supabase/client';
-import { LotusMarkGreen, ThemeToggle } from './AdminShell';
+import { LotusAdminMark, ThemeToggle } from './AdminShell';
 import panel from './panel.module.css';
 
 /** Shown when a signed-in account that is not an administrator opens /admin. */
@@ -17,7 +17,7 @@ export default function AccessDenied() {
       </div>
       <main className={panel.authCard}>
         <div className={panel.authBrand}>
-          <LotusMarkGreen />
+          <LotusAdminMark />
           <span>
             <b>LOTUS</b>
             <small>Admin Panel</small>

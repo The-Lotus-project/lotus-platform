@@ -1,111 +1,114 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { useSession } from '@/components/app/SessionProvider';
-import { ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
-import { ADMIN_ROLE_LABELS } from '@/lib/lotus';
-import { useAdminRole } from './AdminShell';
+import { TERMS_DETAILS } from '@/content/termsContact';
 import panel from './panel.module.css';
 
-const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const placeholder = (v: string) => /TO BE UPDATED/i.test(v);
+
+function Row({ label, value, note, warn }: { label: string; value: React.ReactNode; note?: string; warn?: boolean }) {
+  return (
+    <div className={panel.settingRow}>
+      <span>{label}</span>
+      <span>
+        {warn ? <span className={`${panel.pill} ${panel.pillOff}`}>Needs attention</span> : null} {value}
+        {note && <small className={panel.rowNote}>{note}</small>}
+      </span>
+    </div>
+  );
+}
 
 /**
- * Website Settings: the Main Website Switch (Super Admin only, enforced in set_website_online())
- * and a read-out of the settings LOTUS already has. Nothing else is configurable here.
+ * Website Settings (section 7): what LOTUS is configured to do today, read from the
+ * same places the website uses. Nothing here is a mock-up: values that live in the
+ * Supabase or Vercel dashboards are named with where to change them.
  */
 export default function SettingsView() {
-  const { api, notify } = useSession();
-  const role = useAdminRole();
+  const { api } = useSession();
   const status = useLoad(() => api.getWebsiteStatus(), [api]);
-  const [busy, setBusy] = useState(false);
-  const s = status.data;
-
-  const flip = async () => {
-    if (!s) return;
-    const next = !s.online;
-    const ok = window.confirm(
-      next
-        ? 'Turn the LOTUS website ON?\n\nMembers and visitors will be able to use LOTUS again straight away.'
-        : 'Turn the LOTUS website OFF?\n\nEvery visitor and member, including people who are signed in now, will see the maintenance page and cannot log in, sign up or use any feature. Administrators keep access to the Admin Panel. No data is deleted.',
-    );
-    if (!ok) return;
-    setBusy(true);
-    try {
-      status.setData(await api.setWebsiteOnline(next));
-      notify(next ? 'The website is ON. LOTUS is open again.' : 'The website is OFF. Members now see the maintenance page.');
-    } catch (e) {
-      notify(e instanceof Error ? e.message : 'The switch could not be changed.', 'error');
-      status.reload();
-    } finally {
-      setBusy(false);
-    }
-  };
+  const captcha = !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  const providers = process.env.NEXT_PUBLIC_AUTH_PROVIDERS?.trim();
 
   return (
     <div className={panel.page}>
       <header className={panel.pageHead}>
         <div>
           <h1>Website Settings</h1>
-          <p>The Main Website Switch and the settings LOTUS uses today.</p>
+          <p>General, registration, login, email, CAPTCHA, legal pages and contact details, as LOTUS uses them right now.</p>
         </div>
       </header>
 
-      {status.loading && !s && (
-        <div className={panel.card}>
-          <Loading lines={3} />
-        </div>
-      )}
-      {status.error && <ErrorState message={status.error} onRetry={status.reload} />}
-      {s && (
-        <section className={`${panel.switchCard} ${s.online ? panel.switchOn : panel.switchOff}`} aria-labelledby="main-switch">
-          <div>
-            <h2 id="main-switch">MAIN WEBSITE SWITCH</h2>
-            <p>
-              {s.online
-                ? 'The website is ON. Visitors can open LOTUS, and members can log in and use every feature.'
-                : 'The website is OFF. Every public and member page, login and sign-up shows the maintenance page, including for people who were already signed in. Administrators can still use the Admin Panel.'}
-            </p>
-            <p className={panel.meta}>
-              {s.changedAt ? `Last changed ${when(s.changedAt)}${s.changedBy ? ` by ${s.changedBy.fullName}${s.changedBy.username ? ` (@${s.changedBy.username})` : ''}` : ''}.` : 'Not changed since the Admin Panel was installed.'}
-            </p>
-            {!s.canChange && <p className={panel.lockNote}>Only a Super Admin can turn the website on or off. You are signed in as {ADMIN_ROLE_LABELS[role]}.</p>}
-          </div>
-          <div className={panel.switchSide}>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={s.online}
-              aria-labelledby="main-switch"
-              className={panel.switchBtn}
-              onClick={flip}
-              disabled={busy || !s.canChange}
-            />
-            <span className={panel.status}>
-              <i className={`${panel.dot} ${s.online ? '' : panel.dotOff}`} aria-hidden />
-              {busy ? 'Saving…' : s.online ? 'ON' : 'OFF'}
-            </span>
-          </div>
-        </section>
-      )}
-
-      <section className={panel.card} aria-labelledby="current-settings">
-        <h2 id="current-settings" className={panel.cardTitle}>
-          Current settings
+      <section className={panel.card} aria-labelledby="general">
+        <h2 id="general" className={panel.cardTitle}>
+          General
         </h2>
         <div className={panel.settingRows}>
-          <div className={panel.settingRow}>
-            <span>Who can publish posts and reels</span>
-            <span>Approved Content Creators and administrators (Creator Applications).</span>
-          </div>
-          <div className={panel.settingRow}>
-            <span>Social sign-in</span>
-            <span>{process.env.NEXT_PUBLIC_AUTH_PROVIDERS?.trim() ? process.env.NEXT_PUBLIC_AUTH_PROVIDERS : 'Off (email and password only)'}</span>
-          </div>
+          <Row label="Website name" value="LOTUS" />
+          <Row label="Description" value="A Spiritual Social Community" note="Shown under the LOTUS logo on the Landing, Login and Sign-up pages and in search results." />
+          <Row
+            label="Main Website Switch"
+            value={
+              status.data ? (
+                <span className={panel.status}>
+                  <i className={`${panel.dot} ${status.data.online ? '' : panel.dotOff}`} aria-hidden /> {status.data.online ? 'ON' : 'OFF'}
+                </span>
+              ) : (
+                '…'
+              )
+            }
+            note="Turned on and off in section 14, Main Switch & Maintenance."
+          />
+        </div>
+      </section>
+
+      <section className={panel.card} aria-labelledby="access">
+        <h2 id="access" className={panel.cardTitle}>
+          Registration and login
+        </h2>
+        <div className={panel.settingRows}>
+          <Row label="Registration" value="Open: anyone can sign up with email and password, then confirms their email address." />
+          <Row label="Who can publish posts and reels" value="Approved Content Creators and administrators." note="Managed in Member Management → Creator Applications." />
+          <Row label="Social sign-in" value={providers ? providers : 'Off (email and password only)'} note="Vercel environment variable NEXT_PUBLIC_AUTH_PROVIDERS, plus the provider in Supabase → Authentication → Providers." />
+          <Row
+            label="CAPTCHA (Cloudflare Turnstile)"
+            value={captcha ? 'Site key set on the website' : 'Not set on the website'}
+            warn={!captcha}
+            note="The secret key belongs in Supabase → Authentication → Attack Protection. Turn it on there only after the site key is live, or every login fails."
+          />
+        </div>
+      </section>
+
+      <section className={panel.card} aria-labelledby="email">
+        <h2 id="email" className={panel.cardTitle}>
+          Email and notifications
+        </h2>
+        <div className={panel.settingRows}>
+          <Row
+            label="Sign-up and password emails (SMTP)"
+            value="Sent by Supabase Auth"
+            note="Custom SMTP is set in Supabase → Authentication → Emails → SMTP Settings. The website cannot read that setting. Without custom SMTP, Supabase's built-in sender has a very low hourly limit and is not meant for real members."
+          />
+          <Row label="Member notifications" value="In-app notifications are on (bell icon)." note="LOTUS does not send notification emails yet: it would need an email service." />
+          <Row label="Member-wide notices" value={<Link href="/admin/support">Support & Communication → Send a notice</Link>} />
+        </div>
+      </section>
+
+      <section className={panel.card} aria-labelledby="legal">
+        <h2 id="legal" className={panel.cardTitle}>
+          Terms, privacy and contact
+        </h2>
+        <div className={panel.settingRows}>
+          <Row label="Terms & Conditions" value={<Link href="/terms">/terms</Link>} note={`Effective ${TERMS_DETAILS.effectiveDate} · Last updated ${TERMS_DETAILS.lastUpdated}`} />
+          <Row label="Privacy Policy" value={<Link href="/privacy">/privacy</Link>} />
+          <Row label="Support email" value={TERMS_DETAILS.supportEmail} warn={placeholder(TERMS_DETAILS.supportEmail)} />
+          <Row label="Privacy email" value={TERMS_DETAILS.privacyEmail} warn={placeholder(TERMS_DETAILS.privacyEmail)} />
+          <Row label="Website address" value={TERMS_DETAILS.websiteUrl} warn={placeholder(TERMS_DETAILS.websiteUrl)} />
         </div>
         <p className={ui.hint} style={{ marginTop: '1.2rem' }}>
-          These come from the hosting settings (Vercel environment variables) and are shown here for reference.
+          Contact details and dates are kept in one file, content/termsContact.ts, so every page shows the same values. Send the real addresses and they will be filled in.
         </p>
       </section>
     </div>

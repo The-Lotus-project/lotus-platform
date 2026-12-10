@@ -28,7 +28,14 @@ function fakeAdmin() {
     if (fn === 'list_orphaned_media') return { data: args.p_bucket === 'post-images' ? [{ path: `${UID}/orphan.jpg` }] : [], error: null };
     return { data: null, error: { code: '42883' } };
   });
-  return { client: { auth: { admin: { deleteUser } }, storage, rpc } as unknown as SupabaseClient, removed, deleteUser, rpc };
+  const upserts: Record<string, unknown>[] = [];
+  const from = vi.fn(() => ({
+    upsert: vi.fn(async (row: Record<string, unknown>) => {
+      upserts.push(row);
+      return { error: null };
+    }),
+  }));
+  return { client: { auth: { admin: { deleteUser } }, storage, rpc, from } as unknown as SupabaseClient, removed, deleteUser, rpc, upserts };
 }
 
 describe('POST /api/account/delete', () => {
@@ -76,5 +83,8 @@ describe('/api/cron/cleanup', () => {
     expect(admin.removed).toEqual(expect.arrayContaining([`stories:${UID}/old.jpg`, `post-images:${UID}/orphan.jpg`]));
     const body = (await r.json()) as { report: Record<string, number> };
     expect(body.report.storiesDeleted).toBe(1);
+    // The run is remembered for Admin Panel > System & Infrastructure.
+    expect(admin.upserts[0].key).toBe('cron_cleanup_last_run');
+    expect(JSON.parse(String(admin.upserts[0].value)).report.storiesDeleted).toBe(1);
   });
 });

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { CAPTCHA_MESSAGES, isCaptchaError, useCaptcha } from '@/components/Captcha';
 import ui from '@/components/ui/ui.module.css';
 import { getSupabase } from '@/lib/supabase/client';
-import { LotusMarkGreen, ThemeToggle } from './AdminShell';
+import { LotusAdminMark, ThemeToggle } from './AdminShell';
 import panel from './panel.module.css';
 
 /** Only Admin Panel pages are allowed as the place to return to after signing in. */
@@ -45,7 +45,11 @@ export default function AdminLogin() {
         setError('This account is not a LOTUS administrator.');
         return;
       }
-      router.replace(safeAdminNext(params.get('next')));
+      // Without a ?next=, open the start page chosen in My Admin Profile (Dashboard preferences).
+      // (Before migration file 9 the prefs column does not exist: then this is simply empty.)
+      const prefs = await sb.from('admin_users').select('prefs').eq('user_id', uid.user!.id).maybeSingle();
+      const start = (prefs.data as { prefs?: { dashboardStart?: string } } | null)?.prefs?.dashboardStart;
+      router.replace(safeAdminNext(params.get('next') ?? (start ? `/admin${start === 'dashboard' ? '' : `/${start}`}` : null)));
       router.refresh();
     } catch {
       setError('Could not sign in. Please check your connection and try again.');
@@ -61,7 +65,7 @@ export default function AdminLogin() {
       </div>
       <main className={panel.authCard}>
         <div className={panel.authBrand}>
-          <LotusMarkGreen />
+          <LotusAdminMark />
           <span>
             <b>LOTUS</b>
             <small>Admin Panel</small>

@@ -2,22 +2,24 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronIcon, DownloadIcon, FileTextIcon, GearIcon, InfoIcon, LanguageIcon, LockIcon, MoonIcon, ShieldIcon } from '@/components/app/AppIcons';
+import { ChevronIcon, DownloadIcon, FileTextIcon, GearIcon, InfoIcon, LanguageIcon, LaptopIcon, LockIcon, MoonIcon, ShieldIcon } from '@/components/app/AppIcons';
 import { usePrefs } from '@/components/app/Preferences';
 import { PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
 import { useTerms } from '@/components/TermsProvider';
+import { useDesktopMode } from '@/components/desktop/useDesktopMode';
 import { LANGUAGES } from '@/lib/i18n';
 import styles from './settings.module.css';
 
 /**
  * Settings home: General Settings (every earlier setting) and, underneath it,
- * Terms & Privacy, Terms & User Policy, Security & Privacy, About, Dark Mode, Install and Language.
+ * Terms & Privacy, Terms & User Policy, Security & Privacy, About, Dark Mode, Desktop Mode, Install and Language.
  */
 export default function SettingsMenu() {
   const { t, theme, setTheme, lang } = usePrefs();
   const { openTerms } = useTerms();
   const dark = theme === 'dark';
+  const [desktop, setDesktop] = useDesktopMode();
 
   return (
     <div className={ui.page}>
@@ -44,6 +46,28 @@ export default function SettingsMenu() {
             aria-labelledby="dark-mode-label"
             className={`${styles.switch} ${dark ? styles.switchOn : ''}`}
             onClick={() => setTheme(dark ? 'light' : 'dark')}
+          >
+            <span />
+          </button>
+        </div>
+        <div className={styles.menuRow}>
+          <span className={styles.icon} aria-hidden>
+            <LaptopIcon />
+          </span>
+          <span className={styles.menuText}>
+            <b id="desktop-mode-label">{t('Desktop Mode')}</b>
+            <small id="desktop-mode-note">
+              {desktop ? t('Showing the full desktop layout on this device. Turn off to go back to Responsive Mode.') : t('Show the full LOTUS desktop layout on this device, even on a phone or tablet')}
+            </small>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={desktop}
+            aria-labelledby="desktop-mode-label"
+            aria-describedby="desktop-mode-note"
+            className={`${styles.switch} ${desktop ? styles.switchOn : ''}`}
+            onClick={() => setDesktop(!desktop)}
           >
             <span />
           </button>

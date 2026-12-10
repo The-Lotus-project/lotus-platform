@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { LotusMark } from '@/components/Icons';
+import LotusAdminIcon from '@/components/LotusAdminIcon';
 import { readGate } from '@/lib/server/siteGate';
 import { createClient } from '@/utils/supabase/server';
 import SignOutButton from './SignOutButton';
@@ -14,6 +14,13 @@ export const dynamic = 'force-dynamic';
  * Shown instead of every LOTUS page while the Main Website Switch is OFF
  * (and to suspended accounts). Says nothing about why or about administrators.
  */
+/** The expected-back time, only while it is still in the future. */
+function futureDate(iso: string): Date | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) || d.getTime() <= Date.now() ? null : d;
+}
+
 export default async function MaintenancePage() {
   const supabase = createClient(await cookies());
   const { data } = await supabase.auth.getClaims();
@@ -24,10 +31,18 @@ export default async function MaintenancePage() {
   // Opened directly while LOTUS is available: nothing to show here.
   if (result.state !== 'error' && (result.gate.online || result.gate.isAdmin) && !suspended) redirect('/');
 
+  // The message and expected-back time set in Admin Panel > Main Switch & Maintenance.
+  let notice = { message: '', expectedBack: '' };
+  if (!suspended) {
+    const { data: n } = await supabase.rpc('lotus_maintenance_notice');
+    if (n && typeof n === 'object') notice = { message: String(n.message ?? ''), expectedBack: String(n.expectedBack ?? '') };
+  }
+  const back = futureDate(notice.expectedBack);
+
   return (
     <main className="lotus-offline" data-lotus-offline>
       <section className="lotus-offline-card" aria-labelledby="offline-title">
-        <LotusMark className="lotus-offline-logo" />
+        <LotusAdminIcon className="lotus-offline-logo" size={192} />
         <p className="lotus-offline-wordmark">LOTUS</p>
         {suspended ? (
           <>
@@ -39,7 +54,12 @@ export default async function MaintenancePage() {
         ) : (
           <>
             <h1 id="offline-title">LOTUS is temporarily unavailable</h1>
-            <p>We are carrying out maintenance to make LOTUS better for everyone.</p>
+            <p>{notice.message || 'We are carrying out maintenance to make LOTUS better for everyone.'}</p>
+            {back && (
+              <p className="lotus-offline-back">
+                Expected back: <time dateTime={back.toISOString()}>{back.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} IST</time>
+              </p>
+            )}
             <p>Please check back soon. Thank you for your patience. Hare Krishna.</p>
           </>
         )}

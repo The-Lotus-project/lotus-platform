@@ -60,3 +60,7 @@ html:has([data-lotus-offline]) body {
 .lotus-offline-btn:disabled {
   opacity: 0.7;
 }
+.lotus-offline-back {
+  font-weight: 700;
+  color: #111;
+}
