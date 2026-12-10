@@ -1166,6 +1166,42 @@
   }
 }
 
+/*
+ * Desktop Mode when the browser lays the page out narrower than 1440px (some phone
+ * browsers ignore width=1440): keep the 1440px laptop layout (three columns, tabs with
+ * text) instead of the tablet one. rem is scaled down in app.css, so it all fits.
+ */
+@media (min-width: 901px) and (max-width: 1440px) {
+  :global(html[data-desktop-mode='on']) .app,
+  :global(html[data-desktop-mode='on']) .headerInner {
+    grid-template-columns: 22rem minmax(0, 1fr) 30rem;
+  }
+  :global(html[data-desktop-mode='on']) .sidebar {
+    grid-row: auto;
+  }
+  :global(html[data-desktop-mode='on']) .rail {
+    grid-column: auto;
+    position: sticky;
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    overflow-y: auto;
+    display: flex;
+  }
+  :global(html[data-desktop-mode='on']) .sectionTabs {
+    gap: 0.6rem;
+  }
+  :global(html[data-desktop-mode='on']) .sectionTab {
+    padding: 0 1.3rem;
+    font-size: 1.55rem;
+    gap: 0.8rem;
+  }
+  :global(html[data-desktop-mode='on']) .sectionTab span {
+    display: inline;
+  }
+  :global(html[data-desktop-mode='on']) .sectionTab svg {
+    display: block;
+  }
+}
+
 /* Phone: drawer menu, compact header, bottom section bar, rail stacked under the page. */
 @media (max-width: 900px) {
   .app {

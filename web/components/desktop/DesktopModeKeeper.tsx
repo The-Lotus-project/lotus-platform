@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { applyDesktopMode, DESKTOP_MODE_KEY, readDesktopMode } from '@/lib/desktopMode';
+import { applyDesktopMode, DESKTOP_MODE_KEY, fitDesktopWidth, readDesktopMode } from '@/lib/desktopMode';
 
 /**
  * Keeps the viewport on the saved mode after every page change and when the
@@ -17,8 +17,14 @@ export default function DesktopModeKeeper() {
     const onStorage = (e: StorageEvent) => {
       if (e.key === DESKTOP_MODE_KEY || e.key === null) applyDesktopMode(readDesktopMode());
     };
+    // Turning the phone or resizing the window changes the width the browser gives.
+    const onResize = () => fitDesktopWidth(readDesktopMode());
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
   return null;
 }

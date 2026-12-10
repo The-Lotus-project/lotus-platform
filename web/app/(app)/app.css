@@ -8,6 +8,11 @@ html:has([data-lotus-app]) {
   font-size: 62.5%;
 }
 
+/* Desktop Mode on a browser that gave less than 1440px: the 1440px design, scaled to fit (lib/desktopMode.ts). */
+html[data-desktop-mode='on']:has([data-lotus-app]) {
+  font-size: calc(62.5% * var(--desktop-scale, 1));
+}
+
 html:has([data-lotus-app]) body {
   overflow: auto;
   overflow-x: hidden;
