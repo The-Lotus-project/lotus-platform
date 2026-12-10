@@ -575,6 +575,33 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Advertisements: the picture fills the box from edge to edge, with a tidy title and text below. */
+.adList {
+  gap: 1.8rem;
+}
+.adList .adCard {
+  gap: 0.4rem;
+}
+.adList .adImg {
+  width: calc(100% + 4rem);
+  max-width: none;
+  height: auto;
+  max-height: 36rem;
+  margin: 0 -2rem 0.8rem;
+  border-radius: 0;
+  object-fit: cover;
+}
+.adList .adTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.adList .adBody {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+}
 .marketNoImg {
   width: 100%;
   height: 100%;
