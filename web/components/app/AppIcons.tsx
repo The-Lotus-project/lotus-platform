@@ -86,6 +86,14 @@ export const ReelsIcon = icon(
     <path d="m10 9 5 3-5 3z" />
   </>,
 );
+/** A story: a ring with a + (the + menu in the header). */
+export const StoryIcon = icon(
+  <>
+    <path d="M12 3a9 9 0 1 1-7.8 4.5" />
+    <path d="M5.9 5.2h.01M8.6 3.7h.01" />
+    <path d="M12 8.5v7M8.5 12h7" />
+  </>,
+);
 export const StoreIcon = icon(
   <path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3M9 20v-5h6v5" />,
 );

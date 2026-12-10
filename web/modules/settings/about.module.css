@@ -1,0 +1,223 @@
+/* About LOTUS: hero, numbered section cards, the four-pillar philosophy and the commitment. */
+.about {
+  max-width: 86rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hero {
+  text-align: center;
+  padding-block: 3.2rem;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 14rem;
+  margin: 0 auto 1.2rem;
+}
+.tagline {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.pillarsLine {
+  margin-top: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--o);
+}
+.motto {
+  max-width: 52rem;
+  margin: 1.6rem auto 0;
+  font-size: 1.6rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 1.4rem;
+}
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: -0.1rem;
+  border-radius: 0.9rem;
+  background: var(--o-soft);
+  color: var(--o);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  font-size: 1.5rem;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.body b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0;
+}
+.list li {
+  position: relative;
+  padding-left: 2rem;
+}
+.list li::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.95rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--o);
+}
+
+.flow {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--o);
+}
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.6rem 1.8rem;
+  border-radius: 1.4rem;
+  background: var(--o-soft);
+}
+.pillar h3 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  line-height: 1.3;
+}
+.pillar h3 b {
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  color: var(--o);
+}
+.pillar h3 span {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pillar p {
+  font-size: 1.45rem;
+  line-height: 1.65;
+}
+
+.commitment {
+  border-top: 0.4rem solid var(--o);
+}
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.4rem 0 0.4rem 1.8rem;
+  border-left: 0.3rem solid var(--o);
+  font-size: 1.65rem;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.signoff {
+  margin-top: 2.4rem;
+  text-align: center;
+}
+.signName {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mottoSmall {
+  margin-top: 0.6rem;
+  font-size: 1.45rem;
+  color: var(--text);
+}
+
+.note {
+  padding: 0 0.4rem;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.note b {
+  color: var(--text);
+}
+
+.actions {
+  justify-content: center;
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+  .heading {
+    font-size: 1.8rem;
+  }
+}
+@media (max-width: 640px) {
+  .hero {
+    padding-block: 2.4rem;
+  }
+  .logo {
+    height: 11rem;
+  }
+  .tagline {
+    font-size: 1.8rem;
+  }
+  .pillarsLine {
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+  }
+  .pillars {
+    grid-template-columns: 1fr;
+  }
+  .heading {
+    gap: 1rem;
+    font-size: 1.7rem;
+  }
+  .num {
+    width: 2.7rem;
+    height: 2.7rem;
+    font-size: 1.3rem;
+  }
+  .body {
+    font-size: 1.45rem;
+  }
+  .quote {
+    font-size: 1.55rem;
+    padding-left: 1.4rem;
+  }
+}

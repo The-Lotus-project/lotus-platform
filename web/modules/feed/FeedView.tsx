@@ -4,7 +4,8 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Post } from '@/lib/lotus';
 import { useSession } from '@/components/app/SessionProvider';
-import CreateGate from '@/components/creator/CreateGate';
+import CreateGate, { type CreateChoice } from '@/components/creator/CreateGate';
+import CreateMenu from '@/components/creator/CreateMenu';
 import PostCard from '@/components/posts/PostCard';
 import { usePostList } from '@/components/posts/usePostList';
 import styles from './feed.module.css';
@@ -17,7 +18,7 @@ export default function FeedView() {
   const focusId = params.get('post');
   const { posts, loading, error, done, retry, remove, prepend, sentinel } = usePostList();
   const [focused, setFocused] = useState<Post | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<CreateChoice | null>(null);
 
   // A shared link (/feed?post=…) shows that post first, even if it is older than the first page.
   useEffect(() => {
@@ -55,9 +56,13 @@ export default function FeedView() {
       {!loading && !error && list.length === 0 && (
         <div className={styles.state}>
           <p>No posts yet. Be the first to share something with the community.</p>
-          <button type="button" onClick={() => setCreating(true)}>
-            Create a post
-          </button>
+          <CreateMenu id="lotus-feed-create-menu" align="center" onPick={setCreating}>
+            {(trigger) => (
+              <button type="button" {...trigger}>
+                Create a post
+              </button>
+            )}
+          </CreateMenu>
         </div>
       )}
 
@@ -66,13 +71,14 @@ export default function FeedView() {
 
       {creating && (
         <CreateGate
-          onClose={() => setCreating(false)}
+          initial={creating}
+          onClose={() => setCreating(null)}
           onCreated={(p) => {
             prepend(p);
-            setCreating(false);
+            setCreating(null);
           }}
           onDone={() => {
-            setCreating(false);
+            setCreating(null);
             bumpPosts();
           }}
         />

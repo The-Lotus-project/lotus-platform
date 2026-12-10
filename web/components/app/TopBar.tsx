@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { timeAgo, type Conversation, type NotificationItem, type SearchResults } from '@/lib/lotus';
-import CreateGate from '@/components/creator/CreateGate';
+import CreateGate, { type CreateChoice } from '@/components/creator/CreateGate';
+import CreateMenu from '@/components/creator/CreateMenu';
 import { BellIcon, ChatIcon, MenuIcon, PlusIcon, SearchIcon } from './AppIcons';
 import Avatar from './Avatar';
 import { SECTION_TABS, isTabActive } from './nav';
@@ -24,7 +25,7 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
   const t = useT();
   const [panel, setPanel] = useState<Panel>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<CreateChoice | null>(null);
   const [notes, setNotes] = useState<NotificationItem[] | null>(null);
   const [notesError, setNotesError] = useState<string | null>(null);
   const [convs, setConvs] = useState<Conversation[] | null>(null);
@@ -153,9 +154,22 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             <button type="button" className={`${styles.iconBtn} ${styles.searchToggle}`} onClick={() => toggle('search')} aria-label={t('Search')} aria-expanded={panel === 'search'}>
               <SearchIcon />
             </button>
-            <button type="button" className={styles.iconBtn} onClick={() => setCreating(true)} aria-label={t('Create')}>
-              <PlusIcon />
-            </button>
+            <CreateMenu id="lotus-create-menu" onPick={setCreating}>
+              {(trigger) => (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  aria-label={t('Create')}
+                  {...trigger}
+                  onClick={() => {
+                    setPanel(null);
+                    trigger.onClick();
+                  }}
+                >
+                  <PlusIcon />
+                </button>
+              )}
+            </CreateMenu>
             <button type="button" className={styles.iconBtn} onClick={() => toggle('notifications')} aria-label={`Notifications${counts.notifications ? `, ${counts.notifications} unread` : ''}`} aria-expanded={panel === 'notifications'}>
               <BellIcon />
               {counts.notifications > 0 && <span className={styles.dot}>{counts.notifications > 99 ? '99+' : counts.notifications}</span>}
@@ -259,14 +273,15 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
 
       {creating && (
         <CreateGate
-          onClose={() => setCreating(false)}
+          initial={creating}
+          onClose={() => setCreating(null)}
           onCreated={() => {
-            setCreating(false);
+            setCreating(null);
             bumpPosts();
             router.push('/feed');
           }}
           onDone={(what) => {
-            setCreating(false);
+            setCreating(null);
             bumpPosts();
             router.push(what === 'reel' ? '/reels' : '/feed');
           }}
