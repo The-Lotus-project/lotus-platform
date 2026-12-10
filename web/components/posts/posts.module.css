@@ -172,6 +172,13 @@
 .shot:hover img {
   transform: scale(1.03);
 }
+/* Feed posts: photos run to the left and right edges of the card. */
+.post .gallery {
+  margin: 1.6rem -2.6rem 0;
+}
+.post .shot {
+  border-radius: 0;
+}
 .moreShots {
   position: absolute;
   inset: 0;
@@ -235,6 +242,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding-top: 1rem;
+}
+.post .gallery + .stats {
+  padding: 0.6rem 0;
+}
+.post .gallery + .stats + .bar {
+  padding-top: 0.4rem;
 }
 .barCompact {
   display: flex;
@@ -515,6 +528,9 @@
   .post {
     padding: 1.6rem;
     border-radius: 1.6rem;
+  }
+  .post .gallery {
+    margin: 1.2rem -1.6rem 0;
   }
   .name {
     font-size: 1.7rem;

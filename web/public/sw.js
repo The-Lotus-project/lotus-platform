@@ -22,7 +22,7 @@
  * is closed, then takes over on the next start and deletes the old caches.
  * Nothing is reloaded or cleared while someone is using LOTUS.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `lotus-static-${VERSION}`;
 const OFFLINE_CACHE = `lotus-offline-${VERSION}`;
 const OFFLINE_URL = '/offline.html';

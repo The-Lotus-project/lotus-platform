@@ -33,7 +33,7 @@ import styles from './adminShell.module.css';
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 /**
- * The Admin Panel sections from the LOTUS master spec (numbered as in the spec).
+ * The Admin Panel sections from the LOTUS master spec (in the spec's order).
  * Each opens a working page with real data; sub-pages sit under their section.
  */
 export const ADMIN_NAV: { href: string; label: string; Icon: Icon; sub?: { href: string; label: string }[] }[] = [
@@ -163,7 +163,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           </button>
         </div>
         <nav className={styles.nav} aria-label="Admin sections">
-          {ADMIN_NAV.map(({ href, label, Icon, sub }, i) => {
+          {ADMIN_NAV.map(({ href, label, Icon, sub }) => {
             const subOn = sub?.some((x) => isOn(x.href, pathname)) ?? false;
             const on = isOn(href, pathname) && !subOn;
             return (
@@ -171,7 +171,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
                 <Link href={href} className={`${styles.navItem} ${on ? styles.navOn : ''}`} aria-current={on ? 'page' : undefined} title={label}>
                   <Icon className={styles.navIcon} />
                   <span className={styles.navLabel}>
-                    <span className={styles.navNum}>{i + 1}.</span> {label}
+                    {label}
                   </span>
                 </Link>
                 {sub?.map((x) => {
@@ -187,13 +187,6 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           })}
         </nav>
         <div className={styles.sideFoot}>
-          <Link href="/admin/profile" className={`${styles.profileCard} ${isOn('/admin/profile', pathname) ? styles.navOn : ''}`} title="My Admin Profile">
-            <Avatar user={me} size={36} link={false} />
-            <span className={styles.profileText}>
-              <b>{me.fullName || 'My profile'}</b>
-              <small>{ADMIN_ROLE_LABELS[role]} · Profile &amp; settings</small>
-            </span>
-          </Link>
           <Link href="/feed" className={styles.navItem} title="Back to LOTUS">
             <ArrowLeftIcon className={styles.navIcon} />
             <span className={styles.navLabel}>Back to LOTUS</span>
@@ -214,7 +207,13 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           <p className={styles.topTitle}>{current?.label ?? 'Admin Panel'}</p>
           <ThemeToggle />
           <span className={`${styles.role} ${role === 'super_admin' ? styles.roleSuper : ''}`}>{ADMIN_ROLE_LABELS[role]}</span>
-          <Link href="/admin/profile" className={styles.me} title="My Admin Profile">
+          <Link
+            href="/admin/profile"
+            className={`${styles.me} ${isOn('/admin/profile', pathname) ? styles.meOn : ''}`}
+            title="My Admin Profile"
+            aria-label={`My Admin Profile${me.fullName ? `: ${me.fullName}` : ''}`}
+            aria-current={isOn('/admin/profile', pathname) ? 'page' : undefined}
+          >
             <Avatar user={me} size={34} link={false} />
             <span className={styles.meName}>{me.fullName}</span>
           </Link>

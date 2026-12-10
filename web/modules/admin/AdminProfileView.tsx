@@ -48,7 +48,7 @@ const PERMISSIONS: Record<'admin' | 'super_admin', string[]> = {
 
 const START_PAGES = ADMIN_NAV.map((n) => ({ value: n.href === '/admin' ? 'dashboard' : n.href.replace('/admin/', ''), label: n.label }));
 
-/** My Admin Profile: opened from the profile card at the bottom of the Admin Panel menu. */
+/** My Admin Profile: opened from the photo and name at the top right of the Admin Panel. */
 export default function AdminProfileView() {
   const { api, me, setMe, notify } = useSession();
   const role = useAdminRole();
