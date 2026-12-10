@@ -14,6 +14,7 @@ import CreatorApplicationModal from './CreatorApplicationModal';
 import styles from './creator.module.css';
 
 type Choice = PostKind | 'story' | 'reel';
+export type CreateChoice = Choice;
 
 /**
  * What the + button opens: the one place to create content.
@@ -22,10 +23,13 @@ type Choice = PostKind | 'story' | 'reel';
  * The status is re-read from the database each time, so a fresh approval works at once.
  */
 export default function CreateGate({
+  initial,
   onClose,
   onCreated,
   onDone,
 }: {
+  /** Already picked (the + menu in the header): skip the chooser and open this once access is confirmed. */
+  initial?: Choice;
   onClose: () => void;
   onCreated: (post: Post) => void;
   /** After a story or reel was published. */
@@ -33,7 +37,7 @@ export default function CreateGate({
 }) {
   const { refreshCreator, notify } = useSession();
   const t = useT();
-  const [choice, setChoice] = useState<Choice | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(initial ?? null);
   const [access, setAccess] = useState<CreatorAccess | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);

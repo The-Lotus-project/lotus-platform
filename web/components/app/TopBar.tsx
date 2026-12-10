@@ -4,15 +4,22 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { timeAgo, type Conversation, type NotificationItem, type SearchResults } from '@/lib/lotus';
-import CreateGate from '@/components/creator/CreateGate';
-import { BellIcon, ChatIcon, MenuIcon, PlusIcon, SearchIcon } from './AppIcons';
+import CreateGate, { type CreateChoice } from '@/components/creator/CreateGate';
+import { BellIcon, ChatIcon, MenuIcon, PenIcon, PlusIcon, ReelsIcon, SearchIcon, StoryIcon } from './AppIcons';
 import Avatar from './Avatar';
 import { SECTION_TABS, isTabActive } from './nav';
 import { useT } from './Preferences';
 import { useSession } from './SessionProvider';
 import styles from './shell.module.css';
 
-type Panel = 'search' | 'notifications' | 'messages' | null;
+type Panel = 'search' | 'notifications' | 'messages' | 'create' | null;
+
+/** The + menu: exactly these three, in this order. */
+const CREATE_ITEMS: { id: CreateChoice; label: string; Icon: typeof PlusIcon }[] = [
+  { id: 'story', label: 'Story', Icon: StoryIcon },
+  { id: 'reel', label: 'Reels', Icon: ReelsIcon },
+  { id: 'image', label: 'Post', Icon: PenIcon },
+];
 
 /**
  * Full-width header from the Newsfeed / Profile designs:
@@ -24,7 +31,8 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
   const t = useT();
   const [panel, setPanel] = useState<Panel>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<CreateChoice | null>(null);
+  const createMenu = useRef<HTMLDivElement>(null);
   const [notes, setNotes] = useState<NotificationItem[] | null>(null);
   const [notesError, setNotesError] = useState<string | null>(null);
   const [convs, setConvs] = useState<Conversation[] | null>(null);
@@ -100,6 +108,22 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
     if (p === 'messages') openMessages();
   };
 
+  // Move focus into the + menu when it opens, and let the arrow keys walk it.
+  useEffect(() => {
+    if (panel === 'create') createMenu.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [panel]);
+  const onMenuKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+  };
+  const pickCreate = (c: CreateChoice) => {
+    setPanel(null);
+    setCreating(c);
+  };
+
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const first = results?.people[0];
@@ -153,9 +177,29 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             <button type="button" className={`${styles.iconBtn} ${styles.searchToggle}`} onClick={() => toggle('search')} aria-label={t('Search')} aria-expanded={panel === 'search'}>
               <SearchIcon />
             </button>
-            <button type="button" className={styles.iconBtn} onClick={() => setCreating(true)} aria-label={t('Create')}>
-              <PlusIcon />
-            </button>
+            <div className={styles.createWrap}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={() => toggle('create')}
+                aria-label={t('Create')}
+                aria-haspopup="menu"
+                aria-expanded={panel === 'create'}
+                aria-controls="lotus-create-menu"
+              >
+                <PlusIcon />
+              </button>
+              {panel === 'create' && (
+                <div id="lotus-create-menu" role="menu" aria-label={t('Create')} className={styles.createMenu} ref={createMenu} onKeyDown={onMenuKey}>
+                  {CREATE_ITEMS.map(({ id, label, Icon }) => (
+                    <button key={id} type="button" role="menuitem" className={styles.createItem} onClick={() => pickCreate(id)}>
+                      <Icon />
+                      <span>{t(label)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <button type="button" className={styles.iconBtn} onClick={() => toggle('notifications')} aria-label={`Notifications${counts.notifications ? `, ${counts.notifications} unread` : ''}`} aria-expanded={panel === 'notifications'}>
               <BellIcon />
               {counts.notifications > 0 && <span className={styles.dot}>{counts.notifications > 99 ? '99+' : counts.notifications}</span>}
@@ -259,14 +303,15 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
 
       {creating && (
         <CreateGate
-          onClose={() => setCreating(false)}
+          initial={creating}
+          onClose={() => setCreating(null)}
           onCreated={() => {
-            setCreating(false);
+            setCreating(null);
             bumpPosts();
             router.push('/feed');
           }}
           onDone={(what) => {
-            setCreating(false);
+            setCreating(null);
             bumpPosts();
             router.push(what === 'reel' ? '/reels' : '/feed');
           }}
