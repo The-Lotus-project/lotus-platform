@@ -236,7 +236,4 @@ export const bn: Record<string, string> = {
   "Zoom": "জুম",
   "private, only you can see it; change it in Settings": "ব্যক্তিগত, শুধু আপনি দেখতে পান; সেটিংসে বদলান",
   "visible to other members": "অন্য সদস্যদের কাছে দৃশ্যমান",
-  "Desktop Mode": "ডেস্কটপ মোড",
-  "Show the full LOTUS desktop layout on this device, even on a phone or tablet": "এই ডিভাইসে, ফোন বা ট্যাবলেটেও, LOTUS-এর পূর্ণ ডেস্কটপ লেআউট দেখান",
-  "Showing the full desktop layout on this device. Turn off to go back to Responsive Mode.": "এই ডিভাইসে পূর্ণ ডেস্কটপ লেআউট দেখানো হচ্ছে। রেসপন্সিভ মোডে ফিরতে বন্ধ করুন।",
 };

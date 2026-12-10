@@ -2,28 +2,23 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { applyDesktopMode, DESKTOP_MODE_KEY, fitDesktopWidth, readDesktopMode } from '@/lib/desktopMode';
+import { applyDesktopSite } from '@/lib/desktopMode';
 
 /**
- * Keeps the viewport on the saved mode after every page change and when the
- * setting is changed in another tab.
+ * Keeps the layout in step with the browser's "Desktop site" option (lib/desktopMode.ts)
+ * after every page change, on rotation and on resize.
  */
 export default function DesktopModeKeeper() {
   const pathname = usePathname();
   useEffect(() => {
-    applyDesktopMode(readDesktopMode());
+    applyDesktopSite();
   }, [pathname]);
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === DESKTOP_MODE_KEY || e.key === null) applyDesktopMode(readDesktopMode());
-    };
-    // Turning the phone or resizing the window changes the width the browser gives.
-    const onResize = () => fitDesktopWidth(readDesktopMode());
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', applyDesktopSite);
+    window.addEventListener('orientationchange', applyDesktopSite);
     return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', applyDesktopSite);
+      window.removeEventListener('orientationchange', applyDesktopSite);
     };
   }, []);
   return null;

@@ -582,6 +582,19 @@
 .adList .adCard {
   gap: 0.4rem;
 }
+/* A thin strip of the page background between ads, edge to edge, so each ad reads as its own card. */
+.adList .adCard + .adCard {
+  position: relative;
+}
+.adList .adCard + .adCard::before {
+  content: '';
+  position: absolute;
+  left: -2rem;
+  right: -2rem;
+  top: -1.3rem;
+  height: 0.8rem;
+  background: var(--page-bg, #f4f4f4);
+}
 .adList .adImg {
   width: calc(100% + 4rem);
   max-width: none;
@@ -1167,9 +1180,9 @@
 }
 
 /*
- * Desktop Mode when the browser lays the page out narrower than 1440px (some phone
- * browsers ignore width=1440): keep the 1440px laptop layout (three columns, tabs with
- * text) instead of the tablet one. rem is scaled down in app.css, so it all fits.
+ * The browser's "Desktop site" option on a phone (about 980px wide, see lib/desktopMode.ts):
+ * keep the 1440px laptop layout (three columns, tabs with text) instead of the tablet
+ * one. rem is scaled down in app.css, so it all fits.
  */
 @media (min-width: 901px) and (max-width: 1440px) {
   :global(html[data-desktop-mode='on']) .app,

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Avatar from '@/components/app/Avatar';
 import { useSession } from '@/components/app/SessionProvider';
-import { useDesktopMode } from '@/components/desktop/useDesktopMode';
 import ImageField from '@/components/ui/ImageField';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
@@ -55,7 +54,6 @@ export default function AdminProfileView() {
   const router = useRouter();
   const account = useLoad(() => adminSections.myAccount(), []);
   const myActivity = useLoad(() => api.listAuditLog(null), [api]);
-  const [desktop, setDesktop] = useDesktopMode();
 
   const [person, setPerson] = useState({ fullName: me.fullName, bio: me.bio ?? '', avatarUrl: me.avatarUrl ?? '' });
   const [extra, setExtra] = useState({ designation: '', phone: '', address: '' });
@@ -338,14 +336,6 @@ export default function AdminProfileView() {
                   <span>Light / Dark theme</span>
                   <span>
                     <ThemeToggle /> <small className={panel.rowNote}>Saved in this browser.</small>
-                  </span>
-                </div>
-                <div className={panel.settingRow}>
-                  <span>Desktop Mode</span>
-                  <span>
-                    <label className={ui.check} style={{ display: 'flex', gap: '0.8rem' }}>
-                      <input type="checkbox" checked={desktop} onChange={(e) => setDesktop(e.target.checked)} /> Show the full desktop layout on this device
-                    </label>
                   </span>
                 </div>
                 <div className={panel.settingRow}>

@@ -16,7 +16,7 @@ const PAGES: { label: string; where: string; href?: string }[] = [
   { label: 'Homepage content (feed)', where: 'Posts from members and Content Creators; right sidebar from Advertisement & Promotion.', href: '/feed' },
   { label: 'Navigation menu', where: 'Left menu and header tabs (Feeds, Communities, Reels, Marketplace). Fixed in the website code.' },
   { label: 'Footer and static pages', where: 'About LOTUS, Terms & Conditions, Privacy Policy.', href: '/terms' },
-  { label: 'Theme', where: 'LOTUS orange on the website, LOTUS Green in the Admin Panel. Light and Dark Mode, plus Desktop Mode, are chosen by each member in Settings.' },
+  { label: 'Theme', where: 'LOTUS orange on the website, LOTUS Green in the Admin Panel. Light and Dark Mode are chosen by each member in Settings. On a phone, the browser’s own Desktop site option shows the full desktop layout.' },
 ];
 
 /**
