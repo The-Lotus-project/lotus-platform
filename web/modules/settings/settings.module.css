@@ -56,6 +56,12 @@
   display: flex;
   flex-direction: column;
 }
+/* Already running as the installed LOTUS app: no need to offer Install LOTUS. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .menu a[href='/settings/install'] {
+    display: none;
+  }
+}
 .menuRow {
   display: flex;
   align-items: center;

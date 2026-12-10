@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F47B20" />
+    <meta name="robots" content="noindex" />
+    <title>You are offline · LOTUS</title>
+    <link rel="icon" href="/icons/icon-192.png" />
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #fff8f2;
+        color: #2b2118;
+      }
+      main {
+        max-width: 420px;
+        width: 100%;
+        text-align: center;
+        background: #fff;
+        border: 1px solid #f3e2d3;
+        border-radius: 20px;
+        padding: 36px 28px;
+        box-shadow: 0 10px 30px rgba(244, 123, 32, 0.08);
+      }
+      img { width: 88px; height: 88px; }
+      h1 { font-size: 1.35rem; margin: 18px 0 8px; }
+      p { margin: 0 0 22px; line-height: 1.55; color: #6b5a4b; }
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 26px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #f47b20;
+        cursor: pointer;
+      }
+      button:hover { background: #e06c14; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #14110f; color: #f4ece4; }
+        main { background: #1e1a17; border-color: #3a2f27; box-shadow: none; }
+        p { color: #c2b3a5; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="LOTUS" />
+      <h1>You are offline</h1>
+      <p>LOTUS needs an internet connection to load this page. Please check your connection and try again.</p>
+      <button type="button" id="retry">Try again</button>
+    </main>
+    <script>
+      document.getElementById('retry').addEventListener('click', function () {
+        location.reload();
+      });
+      window.addEventListener('online', function () {
+        location.reload();
+      });
+    </script>
+  </body>
+</html>

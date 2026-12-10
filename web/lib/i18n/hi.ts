@@ -79,6 +79,7 @@ export const hi: Record<string, string> = {
   "How LOTUS collects, uses and protects your information": "LOTUS आपकी जानकारी कैसे एकत्र करता है, उपयोग करता है और सुरक्षित रखता है",
   "How LOTUS protects you": "LOTUS आपकी सुरक्षा कैसे करता है",
   "Image": "चित्र",
+  "If LOTUS is already installed, open it from your app list, Start menu, Dock or home screen.": "अगर LOTUS पहले से इंस्टॉल है, तो इसे अपनी ऐप सूची, Start मेनू, Dock या होम स्क्रीन से खोलें।",
   "Install LOTUS": "LOTUS इंस्टॉल करें",
   "Join": "जुड़ें",
   "Joined": "जुड़ गए",

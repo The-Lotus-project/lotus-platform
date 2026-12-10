@@ -36,7 +36,7 @@ export type GateDecision =
   | { type: 'rewrite'; to: string; status: number }
   | { type: 'json'; status: number; body: { error: { kind: string; message: string } } };
 
-/** Paths that never depend on the switch: the offline page itself, admin sign-in, email links, the cron job. */
+/** Paths that never depend on the switch: the offline page itself, admin sign-in, email links, the cron job, the installable-app files. */
 export function isAlwaysOpen(path: string): boolean {
   return (
     path === '/maintenance' ||
@@ -44,6 +44,8 @@ export function isAlwaysOpen(path: string): boolean {
     path === '/admin/access-denied' ||
     path === '/auth/confirm' ||
     path === '/manifest.webmanifest' ||
+    path === '/sw.js' ||
+    path === '/offline.html' ||
     path.startsWith('/api/cron/')
   );
 }
