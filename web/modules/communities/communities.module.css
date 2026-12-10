@@ -167,3 +167,232 @@
   color: var(--muted);
   font-size: 1.25rem;
 }
+
+/* stage 2: feeds, Super Communities, management */
+.heroLogo {
+  width: 8.8rem;
+  height: 8.8rem;
+  border-radius: 1.8rem;
+  object-fit: cover;
+  margin-top: -5.6rem;
+  border: 0.4rem solid var(--card, #fff);
+  background: var(--card, #fff);
+  flex: none;
+  font-size: 3.6rem;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+.badges svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  vertical-align: -0.1rem;
+}
+.superBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 1rem;
+  border-radius: 99rem;
+  background: linear-gradient(90deg, #f47b20, #c2410c);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tileBadges {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+.composerCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+.composerCard textarea {
+  flex: 1;
+}
+.pinnedTag {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 -0.4rem;
+  padding: 1rem 1.6rem 0;
+  color: var(--o);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pinnedTag svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.fromCommunity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--o);
+  font-weight: 600;
+}
+.fromCommunity svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.2rem 1.6rem 1.6rem;
+  border-top: 0.1rem solid var(--line);
+}
+.comment {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.commentBubble {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 1.2rem;
+  border-radius: 1.4rem;
+  background: var(--surface-2, #f4f4f4);
+}
+.commentBubble b {
+  font-size: 1.35rem;
+}
+.commentBubble p {
+  margin: 0.2rem 0;
+  font-size: 1.4rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.commentBubble small {
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+.commentForm {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.commentForm input {
+  flex: 1;
+}
+.sectionTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0 0 0.8rem;
+}
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.4rem;
+  border: 0.1rem solid var(--line);
+  border-radius: 1.2rem;
+}
+.stat b {
+  font-size: 2.2rem;
+  color: var(--o);
+}
+.stat small {
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+.manageRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  flex-wrap: wrap;
+}
+.manageRow + .manageRow {
+  border-top: 0.1rem solid var(--line);
+}
+.manageMain {
+  flex: 1;
+  min-width: 18rem;
+}
+.manageMain b {
+  display: block;
+  font-size: 1.45rem;
+}
+.manageMain small {
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+.manageMain p {
+  margin: 0.4rem 0 0;
+  font-size: 1.35rem;
+}
+.manageIcon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--o-soft);
+  color: var(--o);
+  font-size: 1.8rem;
+  flex: none;
+}
+.rules {
+  margin: 0;
+  padding-left: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 1.45rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+.facts span {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background: var(--surface-2, #f4f4f4);
+}
+.facts b {
+  font-size: 1.45rem;
+}
+.facts small {
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.2rem;
+  flex-wrap: wrap;
+}
+.requestRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  flex-wrap: wrap;
+}
+.requestRow + .requestRow {
+  border-top: 0.1rem solid var(--line);
+}
