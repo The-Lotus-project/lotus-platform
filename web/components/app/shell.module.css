@@ -1130,6 +1130,10 @@
   .sectionTab span {
     display: none;
   }
+  /* Text is hidden here, so the icons come back (the 1300px rule hid them). */
+  .sectionTab svg {
+    display: block;
+  }
   .sectionTab {
     padding: 0 1.6rem;
   }
