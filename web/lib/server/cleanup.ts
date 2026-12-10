@@ -42,5 +42,13 @@ export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Re
       report[bucket] = rm.error ? 0 : paths.length;
     } else report[bucket] = 0;
   }
+  // Remembered for Admin Panel > System & Infrastructure (scheduled job status). Best effort.
+  try {
+    await admin
+      .from('app_settings')
+      .upsert({ key: 'cron_cleanup_last_run', value: JSON.stringify({ at: new Date().toISOString(), report }).slice(0, 500), updated_at: new Date().toISOString() });
+  } catch {
+    /* the cleanup itself succeeded */
+  }
   return okResponse({ report });
 }

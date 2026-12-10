@@ -29,6 +29,27 @@ create table if not exists auth.users (
 -- Real Supabase records each sign-in here (used by the Admin Dashboard's "active members").
 alter table auth.users add column if not exists last_sign_in_at timestamptz;
 
+-- Real Supabase keeps sign-in sessions and two-factor factors here (Admin Panel > Security, Admin Profile).
+create table if not exists auth.sessions (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null references auth.users (id) on delete cascade,
+  created_at   timestamptz default now(),
+  updated_at   timestamptz default now(),
+  refreshed_at timestamp,
+  not_after    timestamptz,
+  user_agent   text,
+  ip           inet
+);
+create table if not exists auth.mfa_factors (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references auth.users (id) on delete cascade,
+  friendly_name text,
+  factor_type   text not null default 'totp',
+  status        text not null default 'unverified',
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
 -- Same contract as Supabase: the JWT claims are in request.jwt.claims.
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(

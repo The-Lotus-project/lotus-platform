@@ -299,3 +299,37 @@ export const CropIcon = icon(
     <path d="M18 22V8a2 2 0 0 0-2-2H2" />
   </>,
 );
+
+export const DatabaseIcon = icon(
+  <>
+    <ellipse cx="12" cy="5" rx="8" ry="3" />
+    <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+    <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+  </>,
+);
+export const ServerIcon = icon(
+  <>
+    <rect x="3" y="3" width="18" height="8" rx="2" />
+    <rect x="3" y="13" width="18" height="8" rx="2" />
+    <path d="M7 7h.01M7 17h.01" />
+  </>,
+);
+export const MegaphoneIcon = icon(
+  <>
+    <path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z" />
+    <path d="M17 8a5 5 0 0 1 0 8" />
+  </>,
+);
+export const PowerIcon = icon(
+  <>
+    <path d="M12 2v10" />
+    <path d="M18.4 6.6a9 9 0 1 1-12.8 0" />
+  </>,
+);
+export const BarsIcon = icon(<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />);
+export const PaletteIcon = icon(
+  <>
+    <path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z" />
+    <path d="M7.5 10.5h.01M12 7.5h.01M16.5 10.5h.01" />
+  </>,
+);

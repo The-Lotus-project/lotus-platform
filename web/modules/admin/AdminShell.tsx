@@ -5,18 +5,26 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import {
   ArrowLeftIcon,
+  BarsIcon,
   ChartIcon,
-  CheckCircleIcon,
+  ChatIcon,
   ClockIcon,
   CloseIcon,
+  DatabaseIcon,
   FlagIcon,
   GearIcon,
-  GlobeIcon,
   LogoutIcon,
+  MegaphoneIcon,
   MenuIcon,
+  PaletteIcon,
+  PowerIcon,
+  ServerIcon,
+  ShieldIcon,
+  TeamIcon,
   UsersIcon,
 } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
+import LotusAdminIcon from '@/components/LotusAdminIcon';
 import SessionProvider, { useSession } from '@/components/app/SessionProvider';
 import { ADMIN_ROLE_LABELS, type AdminRole } from '@/lib/lotus';
 import { getSupabase } from '@/lib/supabase/client';
@@ -24,15 +32,31 @@ import styles from './adminShell.module.css';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** The Admin Panel sections. Nothing else is listed (no empty or future modules). */
-export const ADMIN_NAV: { href: string; label: string; Icon: Icon }[] = [
+/**
+ * The Admin Panel sections from the LOTUS master spec (numbered as in the spec).
+ * Each opens a working page with real data; sub-pages sit under their section.
+ */
+export const ADMIN_NAV: { href: string; label: string; Icon: Icon; sub?: { href: string; label: string }[] }[] = [
   { href: '/admin', label: 'Dashboard', Icon: ChartIcon },
-  { href: '/admin/members', label: 'Members', Icon: UsersIcon },
-  { href: '/admin/content', label: 'Content', Icon: FlagIcon },
-  { href: '/admin/creator-applications', label: 'Creator Applications', Icon: CheckCircleIcon },
-  { href: '/admin/right-sidebar', label: 'Right Sidebar', Icon: GlobeIcon },
+  { href: '/admin/members', label: 'Member Management', Icon: UsersIcon, sub: [{ href: '/admin/creator-applications', label: 'Creator Applications' }] },
+  { href: '/admin/content', label: 'Content Management', Icon: FlagIcon },
+  { href: '/admin/communities', label: 'Community Management', Icon: TeamIcon },
+  { href: '/admin/right-sidebar', label: 'Advertisement & Promotion', Icon: MegaphoneIcon },
+  { href: '/admin/appearance', label: 'Website & Appearance', Icon: PaletteIcon },
   { href: '/admin/settings', label: 'Website Settings', Icon: GearIcon },
-  { href: '/admin/audit-logs', label: 'Audit Logs', Icon: ClockIcon },
+  { href: '/admin/security', label: 'Security & Access Control', Icon: ShieldIcon },
+  { href: '/admin/database', label: 'Database & Backup', Icon: DatabaseIcon },
+  { href: '/admin/system', label: 'System & Infrastructure', Icon: ServerIcon },
+  { href: '/admin/reports', label: 'Reports & Analytics', Icon: BarsIcon },
+  { href: '/admin/support', label: 'Support & Communication', Icon: ChatIcon },
+  { href: '/admin/audit-logs', label: 'Activity & Audit Logs', Icon: ClockIcon },
+  { href: '/admin/maintenance', label: 'Main Switch & Maintenance', Icon: PowerIcon },
+];
+
+/** Every page title, sub-pages included (for the top bar). */
+const ALL_PAGES = [
+  ...ADMIN_NAV.flatMap((n) => [n, ...(n.sub ?? [])]),
+  { href: '/admin/profile', label: 'My Admin Profile' },
 ];
 
 const isOn = (href: string, path: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
@@ -41,21 +65,9 @@ const isOn = (href: string, path: string) => (href === '/admin' ? path === '/adm
 const RoleCtx = createContext<AdminRole>('admin');
 export const useAdminRole = () => useContext(RoleCtx);
 
-export function LotusMarkGreen({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 120 120" role="img" aria-label="LOTUS logo">
-      <circle cx="60" cy="60" r="60" fill="#dcfce7" />
-      <circle cx="60" cy="60" r="50" fill="#15803d" />
-      <g fill="#fff" stroke="#15803d" strokeWidth="2" strokeLinejoin="round">
-        <path d="M57 75c-13 1-26-4-32-14 13-3 25 3 32 14z" />
-        <path d="M63 75c13 1 26-4 32-14-13-3-25 3-32 14z" />
-        <path d="M58 74c-12-4-20-14-20-29 11 4 18 14 20 29z" />
-        <path d="M62 74c12-4 20-14 20-29-11 4-18 14-20 29z" />
-        <path d="M60 30c9 10 11 25 0 44-11-19-9-34 0-44z" />
-      </g>
-      <path d="M60 80l3.5 4.5-3.5 4.5-3.5-4.5z" fill="#fff" />
-    </svg>
-  );
+/** Admin Panel logo: SPS's designated LOTUS icon. */
+export function LotusAdminMark({ className }: { className?: string }) {
+  return <LotusAdminIcon className={className} size={192} />;
 }
 
 const SunIcon = (p: SVGProps<SVGSVGElement>) => (
@@ -121,7 +133,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
   const router = useRouter();
   const { me } = useSession();
   const [open, setOpen] = useState(false);
-  const current = ADMIN_NAV.find((n) => isOn(n.href, pathname));
+  const current = [...ALL_PAGES].sort((a, b) => b.href.length - a.href.length).find((n) => isOn(n.href, pathname));
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -141,7 +153,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
     <>
       <aside id="admin-menu" className={`${styles.side} ${open ? styles.sideOpen : ''}`} aria-label="Admin Panel">
         <div className={styles.brand}>
-          <LotusMarkGreen className={styles.brandMark} />
+          <LotusAdminMark className={styles.brandMark} />
           <span className={styles.brandText}>
             <b>LOTUS</b>
             <small>Admin Panel</small>
@@ -151,17 +163,37 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           </button>
         </div>
         <nav className={styles.nav} aria-label="Admin sections">
-          {ADMIN_NAV.map(({ href, label, Icon }) => {
-            const on = isOn(href, pathname);
+          {ADMIN_NAV.map(({ href, label, Icon, sub }, i) => {
+            const subOn = sub?.some((x) => isOn(x.href, pathname)) ?? false;
+            const on = isOn(href, pathname) && !subOn;
             return (
-              <Link key={href} href={href} className={`${styles.navItem} ${on ? styles.navOn : ''}`} aria-current={on ? 'page' : undefined} title={label}>
-                <Icon className={styles.navIcon} />
-                <span className={styles.navLabel}>{label}</span>
-              </Link>
+              <div key={href} className={styles.navGroup}>
+                <Link href={href} className={`${styles.navItem} ${on ? styles.navOn : ''}`} aria-current={on ? 'page' : undefined} title={label}>
+                  <Icon className={styles.navIcon} />
+                  <span className={styles.navLabel}>
+                    <span className={styles.navNum}>{i + 1}.</span> {label}
+                  </span>
+                </Link>
+                {sub?.map((x) => {
+                  const xOn = isOn(x.href, pathname);
+                  return (
+                    <Link key={x.href} href={x.href} className={`${styles.navItem} ${styles.navSub} ${xOn ? styles.navOn : ''}`} aria-current={xOn ? 'page' : undefined} title={x.label}>
+                      <span className={styles.navLabel}>{x.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
         <div className={styles.sideFoot}>
+          <Link href="/admin/profile" className={`${styles.profileCard} ${isOn('/admin/profile', pathname) ? styles.navOn : ''}`} title="My Admin Profile">
+            <Avatar user={me} size={36} link={false} />
+            <span className={styles.profileText}>
+              <b>{me.fullName || 'My profile'}</b>
+              <small>{ADMIN_ROLE_LABELS[role]} · Profile &amp; settings</small>
+            </span>
+          </Link>
           <Link href="/feed" className={styles.navItem} title="Back to LOTUS">
             <ArrowLeftIcon className={styles.navIcon} />
             <span className={styles.navLabel}>Back to LOTUS</span>
@@ -182,10 +214,10 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           <p className={styles.topTitle}>{current?.label ?? 'Admin Panel'}</p>
           <ThemeToggle />
           <span className={`${styles.role} ${role === 'super_admin' ? styles.roleSuper : ''}`}>{ADMIN_ROLE_LABELS[role]}</span>
-          <span className={styles.me}>
+          <Link href="/admin/profile" className={styles.me} title="My Admin Profile">
             <Avatar user={me} size={34} link={false} />
             <span className={styles.meName}>{me.fullName}</span>
-          </span>
+          </Link>
         </header>
         <main id="admin-main" className={styles.content} tabIndex={-1}>
           {children}

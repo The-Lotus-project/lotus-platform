@@ -23,8 +23,14 @@ export function auditLabel(e: Pick<AuditEntry, 'action' | 'targetType' | 'detail
   const d = e.details ?? {};
   switch (kind) {
     case 'website':
+      if (what === 'maintenance_notice') return 'Changed the maintenance message';
       return what === 'offline' ? 'Turned the website OFF' : 'Turned the website ON';
+    case 'backup':
+      return `Recorded a backup (${String(d.result ?? '')})`;
+    case 'support':
+      return what === 'broadcast' ? `Sent a notice to ${String(d.recipients ?? '')} members` : `Marked a support request ${String(d.status ?? '').replace('_', ' ')}`;
     case 'admin':
+      if (what === 'profile_update') return 'Updated their admin profile';
       return `Changed admin role: ${ROLE(d.from)} → ${ROLE(d.to)}`;
     case 'member':
       return what === 'suspend' ? 'Suspended an account' : 'Reactivated an account';

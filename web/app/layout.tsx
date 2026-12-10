@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import TermsProvider from '@/components/TermsProvider';
+import DesktopModeKeeper from '@/components/desktop/DesktopModeKeeper';
+import { DESKTOP_MODE_BOOT_SCRIPT } from '@/lib/desktopMode';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
@@ -21,6 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
+        {/* Desktop Mode: applied before the first paint (see lib/desktopMode.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: DESKTOP_MODE_BOOT_SCRIPT }} />
+        <DesktopModeKeeper />
         <TermsProvider>{children}</TermsProvider>
       </body>
     </html>
