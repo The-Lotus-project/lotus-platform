@@ -10,7 +10,19 @@ const inter = Inter({ subsets: ['latin'], display: 'swap' });
 export const metadata: Metadata = {
   title: 'LOTUS – A Spiritual Social Community',
   description: 'A calm place to meet people, gain knowledge, practise every day and grow into your best self.',
-  icons: { apple: '/brand/icon-192.png' },
+  applicationName: 'LOTUS',
+  // Installable LOTUS: app icons and iPhone/iPad "Add to Home Screen" (see app/manifest.ts).
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  appleWebApp: { capable: true, title: 'LOTUS', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
+  // Older iPhones/iPads (before iOS 16.4) read only this tag to open LOTUS full-screen from the home screen.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
 export const viewport: Viewport = {
