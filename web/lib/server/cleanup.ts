@@ -11,6 +11,24 @@ import { errorResponse, okResponse, safeEqual } from './http';
 
 export const CLEANUP_BUCKETS = ['stories', 'post-images', 'avatars', 'covers', 'certificates', 'market-images', 'reels', 'message-attachments'] as const;
 
+/**
+ * Files that list_orphaned_media() (database) does not know about yet: post videos
+ * (posts.video_url, added on 6 Dec in the 'reels' bucket). They are checked here again
+ * before anything is deleted. Returns null when the check cannot be made: then nothing
+ * in that bucket is deleted (fail safe).
+ */
+async function extraReferences(admin: SupabaseClient, bucket: string): Promise<Set<string> | null> {
+  if (bucket !== 'reels') return new Set();
+  const res = await admin.from('posts').select('video_url').neq('video_url', '').limit(10000);
+  if (res.error) return /video_url/.test(res.error.message) ? new Set() : null;
+  const names = new Set<string>();
+  for (const r of (res.data ?? []) as { video_url: string | null }[]) {
+    const m = r.video_url?.match(/\/storage\/v1\/object\/public\/reels\/([^?#]+)$/);
+    if (m) names.add(decodeURIComponent(m[1]));
+  }
+  return names;
+}
+
 export interface CleanupDeps {
   admin: SupabaseClient | null;
   cronSecret: string | undefined;
@@ -36,7 +54,12 @@ export async function handleCleanup(req: Request, deps: CleanupDeps): Promise<Re
       report[`${bucket}:error`] = 1;
       continue;
     }
-    const paths = ((res.data ?? []) as { path: string }[]).map((r) => r.path);
+    const keep = await extraReferences(admin, bucket);
+    if (!keep) {
+      report[`${bucket}:skipped`] = 1;
+      continue;
+    }
+    const paths = ((res.data ?? []) as { path: string }[]).map((r) => r.path).filter((p) => !keep.has(p));
     if (paths.length) {
       const rm = await admin.storage.from(bucket).remove(paths);
       report[bucket] = rm.error ? 0 : paths.length;
