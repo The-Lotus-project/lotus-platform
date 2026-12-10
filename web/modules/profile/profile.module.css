@@ -1133,3 +1133,39 @@ button.cert:hover {
   color: #d64545;
   background: var(--o-soft-2, #fff4ec);
 }
+
+/* Community Creator section (stage 2) */
+.creatorLink {
+  color: var(--o);
+  font-weight: 600;
+  font-size: 1.4rem;
+}
+.creatorSub {
+  margin: 1.6rem 0 0.8rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.creatorActivity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-size: 1.4rem;
+}
+.creatorActivity li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.creatorActivity a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.creatorActivity small {
+  color: var(--muted);
+  flex: none;
+}

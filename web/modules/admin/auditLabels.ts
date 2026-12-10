@@ -6,6 +6,7 @@ const THING: Record<string, string> = {
   announcement: 'an announcement',
   community: 'a community',
   community_post: 'a community post',
+  community_comment: 'a community comment',
   listing: 'a marketplace listing',
   comment: 'a comment',
   post: 'a post',
@@ -47,7 +48,28 @@ export function auditLabel(e: Pick<AuditEntry, 'action' | 'targetType' | 'detail
     case 'report':
       return what === 'dismissed' ? 'Dismissed a report' : what === 'actioned' ? 'Acted on a report' : 'Updated a report';
     case 'community':
-      return 'Changed a community role';
+      switch (what) {
+        case 'grouped':
+          return 'Added a community to a Super Community';
+        case 'detached':
+          return 'Detached a community from its Super Community';
+        case 'set_creator':
+          return 'Changed a Community Creator';
+        case 'join_approved':
+          return 'Approved a request to join a community';
+        case 'join_declined':
+          return 'Declined a request to join a community';
+        case 'report_actioned':
+          return 'Community moderator acted on a report';
+        case 'report_dismissed':
+          return 'Community moderator dismissed a report';
+        case 'report_reviewing':
+          return 'Community moderator is reviewing a report';
+        default:
+          return 'Changed a community role';
+      }
+    case 'community_request':
+      return what === 'approved' ? 'Approved a community request' : 'Declined a community request';
     case 'insert':
       return `Added ${THING[what] ?? what}`;
     case 'update':

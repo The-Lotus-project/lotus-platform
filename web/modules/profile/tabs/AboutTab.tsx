@@ -6,6 +6,7 @@ import { compactNumber, type Community, type Profile } from '@/lib/lotus';
 import { ClockIcon, MailIcon, PinIcon, UserIcon, UsersIcon } from '@/components/app/AppIcons';
 import { useSession } from '@/components/app/SessionProvider';
 import ProfileEditor, { type EditorSection } from '../modals/ProfileEditor';
+import CreatorCommunities from '../sections/CreatorCommunities';
 import ProfilePosts from '../sections/ProfilePosts';
 import SkillsCertificates from '../sections/SkillsCertificates';
 import styles from '../profile.module.css';
@@ -89,6 +90,8 @@ export default function AboutTab({ profile, isMe, onUpdated }: { profile: Profil
           )}
         </section>
       )}
+
+      <CreatorCommunities profileId={profile.id} isMe={isMe} />
 
       <ProfilePosts profile={profile} />
 
