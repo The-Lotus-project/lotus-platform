@@ -15,7 +15,7 @@ const MAX_MB = 8;
 const MAX_VIDEO_MB = 50;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
-/** Article = text only; Image = text + up to 6 photos; Video = text + one video. */
+/** Article = text only; Image (the + menu's "Post") = text + up to 6 photos or one video; Video = text + one video. */
 export type PostKind = 'article' | 'image' | 'video';
 const TITLES: Record<PostKind, string> = { article: 'Write an article', image: 'Create post', video: 'Post a video' };
 
@@ -85,7 +85,7 @@ export default function CreatePostModal({
         onCreated({ ...editPost, content: content.trim(), editedAt: new Date().toISOString() });
         notify('Post updated.');
       } else {
-        const post = await api.createPost({ content, files: kind === 'image' ? files : [], video: kind === 'video' ? video : null, visibility });
+        const post = await api.createPost({ content, files: kind === 'image' ? files : [], video: kind === 'video' || kind === 'image' ? video : null, visibility });
         onCreated(post);
         notify('Your post is live. Hare Krishna! 🙏');
       }
@@ -102,8 +102,14 @@ export default function CreatePostModal({
       footer={
         <>
           {!editPost && kind === 'image' && (
-            <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={files.length >= MAX_FILES}>
+            <button type="button" className={styles.attach} onClick={() => input.current?.click()} disabled={files.length >= MAX_FILES || !!video}>
               <ImageIcon /> {t('Photo')}
+            </button>
+          )}
+          {/* A post holds photos or one video (the database allows one kind per post). */}
+          {!editPost && kind === 'image' && (
+            <button type="button" className={styles.attach} onClick={() => videoInput.current?.click()} disabled={files.length > 0}>
+              <VideoIcon /> {t('Video')}
             </button>
           )}
           {!editPost && kind === 'video' && (
@@ -160,6 +166,14 @@ export default function CreatePostModal({
           )}
         </div>
       )}
+      {kind === 'image' && !editPost && videoPreview && (
+        <div className={styles.videoPick}>
+          <video src={videoPreview} controls muted playsInline className={styles.videoPreview} />
+          <button type="button" className={styles.videoRemove} onClick={() => setVideo(null)} aria-label={t('Remove video')}>
+            <CloseIcon />
+          </button>
+        </div>
+      )}
       {previews.length > 0 && (
         <div className={styles.previews}>
           {previews.map((src, i) => (
@@ -173,7 +187,7 @@ export default function CreatePostModal({
           ))}
         </div>
       )}
-      {!editPost && kind === 'image' && <p className={styles.hint}>Up to {MAX_FILES} photos, {MAX_MB} MB each. Use #hashtags to help others find your post.</p>}
+      {!editPost && kind === 'image' && <p className={styles.hint}>Up to {MAX_FILES} photos ({MAX_MB} MB each) or one video (MP4, WebM or MOV, {MAX_VIDEO_MB} MB). Use #hashtags to help others find your post.</p>}
     </Modal>
   );
 }
