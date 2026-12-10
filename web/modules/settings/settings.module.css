@@ -186,37 +186,3 @@
   line-height: 1.5;
   color: var(--text);
 }
-.aboutLogo {
-  display: block;
-  width: auto;
-  height: 14rem;
-  margin: 0 auto 1rem;
-}
-.aboutTag {
-  text-align: center;
-  font-size: 1.8rem;
-  font-weight: 600;
-  color: var(--o);
-  margin-bottom: 1.6rem;
-}
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: 1.2rem;
-  margin-top: 1.6rem;
-}
-.pillars div {
-  padding: 1.4rem;
-  border-radius: 1.4rem;
-  background: var(--o-soft);
-}
-.pillars b {
-  display: block;
-  font-size: 1.6rem;
-  color: var(--o);
-  margin-bottom: 0.4rem;
-}
-.pillars span {
-  font-size: 1.4rem;
-  color: var(--text);
-}

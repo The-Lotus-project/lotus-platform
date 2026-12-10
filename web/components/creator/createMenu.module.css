@@ -1,0 +1,66 @@
+/* The slim create menu (Story, Reels, Post) under the header + button and the empty Feed's button. */
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 40;
+  min-width: 13.6rem;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: left;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.12);
+  animation: menuIn 0.12s ease-out;
+}
+.menu.center {
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+/* Two classes so a parent's "button" rule (e.g. the Feed's empty state) can't restyle the items. */
+.menu .item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 0.7rem;
+  background: transparent;
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+}
+.menu .item svg {
+  flex: none;
+  font-size: 1.8rem;
+  color: var(--o);
+}
+.menu .item:hover,
+.menu .item:focus-visible {
+  background: var(--o-soft);
+  color: var(--o);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
