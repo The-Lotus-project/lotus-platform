@@ -226,7 +226,7 @@ export const hi: Record<string, string> = {
   "You can choose up to 3 roles.": "आप अधिकतम 3 भूमिकाएँ चुन सकते हैं।",
   "You have not joined a community yet.": "आप अभी तक किसी समुदाय से नहीं जुड़े हैं।",
   "You have not started a course yet.": "आपने अभी तक कोई पाठ्यक्रम शुरू नहीं किया है।",
-  "Your Present Address is visible to signed-in members on your profile.": "आपका वर्तमान पता आपकी प्रोफ़ाइल पर साइन-इन सदस्यों को दिखता है।",
+  "You choose who can see your Present Address: every member, only your Soulmates (the default) or only you.": "आपका वर्तमान पता कौन देख सकता है, यह आप तय करते हैं: सभी सदस्य, केवल आपके सोलमेट (डिफ़ॉल्ट), या केवल आप।",
   "Your browser can install LOTUS on this device.": "आपका ब्राउज़र इस डिवाइस पर LOTUS इंस्टॉल कर सकता है।",
   "Your communities": "आपके समुदाय",
   "Your current role": "आपकी वर्तमान भूमिका",
@@ -235,5 +235,5 @@ export const hi: Record<string, string> = {
   "You’re all caught up.": "आपने सब देख लिया है।",
   "Zoom": "ज़ूम",
   "private, only you can see it; change it in Settings": "निजी, केवल आप देख सकते हैं; इसे सेटिंग्स में बदलें",
-  "visible to other members": "अन्य सदस्यों को दिखता है",
+  "choose who sees it in Settings": "कौन देखे, यह सेटिंग्स में चुनें",
 };

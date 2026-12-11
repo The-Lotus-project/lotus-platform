@@ -693,6 +693,8 @@ export interface UserSettings {
   notifyShares: boolean;
   notifyFriendRequests: boolean;
   allowMessagesFrom: 'everyone' | 'friends';
+  /** Who can see my Present Address: every member, only my Soulmates (default) or only me. */
+  presentAddressVisibility: 'everyone' | 'friends' | 'only_me';
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -701,6 +703,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   notifyShares: true,
   notifyFriendRequests: true,
   allowMessagesFrom: 'everyone',
+  presentAddressVisibility: 'friends',
 };
 
 /** What an administrator can pin to the right sidebar. */
