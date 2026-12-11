@@ -5,14 +5,14 @@
  * window in sign-up read from here, so changing a value below updates every
  * place it appears, without touching the rest of the Terms text.
  *
- * The three contact values are temporary placeholders, shown as-is on the
- * site until they are replaced. Replace the text inside the quotes only, e.g.
- *   supportEmail: 'support@your-domain',
+ * Contact details confirmed by SPS on 8 Dec 2026. When LOTUS gets its own
+ * domain, replace the text inside the quotes only, e.g.
+ *   websiteUrl: 'https://your-domain',
  */
 export const TERMS_DETAILS = {
   effectiveDate: 'November 28, 2026',
   lastUpdated: 'November 28, 2026',
-  supportEmail: '[SUPPORT EMAIL — TO BE UPDATED]',
-  privacyEmail: '[PRIVACY EMAIL — TO BE UPDATED]',
-  websiteUrl: '[WEBSITE URL — TO BE UPDATED]',
+  supportEmail: 'lotuscommunity.support@gmail.com',
+  privacyEmail: 'lotuscommunity.support@gmail.com',
+  websiteUrl: 'https://lotus-platform-five.vercel.app',
 };

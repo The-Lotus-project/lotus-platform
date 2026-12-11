@@ -7,11 +7,11 @@ import { TERMS_DETAILS } from '@/content/termsContact';
 const texts = TERMS.flatMap((b) => ('text' in b ? [b.text] : b.items));
 
 describe('Terms dates and contact details', () => {
-  it('uses the agreed effective date and clearly marked placeholders', () => {
+  it('uses the agreed effective date and the confirmed contact details', () => {
     expect(TERMS_DETAILS.effectiveDate).toBe('November 28, 2026');
-    expect(TERMS_DETAILS.supportEmail).toBe('[SUPPORT EMAIL — TO BE UPDATED]');
-    expect(TERMS_DETAILS.privacyEmail).toBe('[PRIVACY EMAIL — TO BE UPDATED]');
-    expect(TERMS_DETAILS.websiteUrl).toBe('[WEBSITE URL — TO BE UPDATED]');
+    expect(TERMS_DETAILS.supportEmail).toBe('lotuscommunity.support@gmail.com');
+    expect(TERMS_DETAILS.privacyEmail).toBe('lotuscommunity.support@gmail.com');
+    expect(TERMS_DETAILS.websiteUrl).toBe('https://lotus-platform-five.vercel.app');
   });
 
   it('the sign-up Terms window reads every value from termsContact.ts', () => {
