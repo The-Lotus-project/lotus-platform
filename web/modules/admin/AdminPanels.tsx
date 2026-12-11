@@ -30,6 +30,7 @@ function targetLink(r: ContentReport): string | null {
   if (r.targetType === 'post') return `/feed?post=${r.targetId}`;
   if (r.targetType === 'listing') return `/marketplace/${r.targetId}`;
   if (r.targetType === 'community') return `/groups/${r.targetId}`;
+  if (r.targetType === 'ad') return '/admin/revenue?tab=ads';
   if (r.targetType === 'profile' && r.snapshot.username && /^[A-Za-z0-9._]+$/.test(r.snapshot.username)) return `/profile/${r.snapshot.username}`;
   return null;
 }

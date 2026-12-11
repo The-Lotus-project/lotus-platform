@@ -170,6 +170,10 @@ export interface AnnouncementRecord extends Announcement {
   startsAt: string | null;
   endsAt: string | null;
   createdAt: string;
+  /** Where an advertisement shows: the right sidebar (max 3) or the main feed (database file 11). */
+  placement?: 'right_rail' | 'feed';
+  /** Advertising campaign it belongs to (database file 11). */
+  campaignId?: string | null;
 }
 
 export type AnnouncementInput = Omit<AnnouncementRecord, 'id' | 'createdAt'>;

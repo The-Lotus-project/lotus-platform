@@ -32,7 +32,7 @@ export type PostVisibility = (typeof POST_VISIBILITIES)[number];
 export const REPORT_REASONS = ['spam', 'harassment', 'hate', 'violence', 'nudity', 'misinformation', 'scam', 'copyright', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-export const REPORT_TARGETS = ['post', 'comment', 'story', 'reel', 'listing', 'community_post', 'community', 'message', 'profile'] as const;
+export const REPORT_TARGETS = ['post', 'comment', 'story', 'reel', 'listing', 'community_post', 'community', 'message', 'profile', 'ad'] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
 /** What each bucket accepts. Mirrors the bucket settings in the migration. */
