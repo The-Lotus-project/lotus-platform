@@ -683,7 +683,15 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       // Live advertisements only (published, inside their dates), at most three.
       const rows = liveFirst(
         check(
-          await sb.from('announcements').select('*').eq('kind', 'advertisement').eq('active', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(10),
+          await sb
+            .from('announcements')
+            .select('*')
+            .eq('kind', 'advertisement')
+            .eq('placement', 'right_rail')
+            .eq('active', true)
+            .order('pinned', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(10),
         ) as AnnouncementRow[],
       ).slice(0, 3);
       return rows.map((r) => ({
@@ -1581,7 +1589,9 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
         pinned: a.pinned,
         starts_at: a.startsAt || null,
         ends_at: a.endsAt || null,
-        placement: 'right_rail',
+        placement: a.kind === 'advertisement' && a.placement === 'feed' ? 'feed' : 'right_rail',
+        // Only sent when set, so the form also works before database file 11 adds the column.
+        ...(a.campaignId !== undefined ? { campaign_id: a.campaignId || null } : {}),
       };
       const res = id
         ? await sb.from('announcements').update(row).eq('id', id).select('*').single()
@@ -1837,6 +1847,8 @@ type AnnouncementRow = {
   starts_at?: string | null;
   ends_at?: string | null;
   created_at: string;
+  placement?: string | null;
+  campaign_id?: string | null;
 };
 const toAnnouncement = (r: AnnouncementRow): AnnouncementRecord => ({
   id: String(r.id),
@@ -1850,4 +1862,7 @@ const toAnnouncement = (r: AnnouncementRow): AnnouncementRecord => ({
   startsAt: r.starts_at ?? null,
   endsAt: r.ends_at ?? null,
   createdAt: r.created_at,
+  placement: r.placement === 'feed' ? 'feed' : 'right_rail',
+  // undefined before database file 11 (no column), so saving never sends it.
+  campaignId: r.campaign_id === undefined ? undefined : r.campaign_id,
 });

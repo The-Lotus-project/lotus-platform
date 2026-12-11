@@ -18,6 +18,7 @@ import {
   MenuIcon,
   PaletteIcon,
   PowerIcon,
+  RupeeIcon,
   ServerIcon,
   ShieldIcon,
   TeamIcon,
@@ -51,6 +52,7 @@ export const ADMIN_NAV: { href: string; label: string; Icon: Icon; sub?: { href:
   { href: '/admin/support', label: 'Support & Communication', Icon: ChatIcon },
   { href: '/admin/audit-logs', label: 'Activity & Audit Logs', Icon: ClockIcon },
   { href: '/admin/maintenance', label: 'Main Switch & Maintenance', Icon: PowerIcon },
+  { href: '/admin/revenue', label: 'Revenue & Monetization', Icon: RupeeIcon },
 ];
 
 /** Every page title, sub-pages included (for the top bar). */

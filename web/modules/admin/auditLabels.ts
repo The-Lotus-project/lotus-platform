@@ -16,7 +16,12 @@ const THING: Record<string, string> = {
   course: 'a course',
   event: 'an event',
   market_category: 'a marketplace category',
+  advertiser: 'an advertiser',
+  ad_campaign: 'an advertising campaign',
+  finance_entry: 'a financial record',
+  finance_rule: 'an allocation rule',
 };
+const FIN = { none: 'no finance access', viewer: 'finance viewer', manager: 'finance manager' } as Record<string, string>;
 
 /** Plain-language description of an audit log entry, e.g. "Turned the website OFF". */
 export function auditLabel(e: Pick<AuditEntry, 'action' | 'targetType' | 'details'>): string {
@@ -68,6 +73,21 @@ export function auditLabel(e: Pick<AuditEntry, 'action' | 'targetType' | 'detail
         default:
           return 'Changed a community role';
       }
+    case 'finance':
+      switch (what) {
+        case 'set_role':
+          return `Changed finance access: ${FIN[String(d.from)] ?? d.from} → ${FIN[String(d.to)] ?? d.to}`;
+        case 'verified':
+          return 'Verified a financial record';
+        case 'voided':
+          return 'Voided a financial record';
+        case 'rule_approved':
+          return 'Approved an allocation rule';
+        default:
+          return 'Rejected an allocation rule';
+      }
+    case 'ads':
+      return `Changed how often feed ads appear (${Number(d.every) ? `one every ${String(d.every)} posts` : 'off'})`;
     case 'community_request':
       return what === 'approved' ? 'Approved a community request' : 'Declined a community request';
     case 'insert':

@@ -10,11 +10,13 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import type { AnnouncementInput, AnnouncementRecord, FeaturedKind } from '@/lib/lotus';
+import { listCampaigns } from '@/lib/lotus/revenueApi';
 import { price } from '@/modules/marketplace/format';
 import { fromLocal, liveState, toLocal } from './AdminPanels';
 import panel from './panel.module.css';
 
-const MAX_ADS = 3;
+const MAX_ADS = { right_rail: 3, feed: 10 } as const;
+type Placement = keyof typeof MAX_ADS;
 
 type Tab = 'ads' | FeaturedKind;
 const TABS: { id: Tab; label: string; text: string }[] = [
@@ -28,6 +30,8 @@ const TABS: { id: Tab; label: string; text: string }[] = [
 export default function RightSidebarView() {
   const [tab, setTab] = useState<Tab>('ads');
   const current = TABS.find((t) => t.id === tab)!;
+  // Finance administrators can link an advertisement to its campaign (database file 11).
+  const campaigns = useLoad(() => listCampaigns().then((c) => c.filter((x) => x.status !== 'ended')).catch(() => []), []);
   return (
     <div className={panel.page}>
       <header className={panel.pageHead}>
@@ -43,7 +47,7 @@ export default function RightSidebarView() {
           </button>
         ))}
       </nav>
-      {tab === 'ads' ? <AdsPanel /> : <PinPanel kind={tab} />}
+      {tab === 'ads' ? <AdsPanel campaigns={campaigns.data?.length ? campaigns.data : undefined} /> : <PinPanel kind={tab} />}
     </div>
   );
 }
@@ -55,13 +59,19 @@ export default function RightSidebarView() {
 const NEW_AD: AnnouncementInput = { title: '', body: '', imageUrl: '', linkUrl: '', kind: 'advertisement', active: true, pinned: false, startsAt: null, endsAt: null };
 const STATE_LABEL: Record<string, string> = { Live: 'Published', Off: 'Unpublished', Scheduled: 'Scheduled', Ended: 'Ended' };
 
-function AdsPanel() {
+/** Advertisements of one placement: the right sidebar (max 3) or the main feed (max 10, database file 11). */
+export function AdsPanel({ placement = 'right_rail', campaigns }: { placement?: Placement; campaigns?: { id: string; name: string }[] }) {
   const { api, notify } = useSession();
-  const list = useLoad(() => api.listAnnouncements().then((all) => all.filter((a) => a.kind === 'advertisement')), [api]);
+  const list = useLoad(
+    () => api.listAnnouncements().then((all) => all.filter((a) => a.kind === 'advertisement' && (a.placement ?? 'right_rail') === placement)),
+    [api, placement],
+  );
+  const max = MAX_ADS[placement];
+  const where = placement === 'feed' ? 'the feed' : 'the right sidebar';
   const [form, setForm] = useState<(AnnouncementInput & { id?: string }) | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const ads = list.data ?? [];
-  const full = ads.length >= MAX_ADS;
+  const full = ads.length >= max;
 
   const upsert = (saved: AnnouncementRecord) => list.setData((cur) => [saved, ...(cur ?? []).filter((x) => x.id !== saved.id)]);
 
@@ -96,9 +106,9 @@ function AdsPanel() {
       <div className={panel.card}>
         <div className={ui.spread}>
           <p className={ui.muted}>
-            {ads.length} of {MAX_ADS} advertisements used.
+            {ads.length} of {max} {placement === 'feed' ? 'feed ' : ''}advertisements used.
           </p>
-          <button type="button" className={shell.primaryBtn} onClick={() => setForm({ ...NEW_AD })} disabled={full || list.loading} title={full ? 'Remove an advertisement to add another.' : undefined}>
+          <button type="button" className={shell.primaryBtn} onClick={() => setForm({ ...NEW_AD, placement })} disabled={full || list.loading} title={full ? 'Remove an advertisement to add another.' : undefined}>
             Create advertisement
           </button>
         </div>
@@ -111,7 +121,7 @@ function AdsPanel() {
       {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
       {!list.loading && !list.error && ads.length === 0 && (
         <div className={panel.card}>
-          <EmptyState icon={<GlobeIcon />} title="No advertisements yet" text="Create one and publish it to show it in the right sidebar." />
+          <EmptyState icon={<GlobeIcon />} title="No advertisements yet" text={`Create one and publish it to show it in ${where}.`} />
         </div>
       )}
       <div className={panel.postList}>
@@ -123,7 +133,8 @@ function AdsPanel() {
                 <div className={panel.postWho}>
                   <b>{a.title}</b>
                   <small>
-                    Advertisement
+                    {placement === 'feed' ? 'Feed advertisement (Sponsored)' : 'Advertisement'}
+                    {a.campaignId && campaigns ? ` · ${campaigns.find((c) => c.id === a.campaignId)?.name ?? 'Campaign'}` : ''}
                     {a.startsAt && ` · from ${new Date(a.startsAt).toLocaleString()}`}
                     {a.endsAt && ` · until ${new Date(a.endsAt).toLocaleString()}`}
                   </small>
@@ -160,6 +171,7 @@ function AdsPanel() {
       {form && (
         <AdComposer
           value={form}
+          campaigns={campaigns}
           onClose={() => setForm(null)}
           onSaved={(saved) => {
             upsert(saved);
@@ -173,7 +185,17 @@ function AdsPanel() {
 }
 
 /** Post-like composer: headline, text, image, link, and Publish or Save as draft. */
-function AdComposer({ value, onClose, onSaved }: { value: AnnouncementInput & { id?: string }; onClose: () => void; onSaved: (a: AnnouncementRecord) => void }) {
+function AdComposer({
+  value,
+  campaigns,
+  onClose,
+  onSaved,
+}: {
+  value: AnnouncementInput & { id?: string };
+  campaigns?: { id: string; name: string }[];
+  onClose: () => void;
+  onSaved: (a: AnnouncementRecord) => void;
+}) {
   const { api } = useSession();
   const [f, setF] = useState(value);
   const [busy, setBusy] = useState(false);
@@ -233,6 +255,19 @@ function AdComposer({ value, onClose, onSaved }: { value: AnnouncementInput & { 
           <span className={ui.label}>Show until (optional)</span>
           <input className={ui.input} type="datetime-local" value={toLocal(f.endsAt)} onChange={(e) => set('endsAt', fromLocal(e.target.value))} />
         </label>
+        {campaigns && (
+          <label className={`${ui.field} ${ui.full}`}>
+            <span className={ui.label}>Campaign (optional)</span>
+            <select className={ui.select} value={f.campaignId ?? ''} onChange={(e) => set('campaignId', e.target.value || null)}>
+              <option value="">No campaign (LOTUS’s own promotion)</option>
+              {campaigns.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       {error && (
         <p className={ui.error} role="alert">
