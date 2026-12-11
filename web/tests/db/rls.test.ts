@@ -61,6 +61,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       '20261210000000_admin_sections.sql',
       '20261211000000_communities.sql',
       '20261212000000_revenue.sql',
+      '20261213000000_stories_address_privacy.sql',
     ]);
     const { readFileSync } = await import('node:fs');
     const path = await import('node:path');
@@ -115,14 +116,50 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
   });
 
   describe('profiles: public fields, private email, Present Address', () => {
-    it('members see Present Address but not the email of others', async () => {
+    it('members see neither the email nor (by default) the Present Address of others', async () => {
       const r = await db.as(bhima, `select * from profiles where id = $1`, [asha]);
-      // The production sign-up function (handle_new_user) shows the home town and keeps the street address
-      // private in profile_private; the newer handle_new_user_lotus shows the Present Address.
-      expect(r.rows[0].location).toBe(setup === 'production' ? 'Mayapur' : 'asha street, Mayapur, India');
+      // The address no longer sits on the member-readable profiles row.
+      expect(r.rows[0].location).toBe('');
       expect(r.rows[0]).not.toHaveProperty('email');
       const priv = await db.as(bhima, `select * from profile_private where id = $1`, [asha]);
       expect(priv.rowCount).toBe(0);
+    });
+    it('Present Address follows the owner\'s choice: everyone, Soulmates (default) or only me', async () => {
+      // The production sign-up function (handle_new_user) keeps the home town as the address.
+      const addr = setup === 'production' ? 'Mayapur' : 'asha street, Mayapur, India';
+      const see = async (who: string | null) => (await db.as(who, `select get_present_address($1) as a`, [asha])).rows[0].a;
+      expect(await see(asha)).toBe(addr);
+      expect(await see(admin)).toBe(addr);
+      expect(await see(bhima)).toBeNull(); // default: Soulmates only, and Bhima is not one
+      expect(await code(db.as(null, `select get_present_address($1)`, [asha]))).toBe('42501');
+
+      await db.as(asha, `insert into friendships (requester_id, addressee_id) values ($1, $2)`, [asha, bhima]);
+      expect(await see(bhima)).toBeNull(); // a request is not a Soulmate yet
+      await db.as(bhima, `update friendships set accepted = true where requester_id = $1 and addressee_id = $2`, [asha, bhima]);
+      expect(await see(bhima)).toBe(addr);
+      expect(await see(chitra)).toBeNull();
+
+      await db.as(asha, `insert into user_settings (user_id, present_address_visibility) values ($1, 'everyone')
+                         on conflict (user_id) do update set present_address_visibility = 'everyone'`, [asha]);
+      expect(await see(chitra)).toBe(addr);
+      await db.as(asha, `insert into user_blocks (blocker_id, blocked_id) values ($1, $2)`, [asha, chitra]);
+      expect(await see(chitra)).toBeNull();
+      await db.as(asha, `delete from user_blocks where blocker_id = $1 and blocked_id = $2`, [asha, chitra]);
+
+      await db.as(asha, `update user_settings set present_address_visibility = 'only_me' where user_id = $1`, [asha]);
+      expect(await see(bhima)).toBeNull();
+      expect(await see(chitra)).toBeNull();
+      expect(await see(asha)).toBe(addr);
+      expect(await code(db.as(asha, `update user_settings set present_address_visibility = 'nobody' where user_id = $1`, [asha]))).toBe('23514');
+
+      // Editing the address through profiles moves it to the owner-only row at once.
+      await db.as(asha, `update profiles set location = 'Temple road, Puri' where id = $1`, [asha]);
+      expect((await db.as(bhima, `select location from profiles where id = $1`, [asha])).rows[0].location).toBe('');
+      expect(await see(asha)).toBe('Temple road, Puri');
+      expect((await db.as(admin, `select location from admin_list_members('asha', 5, 0)`)).rows[0].location).toBe('Temple road, Puri');
+      await db.admin(`update profile_private set present_address = $2 where id = $1`, [asha, addr]);
+      await db.admin(`delete from user_settings where user_id = $1`, [asha]);
+      await db.admin(`delete from friendships where requester_id = $1 and addressee_id = $2`, [asha, bhima]);
     });
     it('the owner reads their own email', async () => {
       const priv = await db.as(asha, `select email from profile_private where id = $1`, [asha]);
@@ -283,27 +320,34 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
   });
 
   describe('stories', () => {
+    it('only approved creators (and admins) can add a story', async () => {
+      const url = await uploaded(db, 'stories', `${bhima}/no.jpg`);
+      expect(await code(db.as(bhima, `insert into stories (user_id, image_url) values ($1, $2)`, [bhima, url]))).toBe('42501');
+      const adminUrl = await uploaded(db, 'stories', `${admin}/a.jpg`);
+      const own = await db.as(admin, `insert into stories (user_id, image_url) values ($1, $2) returning id`, [admin, adminUrl]);
+      await db.as(admin, `delete from stories where id = $1`, [own.rows[0].id]);
+    });
     it('the server sets the 24-hour expiry and expired stories disappear for others', async () => {
-      const url = await uploaded(db, 'stories', `${bhima}/s.jpg`);
+      const url = await uploaded(db, 'stories', `${asha}/s.jpg`);
       const s = (
-        await db.as(bhima, `insert into stories (user_id, image_url, expires_at) values ($1, $2, now() + interval '30 days') returning id, extract(epoch from expires_at - created_at)::int / 3600 as life`, [bhima, url])
+        await db.as(asha, `insert into stories (user_id, image_url, expires_at) values ($1, $2, now() + interval '30 days') returning id, extract(epoch from expires_at - created_at)::int / 3600 as life`, [asha, url])
       ).rows[0];
       expect(s.life).toBe(24);
       await db.as(chitra, `insert into story_views (story_id, viewer_id) values ($1, $2)`, [s.id, chitra]);
-      expect((await db.as(bhima, `select viewer_id from story_views where story_id = $1`, [s.id])).rows).toEqual([{ viewer_id: chitra }]);
-      expect((await db.as(asha, `select * from story_views where story_id = $1`, [s.id])).rowCount).toBe(0);
+      expect((await db.as(asha, `select viewer_id from story_views where story_id = $1`, [s.id])).rows).toEqual([{ viewer_id: chitra }]);
+      expect((await db.as(bhima, `select * from story_views where story_id = $1`, [s.id])).rowCount).toBe(0);
       await db.admin(`update stories set expires_at = now() - interval '2 hours' where id = $1`, [s.id]);
       expect((await db.as(chitra, `select 1 from stories where id = $1`, [s.id])).rowCount).toBe(0);
-      expect((await db.as(bhima, `select 1 from stories where id = $1`, [s.id])).rowCount).toBe(1);
+      expect((await db.as(asha, `select 1 from stories where id = $1`, [s.id])).rowCount).toBe(1);
     });
     it('cleanup is only for the server (service role)', async () => {
-      expect(await code(db.as(bhima, `select * from purge_expired_stories()`))).toBe('42501');
+      expect(await code(db.as(asha, `select * from purge_expired_stories()`))).toBe('42501');
       const purged = await db.admin(`select * from purge_expired_stories()`);
-      expect(purged.rows.some((r) => r.path === `${bhima}/s.jpg`)).toBe(true);
-      expect(await code(db.as(bhima, `select * from list_orphaned_media('stories')`))).toBe('42501');
+      expect(purged.rows.some((r) => r.path === `${asha}/s.jpg`)).toBe(true);
+      expect(await code(db.as(asha, `select * from list_orphaned_media('stories')`))).toBe('42501');
       await db.admin(`update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'stories'`);
       const orphans = await db.admin(`select * from list_orphaned_media('stories')`);
-      expect(orphans.rows.map((r) => r.path)).toContain(`${bhima}/s.jpg`);
+      expect(orphans.rows.map((r) => r.path)).toContain(`${asha}/s.jpg`);
     });
   });
 
@@ -465,7 +509,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       const path = await import('node:path');
       await db.admin(readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261203000000_backend_core.sql'), 'utf8'));
       expect(await code(db.as(bhima, `select mobile from profiles where id = $1`, [asha]))).toBe('42501');
-      expect((await db.as(bhima, `select location from profiles where id = $1`, [asha])).rows[0].location).toContain('Mayapur');
+      expect((await db.as(asha, `select get_present_address($1) as a`, [asha])).rows[0].a).toContain('Mayapur');
       expect((await db.as(asha, `select mobile from profile_private where id = $1`, [asha])).rows[0].mobile).toBe('+91 99999 00000');
     });
   });
@@ -516,6 +560,8 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       expect(own.rows[0].hometown).toBe('Puri');
       expect(own.rows[0].accepted_rules_at).not.toBeNull();
       expect((await db.as(ids[1], `select * from profile_private where id = $1`, [ids[0]])).rows).toHaveLength(0);
-      expect((await db.as(ids[1], `select location from profiles where id = $1`, [ids[0]])).rows[0].location).toBe('Vrindavan');
+      // The sign-up address goes to the owner-only row too, not the member-readable profiles row.
+      expect((await db.as(ids[1], `select location from profiles where id = $1`, [ids[0]])).rows[0].location).toBe('');
+      expect((await db.as(ids[0], `select present_address from profile_private where id = $1`, [ids[0]])).rows[0].present_address).toBe('Vrindavan');
     });
 });

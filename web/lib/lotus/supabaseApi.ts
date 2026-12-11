@@ -302,6 +302,17 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     return check(res);
   }
 
+  /**
+   * Present Address, as the member chose to share it (Settings > Notifications & privacy).
+   * The database decides (get_present_address); '' when it is hidden from the viewer.
+   * Before the privacy SQL has run, the address still sits on the profiles row.
+   */
+  async function presentAddress(row: ProfileRow): Promise<string> {
+    const res = await sb.rpc('get_present_address', { p_user: row.id });
+    if (res.error && missing(res.error)) return row.location ?? '';
+    return (check(res) as string | null) ?? '';
+  }
+
   /** Ids an administrator pinned to the right sidebar ([] until the UI update SQL has been run). */
   async function featuredIds(kind: FeaturedKind): Promise<string[]> {
     const res = await sb.from('featured_items').select('item_id').eq('kind', kind).order('created_at', { ascending: false }).limit(20);
@@ -429,6 +440,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const row = (await profileRow((cols) => sb.from('profiles').select(cols).eq('id', id).maybeSingle())) as ProfileRow | null;
       if (!row) return null;
       const profile = toProfile(row);
+      profile.location = await presentAddress(row);
       // The email is private (profile_private): only the member can read their own.
       const priv = check(await sb.from('profile_private').select('email').eq('id', id).maybeSingle()) as { email: string } | null;
       if (priv) profile.email = priv.email;
@@ -442,7 +454,10 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       // ilike without wildcards = case-insensitive equality; escape _ and % so they match literally.
       const exact = username.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
       const row = (await profileRow((cols) => sb.from('profiles').select(cols).ilike('username', exact).maybeSingle())) as ProfileRow | null;
-      return row ? toProfile(row) : null;
+      if (!row) return null;
+      const profile = toProfile(row);
+      profile.location = await presentAddress(row);
+      return profile;
     },
     async updateProfile(patch) {
       const uid = await me();
@@ -1405,23 +1420,25 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const uid = await me();
       const next = { ...(await api.getSettings()), ...patch };
       oneOf(next.allowMessagesFrom, ['everyone', 'friends'] as const, 'messaging option');
-      const row = feature(
-        await sb
-          .from('user_settings')
-          .upsert({
-            user_id: uid,
-            notify_comments: next.notifyComments,
-            notify_reactions: next.notifyReactions,
-            notify_shares: next.notifyShares,
-            notify_friend_requests: next.notifyFriendRequests,
-            allow_messages_from: next.allowMessagesFrom,
-            updated_at: new Date().toISOString(),
-          })
-          .select('*')
-          .single(),
-        'Settings',
-      ) as SettingsRow;
-      return toSettings(row);
+      oneOf(next.presentAddressVisibility, ['everyone', 'friends', 'only_me'] as const, 'Present Address option');
+      const base = {
+        user_id: uid,
+        notify_comments: next.notifyComments,
+        notify_reactions: next.notifyReactions,
+        notify_shares: next.notifyShares,
+        notify_friend_requests: next.notifyFriendRequests,
+        allow_messages_from: next.allowMessagesFrom,
+        updated_at: new Date().toISOString(),
+      };
+      let res = await sb
+        .from('user_settings')
+        .upsert({ ...base, present_address_visibility: next.presentAddressVisibility })
+        .select('*')
+        .single();
+      // Before the privacy SQL has run there is no Present Address column: save the rest.
+      if (res.error && missing(res.error) && patch.presentAddressVisibility === undefined)
+        res = await sb.from('user_settings').upsert(base).select('*').single();
+      return toSettings(feature(res, 'Settings') as SettingsRow);
     },
     async deleteAccount(confirmation) {
       if (confirmation.trim() !== 'DELETE') throw new LotusError('validation', 'Type DELETE to confirm.');
@@ -1778,6 +1795,7 @@ type SettingsRow = {
   notify_shares: boolean;
   notify_friend_requests: boolean;
   allow_messages_from: 'everyone' | 'friends';
+  present_address_visibility?: 'everyone' | 'friends' | 'only_me';
 };
 const toSettings = (r: SettingsRow): UserSettings => ({
   notifyComments: r.notify_comments,
@@ -1785,6 +1803,7 @@ const toSettings = (r: SettingsRow): UserSettings => ({
   notifyShares: r.notify_shares,
   notifyFriendRequests: r.notify_friend_requests,
   allowMessagesFrom: r.allow_messages_from,
+  presentAddressVisibility: r.present_address_visibility ?? 'friends',
 });
 
 const toRsvp = (r: unknown): EventRsvp => {

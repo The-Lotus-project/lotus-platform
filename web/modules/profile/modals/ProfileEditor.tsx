@@ -212,7 +212,7 @@ function BasicSection({ profile, onSaved }: { profile: Profile; onSaved: (p: Pro
         <small>{form.bio.length}/200</small>
       </label>
       <label>
-        {t('Present Address')} <small style={{ alignSelf: 'flex-start' }}>({t('visible to other members')})</small>
+        {t('Present Address')} <small style={{ alignSelf: 'flex-start' }}>({t('choose who sees it in Settings')})</small>
         <input value={form.location} onChange={set('location')} maxLength={120} placeholder="Mayapur, West Bengal" autoComplete="address-level2" />
       </label>
       <label>

@@ -7,6 +7,7 @@ import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
 import ReportModal from '@/components/moderation/ReportModal';
+import CreateGate from '@/components/creator/CreateGate';
 import styles from './stories.module.css';
 
 const MAX_MB = 8;
@@ -121,12 +122,14 @@ export default function Stories() {
         />
       )}
       {adding && (
-        <AddStoryModal
+        // Same gate as the + menu: only approved creators (and admins) add a story; others see the creator application.
+        <CreateGate
+          initial="story"
           onClose={() => setAdding(false)}
-          onAdded={() => {
+          onCreated={() => setAdding(false)}
+          onDone={() => {
             setAdding(false);
             load();
-            notify('Your story is shared.');
           }}
         />
       )}

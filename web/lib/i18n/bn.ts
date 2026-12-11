@@ -226,7 +226,7 @@ export const bn: Record<string, string> = {
   "You can choose up to 3 roles.": "আপনি সর্বোচ্চ ৩টি ভূমিকা বেছে নিতে পারেন।",
   "You have not joined a community yet.": "আপনি এখনো কোনো সম্প্রদায়ে যোগ দেননি।",
   "You have not started a course yet.": "আপনি এখনো কোনো কোর্স শুরু করেননি।",
-  "Your Present Address is visible to signed-in members on your profile.": "আপনার বর্তমান ঠিকানা আপনার প্রোফাইলে সাইন-ইন করা সদস্যদের কাছে দৃশ্যমান।",
+  "You choose who can see your Present Address: every member, only your Soulmates (the default) or only you.": "আপনার বর্তমান ঠিকানা কারা দেখতে পাবে তা আপনিই ঠিক করেন: সব সদস্য, শুধু আপনার সোলমেটরা (ডিফল্ট), বা শুধু আপনি।",
   "Your browser can install LOTUS on this device.": "আপনার ব্রাউজার এই ডিভাইসে LOTUS ইনস্টল করতে পারে।",
   "Your communities": "আপনার সম্প্রদায়",
   "Your current role": "আপনার বর্তমান ভূমিকা",
@@ -235,5 +235,5 @@ export const bn: Record<string, string> = {
   "You’re all caught up.": "আপনি সব দেখে ফেলেছেন।",
   "Zoom": "জুম",
   "private, only you can see it; change it in Settings": "ব্যক্তিগত, শুধু আপনি দেখতে পান; সেটিংসে বদলান",
-  "visible to other members": "অন্য সদস্যদের কাছে দৃশ্যমান",
+  "choose who sees it in Settings": "কারা দেখবে তা সেটিংসে বেছে নিন",
 };

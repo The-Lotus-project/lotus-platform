@@ -27,7 +27,7 @@ function Head({ id, icon, title, text }: { id: string; icon: React.ReactNode; ti
   );
 }
 
-const TOGGLES: { key: keyof Omit<UserSettings, 'allowMessagesFrom'>; label: string }[] = [
+const TOGGLES: { key: keyof Omit<UserSettings, 'allowMessagesFrom' | 'presentAddressVisibility'>; label: string }[] = [
   { key: 'notifyComments', label: 'Comments and replies on my posts' },
   { key: 'notifyReactions', label: 'Namaste and other reactions' },
   { key: 'notifyShares', label: 'When someone shares my post' },
@@ -57,7 +57,7 @@ export function PreferencesSection() {
 
   return (
     <section className={ui.card} aria-labelledby="s-prefs" aria-busy={saving}>
-      <Head id="s-prefs" icon={<BellIcon />} title="Notifications & privacy" text="Choose what LOTUS tells you about, and who can start a conversation with you." />
+      <Head id="s-prefs" icon={<BellIcon />} title="Notifications & privacy" text="Choose what LOTUS tells you about, who can start a conversation with you, and who can see your Present Address." />
       {settings.loading && <Loading lines={3} />}
       {settings.error && <ErrorState message={settings.error} onRetry={settings.reload} />}
       {settings.data && (
@@ -81,7 +81,20 @@ export function PreferencesSection() {
               <option value="everyone">Every LOTUS member</option>
               <option value="friends">Only my Soulmates</option>
             </select>
-            <span className={ui.hint}>Existing conversations stay open. Your Present Address stays visible on your profile to signed-in members.</span>
+            <span className={ui.hint}>Existing conversations stay open.</span>
+          </label>
+          <label className={ui.field}>
+            <span className={ui.label}>Who can see my Present Address</span>
+            <select
+              className={ui.select}
+              value={settings.data.presentAddressVisibility}
+              onChange={(e) => save({ presentAddressVisibility: e.target.value as UserSettings['presentAddressVisibility'] })}
+            >
+              <option value="everyone">Every LOTUS member</option>
+              <option value="friends">Only my Soulmates</option>
+              <option value="only_me">Only me</option>
+            </select>
+            <span className={ui.hint}>LOTUS administrators can still see it, to keep the community safe.</span>
           </label>
         </div>
       )}
