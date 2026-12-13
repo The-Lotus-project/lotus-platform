@@ -62,6 +62,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       '20261211000000_communities.sql',
       '20261212000000_revenue.sql',
       '20261213000000_stories_address_privacy.sql',
+      '20261214000000_privacy_creators_marketplace.sql',
     ]);
     const { readFileSync } = await import('node:fs');
     const path = await import('node:path');
@@ -132,6 +133,9 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       expect(await see(admin)).toBe(addr);
       expect(await see(bhima)).toBeNull(); // default: Soulmates only, and Bhima is not one
       expect(await code(db.as(null, `select get_present_address($1)`, [asha]))).toBe('42501');
+      // The address is part of About, which is hidden until the owner shares it (file 13).
+      await db.as(asha, `insert into user_settings (user_id, about_visibility) values ($1, 'everyone')
+                         on conflict (user_id) do update set about_visibility = 'everyone'`, [asha]);
 
       await db.as(asha, `insert into friendships (requester_id, addressee_id) values ($1, $2)`, [asha, bhima]);
       expect(await see(bhima)).toBeNull(); // a request is not a Soulmate yet
@@ -393,6 +397,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
 
   describe('marketplace', () => {
     it('sellers own their listings; moderation sticks', async () => {
+      await db.admin(`insert into market_sellers (user_id) values ($1) on conflict do nothing`, [bhima]);
       const l = (await db.as(bhima, `insert into market_listings (seller_id, title, price) values ($1, 'Tulasi mala', 250) returning id`, [bhima])).rows[0].id;
       expect((await db.as(chitra, `update market_listings set price = 1 where id = $1`, [l])).rowCount).toBe(0);
       expect(await code(db.as(bhima, `update market_listings set seller_id = $2 where id = $1`, [l, chitra]))).toBe('42501');
@@ -538,7 +543,10 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       expect(await code(db.as(bhima, `insert into user_badges (user_id, name) values ($1, 'Self-made')`, [bhima]))).toBe('42501');
       await db.as(admin, `insert into user_courses (user_id, title, provider, progress) values ($1, 'Bhagavad Gita 101', 'LOTUS', 10)`, [bhima]);
       await db.as(admin, `insert into user_badges (user_id, name, description) values ($1, 'Seva Star', 'Helped at the festival')`, [bhima]);
-      expect((await db.as(chitra, `select title from user_courses where user_id = $1`, [bhima])).rows[0].title).toBe('Bhagavad Gita 101');
+      expect((await db.as(bhima, `select title from user_courses where user_id = $1`, [bhima])).rows[0].title).toBe('Bhagavad Gita 101');
+      // Courses and badges are private to the member (file 13).
+      expect((await db.as(chitra, `select title from user_courses where user_id = $1`, [bhima])).rowCount).toBe(0);
+      expect((await db.as(chitra, `select name from user_badges where user_id = $1`, [bhima])).rowCount).toBe(0);
     });
   });
 

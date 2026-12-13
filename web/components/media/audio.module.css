@@ -1,0 +1,103 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--o-soft, #fef0e4);
+  color: var(--text-strong, #333);
+  font-size: 1.4rem;
+}
+.chosen > svg {
+  flex: none;
+  font-size: 1.8rem;
+  color: #f47b20;
+}
+.chosen span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 0.1rem solid var(--line, #e6e6e6);
+  border-radius: 1.2rem;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 1rem;
+  height: 3.8rem;
+  border-radius: 1rem;
+  background: var(--surface-2, #faf6f2);
+  font-size: 1.4rem;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+.tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.tracks li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0.2rem;
+}
+.tracks li + li {
+  border-top: 0.1rem solid var(--line, #eee);
+}
+.play {
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: #f47b20;
+  color: #fff;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+.trackText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.trackText b {
+  font-size: 1.4rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trackText small {
+  font-size: 1.2rem;
+  color: var(--muted, #8a8a8a);
+}
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}

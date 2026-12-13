@@ -392,3 +392,20 @@
   align-items: center;
   gap: 0.8rem;
 }
+
+/* Story audio: shown when the browser waits for a tap before playing sound */
+.soundBtn {
+  position: absolute;
+  left: 50%;
+  bottom: 6rem;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 99rem;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.4rem;
+}

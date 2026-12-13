@@ -33,6 +33,7 @@ run.each(['production', 'existing', 'fresh'] as const)('LOTUS UI update (databas
     await db.admin(`update creator_applications set status = 'approved' where user_id = $1`, [creator]);
     community = (await db.as(admin, `insert into communities (name) values ('Kirtan Lovers') returning id`)).rows[0].id;
     event = (await db.as(admin, `insert into events (title, starts_at) values ('Gaura Purnima', now() + interval '3 days') returning id`)).rows[0].id;
+    await db.admin(`insert into market_sellers (user_id) values ($1) on conflict do nothing`, [member]);
     listing = (await db.as(member, `insert into market_listings (seller_id, title, price) values ($1, 'Tulasi mala', 250) returning id`, [member])).rows[0].id;
   });
 

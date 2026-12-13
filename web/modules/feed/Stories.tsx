@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { timeAgo, type StoryGroup, type StoryViewer as Viewer } from '@/lib/lotus';
-import { ChevronIcon, ChevronLeftIcon, CloseIcon, EyeIcon, FlagIcon, PlusIcon, TrashIcon } from '@/components/app/AppIcons';
+import { ChevronIcon, ChevronLeftIcon, CloseIcon, EyeIcon, FlagIcon, PlusIcon, TrashIcon, VolumeIcon } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
 import ReportModal from '@/components/moderation/ReportModal';
+import AudioPicker, { type PickedAudio } from '@/components/media/AudioPicker';
 import CreateGate from '@/components/creator/CreateGate';
 import styles from './stories.module.css';
 
@@ -255,6 +256,7 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: StoryGroup
         </header>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={story.imageUrl} alt={story.caption || `Story by ${group.author.fullName}`} className={styles.viewImg} />
+        {story.audioUrl && <StoryAudio key={story.id} src={story.audioUrl} paused={paused} />}
         {story.caption && <p className={styles.caption}>{story.caption}</p>}
         {showViewers && (
           <div className={styles.viewers} role="region" aria-label="Seen by">
@@ -285,13 +287,40 @@ function StoryViewer({ groups, start, onClose, onDeleted }: { groups: StoryGroup
   );
 }
 
-/** New story (photo + caption). Also opened from the + button (Create → Story). */
+/**
+ * The story's audio (own file or LOTUS library). Plays with the story and pauses with it.
+ * Browsers may refuse sound until the member taps; the sound button then starts it.
+ */
+function StoryAudio({ src, paused }: { src: string; paused: boolean }) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (paused) el.pause();
+    else el.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
+  }, [paused, src]);
+  return (
+    <>
+      <audio ref={ref} src={src} loop preload="auto" />
+      {blocked && (
+        <button type="button" className={styles.soundBtn} onClick={() => ref.current?.play().then(() => setBlocked(false)).catch(() => undefined)} aria-label="Play sound">
+          <VolumeIcon /> Tap for sound
+        </button>
+      )}
+    </>
+  );
+}
+
+/** New story (photo + caption + optional audio). Also opened from the + button (Create → Story). */
 export function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const { api } = useSession();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
+  const [audio, setAudio] = useState<PickedAudio | null>(null);
+  const [audioBusy, setAudioBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -315,7 +344,7 @@ export function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdd
     setSaving(true);
     setError(null);
     try {
-      await api.addStory(file, caption);
+      await api.addStory(file, caption, audio?.url ?? '');
       onAdded();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not share your story.');
@@ -333,7 +362,7 @@ export function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdd
           <button type="button" className={styles.ghostBtn} onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className={styles.primaryBtn} onClick={save} disabled={saving || !file}>
+          <button type="button" className={styles.primaryBtn} onClick={save} disabled={saving || !file || audioBusy}>
             {saving ? 'Sharing…' : 'Share story'}
           </button>
         </>
@@ -352,6 +381,7 @@ export function AddStoryModal({ onClose, onAdded }: { onClose: () => void; onAdd
           <span>Caption (optional)</span>
           <input value={caption} maxLength={200} onChange={(e) => setCaption(e.target.value)} placeholder="Hare Krishna! 🙏" />
         </label>
+        <AudioPicker value={audio} onChange={setAudio} onBusy={setAudioBusy} />
         <p className={styles.hint}>Stories disappear automatically when they expire.</p>
         {error && (
           <p className={styles.formError} role="alert">

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Profile } from '@/lib/lotus';
+import { LockIcon } from '@/components/app/AppIcons';
 import { useSession } from '@/components/app/SessionProvider';
 import AboutTab from './tabs/AboutTab';
 import ActivityTab from './tabs/ActivityTab';
@@ -12,10 +13,13 @@ import CoursesTab from './tabs/CoursesTab';
 import DashboardTab from './tabs/DashboardTab';
 import FriendsTab from './tabs/FriendsTab';
 import ProfileHeader from './ProfileHeader';
+import ProfilePosts from './sections/ProfilePosts';
 import styles from './profile.module.css';
 
 export const PROFILE_TABS = ['About', 'Dashboard', 'Soulmate', 'Courses', 'Badges', 'Activity'] as const;
 type Tab = (typeof PROFILE_TABS)[number];
+/** Dashboard, Courses, Badges and Activity are private: other members only get About and Soulmate. */
+const PUBLIC_TABS: readonly Tab[] = ['About', 'Soulmate'];
 
 /** Profile module. Shows the signed-in member (`/profile`) or anyone else (`/profile/<username>`). */
 export default function ProfileView({ username }: { username?: string }) {
@@ -28,7 +32,8 @@ export default function ProfileView({ username }: { username?: string }) {
 
   const isMe = !username || username.toLowerCase() === me.username.toLowerCase();
   const tabParam = params.get('tab');
-  const tab: Tab = PROFILE_TABS.find((t) => t.toLowerCase() === tabParam) ?? 'About';
+  const tabs = isMe ? PROFILE_TABS : PUBLIC_TABS;
+  const tab: Tab = tabs.find((t) => t.toLowerCase() === tabParam) ?? 'About';
 
   useEffect(() => {
     if (isMe) {
@@ -68,7 +73,7 @@ export default function ProfileView({ username }: { username?: string }) {
       <div className={styles.headCard}>
         <ProfileHeader profile={profile} isMe={isMe} onUpdated={onUpdated} />
         <nav className={styles.tabs} aria-label="Profile sections">
-          {PROFILE_TABS.map((t) => (
+          {tabs.map((t) => (
             <Link
               key={t}
               href={t === 'About' ? pathname : `${pathname}?tab=${t.toLowerCase()}`}
@@ -82,13 +87,37 @@ export default function ProfileView({ username }: { username?: string }) {
         </nav>
       </div>
 
-      {tab === 'About' && <AboutTab profile={profile} isMe={isMe} onUpdated={onUpdated} />}
-      {tab === 'Dashboard' && <DashboardTab profile={profile} isMe={isMe} />}
+      {tab === 'About' &&
+        (isMe || profile.access?.about !== false ? (
+          <AboutTab profile={profile} isMe={isMe} onUpdated={onUpdated} />
+        ) : (
+          <>
+            <Hidden name={profile.fullName} what="About" />
+            <ProfilePosts profile={profile} />
+          </>
+        ))}
       {/* Soulmate: your spiritual companions (friends and friend requests). */}
-      {tab === 'Soulmate' && <FriendsTab profile={profile} isMe={isMe} />}
-      {tab === 'Courses' && <CoursesTab profile={profile} isMe={isMe} />}
-      {tab === 'Badges' && <BadgesTab profile={profile} isMe={isMe} />}
-      {tab === 'Activity' && <ActivityTab profile={profile} isMe={isMe} />}
+      {tab === 'Soulmate' &&
+        (isMe || profile.access?.soulmates !== false ? <FriendsTab profile={profile} isMe={isMe} /> : <Hidden name={profile.fullName} what="Soulmates" />)}
+      {isMe && tab === 'Dashboard' && <DashboardTab profile={profile} isMe />}
+      {isMe && tab === 'Courses' && <CoursesTab profile={profile} isMe />}
+      {isMe && tab === 'Badges' && <BadgesTab profile={profile} isMe />}
+      {isMe && tab === 'Activity' && <ActivityTab profile={profile} isMe />}
     </div>
+  );
+}
+
+/** Shown when the owner keeps a section to themselves (Settings > Profile settings). */
+function Hidden({ name, what }: { name: string; what: string }) {
+  return (
+    <section className={styles.panel} aria-label={what}>
+      <div className={styles.privateNote}>
+        <LockIcon aria-hidden />
+        <p>
+          <b>{name.split(' ')[0]} keeps their {what} private.</b>
+          <small>Only people they choose can see it.</small>
+        </p>
+      </div>
+    </section>
   );
 }

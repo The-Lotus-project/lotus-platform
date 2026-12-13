@@ -67,3 +67,13 @@ describe('keyset cursors', () => {
     expect(pageOf(rows, 3).next).toBeNull();
   });
 });
+
+describe('audio uploads (13 Dec update)', () => {
+  it('accepts common audio files up to 10 MB and names them by type', async () => {
+    const { checkUpload } = await import('@/lib/lotus/validation');
+    expect(checkUpload('audio', { name: 'kirtan.mp3', type: 'audio/mpeg', size: 1000 })).toEqual({ contentType: 'audio/mpeg', ext: 'mp3' });
+    expect(checkUpload('audio', { name: 'bhajan.m4a', type: '', size: 1000 }).ext).toBe('m4a');
+    expect(() => checkUpload('audio', { name: 'x.mp3', type: 'audio/mpeg', size: 11 * 1024 * 1024 })).toThrow(/10 MB/);
+    expect(() => checkUpload('audio', { name: 'x.html', type: 'text/html', size: 10 })).toThrow();
+  });
+});

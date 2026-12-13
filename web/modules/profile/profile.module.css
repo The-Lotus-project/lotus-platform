@@ -143,7 +143,25 @@
   right: 2.4rem;
   top: 1.8rem;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+.headRow {
+  display: flex;
   gap: 1rem;
+}
+/* Another member's profile: the Soulmate button sits under Message and ⋮, so keep the text clear of it. */
+.infoTall .name {
+  padding-right: 11rem;
+}
+.infoTall .meta,
+.infoTall .bio,
+.infoTall .links {
+  padding-right: 20rem;
+}
+.soulmateBtn {
+  white-space: nowrap;
 }
 
 .btnPrimary,
@@ -792,8 +810,25 @@ button.cert:hover {
     font-size: 2.1rem;
   }
   .headBtns {
-    position: static;
-    margin-top: 1.4rem;
+    top: 1.2rem;
+    right: 1.6rem;
+    gap: 0.6rem;
+  }
+  .headBtns .btnGhost,
+  .headBtns .btnPrimary,
+  .headBtns .btnOutline {
+    height: 3.6rem;
+  }
+  .infoTall {
+    padding-top: 9.8rem;
+  }
+  .infoTall .name {
+    padding-right: 0;
+  }
+  .infoTall .meta,
+  .infoTall .bio,
+  .infoTall .links {
+    padding-right: 0;
   }
   .skillGrid,
   .formRow {
@@ -1174,4 +1209,30 @@ button.cert:hover {
 .creatorActivity small {
   color: var(--muted);
   flex: none;
+}
+
+/* A section the owner keeps private */
+.privateNote {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 0.6rem 0;
+  color: var(--text-soft, #555);
+}
+.privateNote svg {
+  flex: none;
+  font-size: 2.4rem;
+  color: #f47b20;
+}
+.privateNote p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 1.5rem;
+}
+.privateNote b {
+  color: var(--text-strong, #333);
+}
+.privateNote small {
+  font-size: 1.3rem;
 }

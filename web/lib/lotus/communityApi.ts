@@ -168,11 +168,11 @@ export interface CommunitySettings {
   category: string;
   visibility: CommunityVisibility;
   posting: CommunityPosting;
-  /** LOTUS admins only (the database ignores it for anyone else). */
+  /** The community's own admins and LOTUS admins (the database ignores it for anyone else). */
   isSuper?: boolean;
 }
 
-/** Create (LOTUS admins) or edit (community admins and LOTUS admins) a community. */
+/** Create (members who completed the Content Creator form, and LOTUS admins) or edit (community admins and LOTUS admins) a community. */
 export async function saveCommunitySettings(id: string | null, s: CommunitySettings, upgraded = true): Promise<string> {
   const sb = getSupabase();
   const row: Record<string, unknown> = { name: s.name.trim(), description: s.description.trim(), image_url: s.imageUrl };
@@ -183,6 +183,8 @@ export async function saveCommunitySettings(id: string | null, s: CommunitySetti
   const res = id ? await sb.from('communities').update(row).eq('id', id).select('id') : await sb.from('communities').insert(row).select('id');
   const rows = unwrap(res as Res<{ id: string | number }[]>);
   if (!rows?.length) throw new LotusError('forbidden', 'Only this community’s admins can change its settings.');
+  // A new community starts as a normal one; its creator (now its admin) then turns on Super Community.
+  if (!id && upgraded && s.isSuper) unwrap(await sb.from('communities').update({ is_super: true }).eq('id', rows[0].id).select('id'));
   return String(rows[0].id);
 }
 
@@ -665,4 +667,79 @@ export async function getAdminCommunityOverview(): Promise<{ pendingCommunityReq
 export async function myAdminCommunityIds(): Promise<Set<string>> {
   const res = await getSupabase().from('community_members').select('community_id').eq('user_id', await uid()).eq('role', 'admin');
   return new Set(((res.data ?? []) as { community_id: string | number }[]).map((r) => String(r.community_id)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Super Community requests (file 13): adding someone else's community */
+/* needs its admin's consent                                           */
+/* ------------------------------------------------------------------ */
+
+export interface SuperInvite {
+  id: string;
+  superId: string;
+  superName: string;
+  communityId: string;
+  communityName: string;
+  requestedBy: ProfileSummary;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAt: string;
+  /** True when you answer it (you are an admin of the invited community). */
+  forMe: boolean;
+}
+
+export const NEEDS_FILE_13 = 'This needs the LOTUS database update of 13 December (file 13). Ask a LOTUS administrator.';
+
+/** Adds a community to your Super Community: 'added' at once if you are an admin of both, otherwise 'requested'. */
+export async function requestSuperLink(superId: string, communityId: string): Promise<'added' | 'requested'> {
+  const res = await getSupabase().rpc('request_super_community_link', { p_super: superId, p_child: communityId });
+  if (res.error) throw missing(res.error) ? new LotusError('not_configured', NEEDS_FILE_13) : toLotusError(res.error, 'Communities');
+  return res.data as 'added' | 'requested';
+}
+
+export async function respondSuperInvite(inviteId: string, accept: boolean): Promise<void> {
+  const res = await getSupabase().rpc('respond_super_community_invite', { p_invite: inviteId, p_accept: accept });
+  if (res.error) throw toLotusError(res.error, 'Communities');
+}
+
+/** Requests about communities you are an admin of (sent or received). Empty before file 13. */
+export async function listSuperInvites(): Promise<SuperInvite[]> {
+  const sb = getSupabase();
+  const res = await sb.from('super_community_invites').select('*').order('created_at', { ascending: false }).limit(100);
+  if (res.error) {
+    if (missing(res.error)) return [];
+    throw toLotusError(res.error, 'Communities');
+  }
+  const rows = res.data as { id: string; super_id: string; community_id: string; requested_by: string; status: SuperInvite['status']; created_at: string }[];
+  if (!rows.length) return [];
+  const ids = [...new Set(rows.flatMap((r) => [r.super_id, r.community_id]))];
+  const comms = unwrap(await sb.from('communities').select('id, name').in('id', ids)) as { id: string | number; name: string }[];
+  const names = new Map(comms.map((c) => [String(c.id), c.name]));
+  const me = await uid();
+  const mine = unwrap(await sb.from('community_members').select('community_id').eq('user_id', me).eq('role', 'admin')) as { community_id: string | number }[];
+  const adminOf = new Set(mine.map((m) => String(m.community_id)));
+  const map = await people(rows.map((r) => r.requested_by));
+  return rows.map((r) => ({
+    id: r.id,
+    superId: r.super_id,
+    superName: names.get(r.super_id) ?? 'Super Community',
+    communityId: r.community_id,
+    communityName: names.get(r.community_id) ?? 'Community',
+    requestedBy: map.get(r.requested_by) ?? summary({ id: r.requested_by }),
+    status: r.status,
+    createdAt: r.created_at,
+    forMe: adminOf.has(r.community_id),
+  }));
+}
+
+/** Communities where you are the admin (for Community settings). */
+export async function listMyAdminCommunities(): Promise<{ id: string; name: string; isSuper: boolean; parentId: string | null }[]> {
+  const sb = getSupabase();
+  const me = await uid();
+  const mine = unwrap(await sb.from('community_members').select('community_id').eq('user_id', me).eq('role', 'admin')) as { community_id: string | number }[];
+  if (!mine.length) return [];
+  const res = await sb.from('communities').select('id, name, is_super, parent_id').in('id', mine.map((m) => m.community_id)).order('name');
+  const rows = (res.error && missing(res.error)
+    ? unwrap(await sb.from('communities').select('id, name, parent_id').in('id', mine.map((m) => m.community_id)).order('name'))
+    : unwrap(res)) as { id: string | number; name: string; is_super?: boolean; parent_id: string | number | null }[];
+  return rows.map((r) => ({ id: String(r.id), name: r.name, isSuper: Boolean(r.is_super), parentId: r.parent_id == null ? null : String(r.parent_id) }));
 }

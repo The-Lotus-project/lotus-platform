@@ -3,27 +3,23 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CREATOR_STATUS_LABELS } from '@/lib/lotus';
-import { LockIcon, LogoutIcon, MailIcon, PenIcon, ShieldIcon, UserIcon } from '@/components/app/AppIcons';
+import { LockIcon, LogoutIcon, MailIcon } from '@/components/app/AppIcons';
 import LogoutConfirm from '@/components/app/LogoutConfirm';
 import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { Notice, PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
-import ProfileEditor from '@/modules/profile/modals/ProfileEditor';
 import { BlockedSection, DeleteAccountSection, PreferencesSection } from './PrivacySections';
 import styles from './settings.module.css';
 
 const MIN_PASSWORD = 8;
 
 /**
- * Account settings: profile details, sign-in email, password, notification and
- * messaging preferences, blocked members, sessions, Content Creator status,
- * the legal documents and account deletion.
+ * General (LOTUS-wide) account settings: sign-in email, password, notification and
+ * messaging preferences, blocked members, sessions, the legal documents and account deletion.
+ * Profile content lives in Profile settings (ProfileSettingsView).
  */
 export default function SettingsView() {
-  const { me, setMe, creator } = useSession();
-  const [editing, setEditing] = useState(false);
   const t = useT();
 
   return (
@@ -31,61 +27,10 @@ export default function SettingsView() {
       <Link href="/settings" className={styles.back}>
         ← {t('Settings')}
       </Link>
-      <PageHeader eyebrow="Settings" title="General Settings" subtitle="Manage your profile, sign-in details and sessions." />
-
-      <section className={ui.card} aria-labelledby="s-profile">
-        <SectionHead id="s-profile" icon={<UserIcon />} title="Profile" text="How other devotees see you." />
-        <dl className={styles.dl}>
-          <div>
-            <dt>Full name</dt>
-            <dd>{me.fullName}</dd>
-          </div>
-          <div>
-            <dt>Username</dt>
-            <dd>@{me.username}</dd>
-          </div>
-          <div>
-            <dt>Role</dt>
-            <dd>{me.role || '—'}</dd>
-          </div>
-          <div>
-            <dt>Present Address</dt>
-            <dd>{me.location || '—'}</dd>
-          </div>
-        </dl>
-        <div className={ui.row}>
-          <button type="button" className={ui.btn} onClick={() => setEditing(true)}>
-            <PenIcon /> Edit profile
-          </button>
-          <Link href="/profile" className={ui.btnGhost}>
-            View my profile
-          </Link>
-        </div>
-      </section>
+      <PageHeader eyebrow="Settings" title="General Settings" subtitle="Your sign-in details, notifications, sessions and account." />
 
       <EmailSection />
       <PasswordSection />
-
-      <section className={ui.card} aria-labelledby="s-creator">
-        <SectionHead id="s-creator" icon={<ShieldIcon />} title="Content Creator" text="Approved creators can publish posts and reels." />
-        {!creator && <p className={ui.muted}>Checking your status…</p>}
-        {creator && (
-          <p className={ui.prose}>
-            {creator.isAdmin
-              ? 'You are a LOTUS administrator and can publish and review applications.'
-              : creator.canPublish
-                ? 'You are an approved Content Creator.'
-                : creator.application
-                  ? `Your application is ${CREATOR_STATUS_LABELS[creator.application.status]}.`
-                  : 'You have not applied yet. Press the + button at the top to apply.'}
-          </p>
-        )}
-        {creator?.isAdmin && (
-          <Link href="/admin" className={ui.btnGhost} style={{ marginTop: '1.2rem' }}>
-            Open Admin Panel
-          </Link>
-        )}
-      </section>
 
       <PreferencesSection />
       <BlockedSection />
@@ -106,9 +51,6 @@ export default function SettingsView() {
 
       <DeleteAccountSection />
 
-      {editing && (
-        <ProfileEditor profile={me} initial="basic" onClose={() => setEditing(false)} onSaved={setMe} />
-      )}
     </div>
   );
 }

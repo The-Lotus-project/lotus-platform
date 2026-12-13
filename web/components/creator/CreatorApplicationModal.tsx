@@ -186,7 +186,7 @@ export default function CreatorApplicationModal({
       });
       setSubmitted(app);
       onSubmitted(app);
-      notify('Application submitted. Hare Krishna! 🙏');
+      notify(app.status === 'approved' ? 'You are now a LOTUS Content Creator. Hare Krishna! 🙏' : 'Application submitted. Hare Krishna! 🙏');
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : 'Could not submit your application. Please try again.' });
     } finally {
@@ -212,11 +212,20 @@ export default function CreatorApplicationModal({
           <div className={styles.statusIcon} aria-hidden="true">
             🪷
           </div>
-          <h3>{justSent ? 'Thank you! Your application has been submitted.' : 'Your application is being reviewed'}</h3>
-          <p>
-            A LOTUS administrator will review your application. You will get a notification as soon as it is approved, and then
-            the + button will let you publish posts.
-          </p>
+          {open.status === 'approved' ? (
+            <>
+              <h3>Welcome! You are now a LOTUS Content Creator.</h3>
+              <p>Your application was approved automatically. You can publish posts, reels and stories from the + button, and create communities.</p>
+            </>
+          ) : (
+            <>
+              <h3>{justSent ? 'Thank you! Your application has been submitted.' : 'Your application is being reviewed'}</h3>
+              <p>
+                A LOTUS administrator will review your application. You will get a notification as soon as it is approved, and then
+                the + button will let you publish posts.
+              </p>
+            </>
+          )}
           <div className={styles.summary}>
             <div className={styles.summaryRow}>
               <span>Status</span>

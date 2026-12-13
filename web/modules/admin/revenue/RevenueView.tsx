@@ -9,6 +9,7 @@ import { useAdminRole } from '../AdminShell';
 import panel from '../panel.module.css';
 import { AdvertisersTab } from './AdvertisersTab';
 import { AdsTab } from './AdsTab';
+import { BookingsTab } from './BookingsTab';
 import { AllocationTab } from './AllocationTab';
 import { RecordsTab } from './RecordsTab';
 import { ReportsTab } from './ReportsTab';
@@ -16,10 +17,11 @@ import { SetupTab } from './SetupTab';
 import { inr, PERIODS, periodRange, type PeriodId } from './format';
 import css from './revenue.module.css';
 
-type Tab = 'dashboard' | 'ads' | 'advertisers' | 'records' | 'allocation' | 'reports' | 'setup';
+type Tab = 'dashboard' | 'ads' | 'bookings' | 'advertisers' | 'records' | 'allocation' | 'reports' | 'setup';
 const TABS: { id: Tab; label: string; finance: boolean }[] = [
   { id: 'dashboard', label: 'Revenue Dashboard', finance: true },
   { id: 'ads', label: 'Advertisements', finance: false },
+  { id: 'bookings', label: 'Shop & Ad requests', finance: false },
   { id: 'advertisers', label: 'Advertisers & Campaigns', finance: true },
   { id: 'records', label: 'Transactions & Expenses', finance: true },
   { id: 'allocation', label: 'Funds & Allocation', finance: true },
@@ -88,6 +90,7 @@ export default function RevenueView() {
           </nav>
           {tab === 'dashboard' && a.canView && <Dashboard />}
           {tab === 'ads' && <AdsTab canSeeCampaigns={a.canView} />}
+          {tab === 'bookings' && <BookingsTab />}
           {tab === 'advertisers' && a.canView && <AdvertisersTab canManage={a.canManage} />}
           {tab === 'records' && a.canView && <RecordsTab canManage={a.canManage} />}
           {tab === 'allocation' && a.canView && <AllocationTab canManage={a.canManage} isSuper={role === 'super_admin'} />}
