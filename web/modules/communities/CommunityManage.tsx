@@ -13,6 +13,7 @@ import {
   myAdminCommunityIds,
   removeMember,
   resolveCommunityReport,
+  requestSuperLink,
   setCommunityParent,
   setMemberRole,
   type CommunityInfo,
@@ -41,8 +42,12 @@ export default function CommunityManage({ c, onChanged }: { c: CommunityInfo; on
   const members = useLoad(() => listCommunityMembersWithRoles(c.id), [c.id]);
   const mine = useLoad(async () => {
     if (!c.isSuper) return [];
+    // Every community that is free to join a Super Community. Your own join at once;
+    // someone else's joins only when its admin accepts (LOTUS admins add directly).
     const [all, adminOf] = await Promise.all([listCommunityCards(), lotusAdmin ? Promise.resolve(null) : myAdminCommunityIds()]);
-    return all.filter((x) => !x.isSuper && !x.parentId && x.id !== c.id && (!adminOf || adminOf.has(x.id)));
+    return all
+      .filter((x) => !x.isSuper && !x.parentId && x.id !== c.id)
+      .map((x) => ({ ...x, own: !adminOf || adminOf.has(x.id) }));
   }, [c.id, c.isSuper, lotusAdmin]);
   const [attach, setAttach] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -193,6 +198,7 @@ export default function CommunityManage({ c, onChanged }: { c: CommunityInfo; on
                 {mine.data?.map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.name}
+                    {x.own ? '' : ' (its admin is asked first)'}
                   </option>
                 ))}
               </select>
@@ -200,7 +206,19 @@ export default function CommunityManage({ c, onChanged }: { c: CommunityInfo; on
                 type="button"
                 className={ui.btn}
                 disabled={!attach || busy === 'attach'}
-                onClick={() => act('attach', () => setCommunityParent(attach, c.id), 'Community added.', () => (setAttach(''), onChanged()))}
+                onClick={() => {
+                  const own = mine.data?.find((x) => x.id === attach)?.own;
+                  if (lotusAdmin) return act('attach', () => setCommunityParent(attach, c.id), 'Community added.', () => (setAttach(''), onChanged()));
+                  setBusy('attach');
+                  requestSuperLink(c.id, attach)
+                    .then((r) => {
+                      notify(r === 'added' ? 'Community added.' : 'Request sent. The community joins when its admin accepts.');
+                      setAttach('');
+                      if (r === 'added' || own) onChanged();
+                    })
+                    .catch((e) => notify(e instanceof Error ? e.message : 'That did not work.', 'error'))
+                    .finally(() => setBusy(null));
+                }}
               >
                 Add
               </button>

@@ -135,7 +135,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
         )}
       </div>
 
-      <div className={styles.info}>
+      <div className={`${styles.info} ${isMe ? '' : styles.infoTall}`}>
         <div className={styles.photo}>
           {profile.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -182,23 +182,18 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
 
         <div className={styles.headBtns}>
           {isMe ? (
-            <>
+            <div className={styles.headRow}>
               <button type="button" className={styles.btnGhost} onClick={() => setEditing(true)} aria-label="Edit profile" title="Edit profile">
                 <PenIcon />
               </button>
-              <Link href="/settings" className={styles.btnGhost} aria-label="Settings" title="Settings">
+              <Link href="/settings/profile" className={styles.btnGhost} aria-label="Profile settings" title="Profile settings">
                 <GearIcon />
               </Link>
-            </>
+            </div>
           ) : (
             <>
-              <button
-                type="button"
-                className={friend === 'friends' || friend === 'request_sent' ? styles.btnOutline : styles.btnPrimary}
-                onClick={friendAction}
-              >
-                <UserPlusIcon /> {friendLabel}
-              </button>
+              {/* Message and the three-dot menu on top; the Soulmate button sits below them, clear of the name. */}
+              <div className={styles.headRow}>
               {!blocked && (
                 <Link href={`/messenger?to=${profile.id}`} className={styles.btnGhost} aria-label={`Message ${profile.fullName}`} title="Message">
                   <ChatIcon />
@@ -224,6 +219,14 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
                   </div>
                 )}
               </div>
+              </div>
+              <button
+                type="button"
+                className={`${friend === 'friends' || friend === 'request_sent' ? styles.btnOutline : styles.btnPrimary} ${styles.soulmateBtn}`}
+                onClick={friendAction}
+              >
+                <UserPlusIcon /> {friendLabel}
+              </button>
             </>
           )}
         </div>

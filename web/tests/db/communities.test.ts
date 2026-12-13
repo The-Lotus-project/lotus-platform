@@ -183,8 +183,11 @@ run.each(['production', 'existing', 'fresh'] as const)('LOTUS communities (datab
     it('members cannot make a Super Community or move communities directly', async () => {
       await db.as(creator, `update communities set is_super = true, parent_id = $2 where id = $1`, [education, lotus]);
       const r = (await db.admin(`select is_super, parent_id from communities where id = $1`, [education])).rows[0];
-      expect(r.is_super).toBe(false);
+      // File 13: a community's own admin may turn Super Community on; moving still goes through the functions.
+      expect(r.is_super).toBe(true);
       expect(r.parent_id).toBeNull();
+      await db.as(creator, `update communities set is_super = false where id = $1`, [education]);
+      expect((await db.admin(`select is_super from communities where id = $1`, [education])).rows[0].is_super).toBe(false);
     });
 
     it('groups existing communities: admin of both, or a LOTUS admin', async () => {

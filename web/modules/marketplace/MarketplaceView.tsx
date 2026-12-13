@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Listing, ListingSort } from '@/lib/lotus';
-import { BookmarkIcon, PlusIcon, SearchIcon, StoreIcon } from '@/components/app/AppIcons';
+import { BookmarkIcon, GearIcon, PlusIcon, SearchIcon, StoreIcon } from '@/components/app/AppIcons';
+import { getMyShop } from '@/lib/lotus/shopApi';
 import Avatar from '@/components/app/Avatar';
 import { useSession } from '@/components/app/SessionProvider';
 import { EmptyState, ErrorState, Loading, PageHeader } from '@/components/ui/States';
@@ -37,6 +38,10 @@ export default function MarketplaceView() {
   }, [query]);
 
   const categories = useLoad(() => api.listAllMarketCategories(), [api]);
+  // Selling needs a shop approved by the LOTUS team (13 Dec update); browsing and buying are open to all.
+  const shop = useLoad(() => getMyShop(), []);
+  const canSell = Boolean(shop.data?.canSell);
+  const sell = () => (canSell ? setSelling(true) : router.push('/settings/bookings'));
   const listings = useLoad(
     () =>
       api.listListings({
@@ -77,9 +82,21 @@ export default function MarketplaceView() {
         title={catName ?? 'Marketplace'}
         subtitle="Malas, books, deity items, clothes and more from devotees in the community."
         actions={
-          <button type="button" className={ui.btn} onClick={() => setSelling(true)} disabled={!categories.data}>
-            <PlusIcon /> Sell an item
-          </button>
+          <div className={ui.row}>
+            <Link href="/settings/marketplace" className={ui.btnGhost} aria-label="Marketplace settings" title="Marketplace settings">
+              <GearIcon /> Marketplace settings
+            </Link>
+            {shop.data &&
+              (canSell ? (
+                <button type="button" className={ui.btn} onClick={sell} disabled={!categories.data}>
+                  <PlusIcon /> Sell an item
+                </button>
+              ) : (
+                <Link href="/settings/bookings" className={ui.btn}>
+                  <StoreIcon /> Open a shop
+                </Link>
+              ))}
+          </div>
         }
       />
 
@@ -122,7 +139,7 @@ export default function MarketplaceView() {
               {c.name}
             </button>
           ))}
-          {creator?.isAdmin && (
+          {(creator?.isAdmin || canSell) && (
             <button type="button" className={`${ui.tab} ${styles.addCat}`} onClick={() => setAddingCategory(true)} aria-label="Add a category" title="Add a category">
               <PlusIcon />
             </button>
@@ -144,8 +161,18 @@ export default function MarketplaceView() {
                     ? `Nothing matches “${search}”`
                     : 'No items for sale here yet'
             }
-            text={view === 'saved' ? 'Tap the bookmark on any item to keep it here.' : 'List something you would like to pass on to another devotee.'}
-            action={view === 'saved' ? { label: 'Browse the marketplace', onClick: () => setParam('view', null) } : { label: 'Sell an item', onClick: () => setSelling(true) }}
+            text={
+              view === 'saved'
+                ? 'Tap the bookmark on any item to keep it here.'
+                : canSell
+                  ? 'List something you would like to pass on to another devotee.'
+                  : 'To sell here, ask the LOTUS team to open your shop.'
+            }
+            action={
+              view === 'saved'
+                ? { label: 'Browse the marketplace', onClick: () => setParam('view', null) }
+                : { label: canSell ? 'Sell an item' : 'Open a shop', onClick: sell }
+            }
           />
         )}
         {!listings.loading && listings.data && listings.data.length > 0 && (

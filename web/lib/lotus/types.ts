@@ -40,6 +40,11 @@ export interface Profile extends ProfileSummary {
   /** '' when the member has not chosen one. */
   maritalStatus: MaritalStatus | '';
   joinedAt: string;
+  /**
+   * What the viewer may see of this profile (the owner chooses in Profile settings).
+   * Missing = everything (before the 13 Dec database update).
+   */
+  access?: { about: boolean; soulmates: boolean };
 }
 
 export type ProfilePatch = Partial<
@@ -150,6 +155,8 @@ export interface MarketCategory {
   id: string;
   name: string;
   imageUrl: string;
+  /** The shop owner who added it (null for categories made by LOTUS admins). */
+  createdBy?: string | null;
 }
 
 export interface Announcement {
@@ -293,6 +300,8 @@ export interface Story {
   createdAt: string;
   /** Only filled in for your own stories. */
   viewCount?: number;
+  /** Background audio (the author's own file or a LOTUS library track); '' for none. */
+  audioUrl?: string;
 }
 
 export interface StoryViewer {
@@ -510,6 +519,8 @@ export interface Reel {
   likeCount: number;
   liked: boolean;
   createdAt: string;
+  /** Audio added when it was published (own file or LOTUS library); '' for the video's own sound. */
+  audioUrl?: string;
 }
 
 /* ---------- Messenger ---------- */
@@ -699,7 +710,12 @@ export interface UserSettings {
   allowMessagesFrom: 'everyone' | 'friends';
   /** Who can see my Present Address: every member, only my Soulmates (default) or only me. */
   presentAddressVisibility: 'everyone' | 'friends' | 'only_me';
+  /** Who can see my About tab (Basic Info, skills, certificates, communities). Default: only me. */
+  aboutVisibility: Visibility;
+  /** Who can see my Soulmate list. Default: only me. */
+  soulmatesVisibility: Visibility;
 }
+export type Visibility = 'everyone' | 'friends' | 'only_me';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   notifyComments: true,
@@ -708,6 +724,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   notifyFriendRequests: true,
   allowMessagesFrom: 'everyone',
   presentAddressVisibility: 'friends',
+  aboutVisibility: 'only_me',
+  soulmatesVisibility: 'only_me',
 };
 
 /** What an administrator can pin to the right sidebar. */

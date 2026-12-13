@@ -334,3 +334,11 @@ export const PaletteIcon = icon(
   </>,
 );
 export const RupeeIcon = icon(<path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l9 7" />);
+export const MusicIcon = icon(
+  <>
+    <path d="M9 18V5l12-2v13" />
+    <circle cx="6" cy="18" r="3" />
+    <circle cx="18" cy="16" r="3" />
+  </>,
+);
+export const ExpandIcon = icon(<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />);

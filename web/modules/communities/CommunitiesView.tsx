@@ -8,28 +8,28 @@ import {
   joinCommunity,
   listCommunityCards,
   listCommunityRequests,
-  submitCommunityRequest,
   withdrawCommunityRequest,
   type CommunityCard,
-  type CommunityVisibility,
 } from '@/lib/lotus/communityApi';
 import { LockIcon, PlusIcon, SearchIcon, UsersIcon } from '@/components/app/AppIcons';
-import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
-import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/components/ui/States';
+import { EmptyState, ErrorState, Loading, PageHeader } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
+import CreatorApplicationModal from '@/components/creator/CreatorApplicationModal';
 import CommunityFormModal from './CommunityFormModal';
 import styles from './communities.module.css';
 
 type Filter = 'all' | 'joined';
 
 /**
- * Community discovery: Super Communities, every community (search, joined filter, join),
- * create (LOTUS admins) and "Request a community" (members), with your own requests.
+ * Community discovery: Super Communities, every community (search, joined filter, join) and
+ * "Create community": members who completed the Content Creator form create one directly, with
+ * no admin approval (file 13). Others are shown the Content Creator form first.
+ * Requests sent before that change are still listed until they are answered.
  */
 export default function CommunitiesView() {
-  const { notify, creator } = useSession();
+  const { notify, creator, refreshCreator } = useSession();
   const router = useRouter();
   const lotusAdmin = Boolean(creator?.isAdmin);
   const [query, setQuery] = useState('');
@@ -37,7 +37,7 @@ export default function CommunitiesView() {
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [creating, setCreating] = useState<null | 'community' | 'super'>(null);
-  const [requesting, setRequesting] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(query), 250);
@@ -51,7 +51,8 @@ export default function CommunitiesView() {
   const supers = all.filter((c) => c.isSuper);
   const shown = all.filter((c) => !c.isSuper && (filter === 'all' || c.joined));
   const none = !list.loading && !list.error && !debounced && all.length === 0;
-  const canRequest = !lotusAdmin && myRequests.data !== null && !myRequests.loading;
+  // Creating needs a completed Content Creator form (approved automatically).
+  const startCreate = (kind: 'community' | 'super') => (creator?.canPublish ? setCreating(kind) : setApplying(true));
 
   const toggle = async (c: CommunityCard) => {
     if (c.visibility === 'private' && !c.joined) return router.push(`/groups/${c.id}`);
@@ -117,29 +118,21 @@ export default function CommunitiesView() {
         title="Communities"
         subtitle="Find devotees who share your interests: kirtan, scripture study, seva and more."
         actions={
-          lotusAdmin ? (
-            <div className={ui.row}>
-              <button type="button" className={ui.btnGhost} onClick={() => setCreating('super')}>
-                <PlusIcon /> Super Community
-              </button>
-              <button type="button" className={ui.btn} onClick={() => setCreating('community')}>
-                <PlusIcon /> Create community
-              </button>
-            </div>
-          ) : (
-            canRequest && (
-              <button type="button" className={ui.btn} onClick={() => setRequesting(true)}>
-                <PlusIcon /> Request a community
-              </button>
-            )
-          )
+          <div className={ui.row}>
+            <button type="button" className={ui.btnGhost} onClick={() => startCreate('super')} disabled={!creator}>
+              <PlusIcon /> Super Community
+            </button>
+            <button type="button" className={ui.btn} onClick={() => startCreate('community')} disabled={!creator}>
+              <PlusIcon /> Create community
+            </button>
+          </div>
         }
       />
 
-      {(myRequests.data?.length ?? 0) > 0 && (
+      {(myRequests.data?.filter((r) => r.status === 'pending').length ?? 0) > 0 && (
         <section className={ui.card}>
           <h3 className={styles.sectionTitle}>Your community requests</h3>
-          {myRequests.data!.map((r) => (
+          {myRequests.data!.filter((r) => r.status === 'pending').map((r) => (
             <div key={r.id} className={styles.requestRow}>
               <span>
                 <b>{r.name}</b>
@@ -184,14 +177,8 @@ export default function CommunitiesView() {
           <EmptyState
             icon={<UsersIcon />}
             title="No communities yet"
-            text={lotusAdmin ? 'Create the first community for devotees to join.' : 'Ask for the first community: a LOTUS administrator reviews every request.'}
-            action={
-              lotusAdmin
-                ? { label: 'Create a community', onClick: () => setCreating('community') }
-                : canRequest
-                  ? { label: 'Request a community', onClick: () => setRequesting(true) }
-                  : undefined
-            }
+            text="Create the first community for devotees to join. You need to complete the Content Creator form first."
+            action={{ label: 'Create a community', onClick: () => startCreate('community') }}
           />
         </section>
       ) : (
@@ -233,7 +220,7 @@ export default function CommunitiesView() {
               <EmptyState
                 icon={<UsersIcon />}
                 title={debounced ? `No communities match “${debounced}”` : filter === 'joined' ? 'You have not joined a community yet' : 'No communities yet'}
-                text={filter === 'joined' ? 'Join a community to see its posts and members.' : 'New communities appear here once a LOTUS administrator approves them.'}
+                text={filter === 'joined' ? 'Join a community to see its posts and members.' : 'Members who completed the Content Creator form can create one.'}
                 action={filter === 'joined' ? { label: 'Browse all communities', onClick: () => setFilter('all') } : undefined}
               />
             )}
@@ -253,88 +240,13 @@ export default function CommunitiesView() {
           }}
         />
       )}
-      {requesting && (
-        <RequestModal
-          onClose={() => setRequesting(false)}
-          onSent={() => {
-            setRequesting(false);
-            myRequests.reload();
-          }}
+      {applying && (
+        <CreatorApplicationModal
+          application={creator?.application ?? null}
+          onClose={() => setApplying(false)}
+          onSubmitted={() => refreshCreator().catch(() => undefined)}
         />
       )}
     </div>
-  );
-}
-
-/** A member asks for a new community; a LOTUS admin approves it and the member becomes its Community Creator. */
-function RequestModal({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
-  const { notify } = useSession();
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('');
-  const [visibility, setVisibility] = useState<CommunityVisibility>('public');
-  const [reason, setReason] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const send = async () => {
-    if (name.trim().length < 3) return setError('Give the community a name of at least 3 characters.');
-    setSaving(true);
-    setError(null);
-    try {
-      await submitCommunityRequest({ name, description, category, visibility, reason });
-      notify('Request sent. A LOTUS administrator will review it.');
-      onSent();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not send the request.');
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Modal
-      title="Request a community"
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className={ui.btnGhost} onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className={ui.btn} onClick={send} disabled={saving}>
-            {saving ? 'Sending…' : 'Send request'}
-          </button>
-        </>
-      }
-    >
-      <div className={ui.stack}>
-        <Notice>When a LOTUS administrator approves it, the community is created and you become its Community Creator (its admin).</Notice>
-        <label className={ui.field}>
-          <span className={ui.label}>Community name</span>
-          <input className={ui.input} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <label className={ui.field}>
-          <span className={ui.label}>What is it about?</span>
-          <textarea className={ui.textarea} value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} />
-        </label>
-        <div className={ui.formGrid}>
-          <label className={ui.field}>
-            <span className={ui.label}>Category</span>
-            <input className={ui.input} value={category} maxLength={40} placeholder="Education, Kirtan, Seva…" onChange={(e) => setCategory(e.target.value)} />
-          </label>
-          <label className={ui.field}>
-            <span className={ui.label}>Who can see posts</span>
-            <select className={ui.select} value={visibility} onChange={(e) => setVisibility(e.target.value as CommunityVisibility)}>
-              <option value="public">Public</option>
-              <option value="private">Private (members only)</option>
-            </select>
-          </label>
-        </div>
-        <label className={ui.field}>
-          <span className={ui.label}>Why should LOTUS have this community? (optional)</span>
-          <textarea className={ui.textarea} value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
-        </label>
-        {error && <Notice tone="error">{error}</Notice>}
-      </div>
-    </Modal>
   );
 }

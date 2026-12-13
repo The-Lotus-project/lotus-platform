@@ -313,6 +313,20 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     return (check(res) as string | null) ?? '';
   }
 
+  /**
+   * The owner-only About fields and what the viewer may see (13 Dec update, file 13).
+   * The database decides (get_profile_about). Before file 13 everything stays as it was.
+   */
+  async function withPrivateFields(row: ProfileRow, profile: Profile): Promise<Profile> {
+    const [address, about] = await Promise.all([presentAddress(row), sb.rpc('get_profile_about', { p_user: row.id })]);
+    profile.location = address;
+    if (about.error && missing(about.error)) return profile;
+    const a = check(about) as { about?: boolean; soulmates?: boolean; maritalStatus?: string | null } | null;
+    profile.access = { about: Boolean(a?.about), soulmates: Boolean(a?.soulmates) };
+    profile.maritalStatus = (a?.maritalStatus || row.marital_status || '') as Profile['maritalStatus'];
+    return profile;
+  }
+
   /** Ids an administrator pinned to the right sidebar ([] until the UI update SQL has been run). */
   async function featuredIds(kind: FeaturedKind): Promise<string[]> {
     const res = await sb.from('featured_items').select('item_id').eq('kind', kind).order('created_at', { ascending: false }).limit(20);
@@ -439,8 +453,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     async getProfileById(id) {
       const row = (await profileRow((cols) => sb.from('profiles').select(cols).eq('id', id).maybeSingle())) as ProfileRow | null;
       if (!row) return null;
-      const profile = toProfile(row);
-      profile.location = await presentAddress(row);
+      const profile = await withPrivateFields(row, toProfile(row));
       // The email is private (profile_private): only the member can read their own.
       const priv = check(await sb.from('profile_private').select('email').eq('id', id).maybeSingle()) as { email: string } | null;
       if (priv) profile.email = priv.email;
@@ -455,9 +468,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const exact = username.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
       const row = (await profileRow((cols) => sb.from('profiles').select(cols).ilike('username', exact).maybeSingle())) as ProfileRow | null;
       if (!row) return null;
-      const profile = toProfile(row);
-      profile.location = await presentAddress(row);
-      return profile;
+      return withPrivateFields(row, toProfile(row));
     },
     async updateProfile(patch) {
       const uid = await me();
@@ -889,14 +900,17 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
 
     async listStories() {
       const uid = await me();
-      const rows = check(
-        await sb
+      const read = (cols: string) =>
+        sb
           .from('stories')
-          .select(`id, image_url, caption, created_at, author:profiles!stories_user_id_fkey(${MINI})`)
+          .select(`${cols}, author:profiles!stories_user_id_fkey(${MINI})`)
           .gt('expires_at', new Date().toISOString())
           .order('created_at', { ascending: true })
-          .limit(300),
-      ) as unknown as { id: string; image_url: string; caption: string; created_at: string; author: MiniProfile }[];
+          .limit(300);
+      let res = await read('id, image_url, caption, created_at, audio_url');
+      // Before database file 13 stories have no audio column.
+      if (res.error && missing(res.error)) res = await read('id, image_url, caption, created_at');
+      const rows = check(res) as unknown as { id: string; image_url: string; caption: string; created_at: string; audio_url?: string; author: MiniProfile }[];
       // View counts for your own stories (the policy only lets the owner read them).
       const own = rows.filter((r) => r.author.id === uid).map((r) => r.id);
       const views = new Map<string, number>();
@@ -907,20 +921,27 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const groups = new Map<string, StoryGroup>();
       for (const r of rows) {
         const g = groups.get(r.author.id) ?? { author: toSummary(r.author), stories: [] };
-        g.stories.push({ id: r.id, imageUrl: r.image_url, caption: r.caption, createdAt: r.created_at, ...(r.author.id === uid ? { viewCount: views.get(r.id) ?? 0 } : {}) });
+        g.stories.push({
+          id: r.id,
+          imageUrl: r.image_url,
+          caption: r.caption,
+          createdAt: r.created_at,
+          audioUrl: isSafeLink(r.audio_url ?? '') ? (r.audio_url ?? '') : '',
+          ...(r.author.id === uid ? { viewCount: views.get(r.id) ?? 0 } : {}),
+        });
         groups.set(r.author.id, g);
       }
       // Your own stories first, then whoever posted most recently.
       const last = (g: StoryGroup) => g.stories[g.stories.length - 1].createdAt;
       return [...groups.values()].sort((a, b) => (a.author.id === uid ? -1 : b.author.id === uid ? 1 : last(b).localeCompare(last(a))));
     },
-    async addStory(file, caption = '') {
+    async addStory(file, caption = '', audioUrl = '') {
       const uid = await me();
       const text = optionalText(caption, 'Caption', LIMITS.storyCaption);
       checkUpload('stories', file);
       const url = await api.uploadImage('stories', file);
-      // The database sets the 24-hour expiry itself.
-      check(await sb.from('stories').insert({ user_id: uid, image_url: url, caption: text }));
+      // The database sets the 24-hour expiry itself, and checks the audio is the member's own or from the LOTUS library.
+      check(await sb.from('stories').insert({ user_id: uid, image_url: url, caption: text, ...(audioUrl ? { audio_url: audioUrl } : {}) }));
     },
     async deleteStory(id) {
       const uid = await me();
@@ -1171,8 +1192,8 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     /* ---------------- marketplace ---------------- */
 
     async listAllMarketCategories() {
-      const rows = check(await sb.from('market_categories').select('*').order('sort')) as { id: string; name: string; image_url: string }[];
-      return rows.map((r) => ({ id: String(r.id), name: r.name, imageUrl: r.image_url }));
+      const rows = check(await sb.from('market_categories').select('*').order('sort')) as { id: string; name: string; image_url: string; created_by?: string | null }[];
+      return rows.map((r) => ({ id: String(r.id), name: r.name, imageUrl: r.image_url, createdBy: r.created_by ?? null }));
     },
     async addMarketCategory(name, imageUrl) {
       const label = requireText(name, 'Category name', 40);
@@ -1186,9 +1207,9 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const sort = existing.reduce((m, c) => Math.max(m, c.sort ?? 0), 0) + 1;
       const res = await sb.from('market_categories').insert({ id, name: label, image_url: imageUrl.trim(), sort }).select('id, name, image_url').single();
       if (res.error && /row-level security|permission/i.test(res.error.message))
-        throw new LotusError('forbidden', 'Only LOTUS administrators can add marketplace categories.');
+        throw new LotusError('forbidden', 'Only approved shop owners and LOTUS administrators can add marketplace categories.');
       const r = check(res) as { id: string; name: string; image_url: string };
-      return { id: String(r.id), name: r.name, imageUrl: r.image_url };
+      return { id: String(r.id), name: r.name, imageUrl: r.image_url, createdBy: await me() };
     },
     async listListings({ categoryId, search, sort = 'newest', sellerId, savedOnly }) {
       const uid = await me();
@@ -1252,7 +1273,7 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const uid = await me();
       let q = sb.from('reels').select('*').order('created_at', { ascending: false }).limit(50);
       if (opts?.authorId) q = q.eq('author_id', opts.authorId);
-      const rows = feature(await q, 'Reels') as { id: string; author_id: string; video_url: string; caption: string; created_at: string }[];
+      const rows = feature(await q, 'Reels') as { id: string; author_id: string; video_url: string; caption: string; created_at: string; audio_url?: string }[];
       if (!rows.length) return [];
       const [people, likes] = await Promise.all([
         profileMap(rows.map((r) => r.author_id)),
@@ -1265,14 +1286,15 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
         videoUrl: r.video_url,
         caption: r.caption,
         createdAt: r.created_at,
+        audioUrl: isSafeLink(r.audio_url ?? '') ? (r.audio_url ?? '') : '',
         likeCount: likeRows.filter((l) => l.reel_id === r.id).length,
         liked: likeRows.some((l) => l.reel_id === r.id && l.user_id === uid),
       }));
     },
-    async createReel(file, caption) {
+    async createReel(file, caption, audioUrl = '') {
       const uid = await me();
       const url = await api.uploadImage('reels', file);
-      const res = await sb.from('reels').insert({ author_id: uid, video_url: url, caption: caption.trim().slice(0, 300) });
+      const res = await sb.from('reels').insert({ author_id: uid, video_url: url, caption: caption.trim().slice(0, 300), ...(audioUrl ? { audio_url: audioUrl } : {}) });
       if (res.error && /row-level security/i.test(res.error.message))
         throw new Error('Only approved Content Creators can publish reels. Apply from the + button.');
       feature(res, 'Reels');
@@ -1421,6 +1443,8 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       const next = { ...(await api.getSettings()), ...patch };
       oneOf(next.allowMessagesFrom, ['everyone', 'friends'] as const, 'messaging option');
       oneOf(next.presentAddressVisibility, ['everyone', 'friends', 'only_me'] as const, 'Present Address option');
+      oneOf(next.aboutVisibility, ['everyone', 'friends', 'only_me'] as const, 'About option');
+      oneOf(next.soulmatesVisibility, ['everyone', 'friends', 'only_me'] as const, 'Soulmate option');
       const base = {
         user_id: uid,
         notify_comments: next.notifyComments,
@@ -1432,9 +1456,17 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
       };
       let res = await sb
         .from('user_settings')
-        .upsert({ ...base, present_address_visibility: next.presentAddressVisibility })
+        .upsert({
+          ...base,
+          present_address_visibility: next.presentAddressVisibility,
+          about_visibility: next.aboutVisibility,
+          soulmates_visibility: next.soulmatesVisibility,
+        })
         .select('*')
         .single();
+      // Before the 13 Dec update there are no About / Soulmate columns: save the rest.
+      if (res.error && missing(res.error) && patch.aboutVisibility === undefined && patch.soulmatesVisibility === undefined)
+        res = await sb.from('user_settings').upsert({ ...base, present_address_visibility: next.presentAddressVisibility }).select('*').single();
       // Before the privacy SQL has run there is no Present Address column: save the rest.
       if (res.error && missing(res.error) && patch.presentAddressVisibility === undefined)
         res = await sb.from('user_settings').upsert(base).select('*').single();
@@ -1796,6 +1828,8 @@ type SettingsRow = {
   notify_friend_requests: boolean;
   allow_messages_from: 'everyone' | 'friends';
   present_address_visibility?: 'everyone' | 'friends' | 'only_me';
+  about_visibility?: 'everyone' | 'friends' | 'only_me';
+  soulmates_visibility?: 'everyone' | 'friends' | 'only_me';
 };
 const toSettings = (r: SettingsRow): UserSettings => ({
   notifyComments: r.notify_comments,
@@ -1804,6 +1838,8 @@ const toSettings = (r: SettingsRow): UserSettings => ({
   notifyFriendRequests: r.notify_friend_requests,
   allowMessagesFrom: r.allow_messages_from,
   presentAddressVisibility: r.present_address_visibility ?? 'friends',
+  aboutVisibility: r.about_visibility ?? 'only_me',
+  soulmatesVisibility: r.soulmates_visibility ?? 'only_me',
 });
 
 const toRsvp = (r: unknown): EventRsvp => {

@@ -23,7 +23,7 @@ export default function SecurityPrivacyView() {
       <section className={ui.card} aria-label={t('How LOTUS protects you')}>
         <ul className={styles.steps}>
           <li>{t('Your email address is private. Only you can see it.')}</li>
-          <li>{t('You choose who can see your Present Address: every member, only your Soulmates (the default) or only you.')}</li>
+          <li>{t('You choose who can see your About, Soulmates and Present Address in Profile settings. Your Dashboard, Courses, Badges and Activity are private.')}</li>
           <li>{t('Messages and their photos can only be opened by the people in the conversation.')}</li>
           <li>{t('Blocked members cannot message you, and you no longer see each other’s posts or stories.')}</li>
         </ul>

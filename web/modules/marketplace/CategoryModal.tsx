@@ -7,7 +7,7 @@ import { useSession } from '@/components/app/SessionProvider';
 import ImageField from '@/components/ui/ImageField';
 import ui from '@/components/ui/ui.module.css';
 
-/** New marketplace category (administrators; the database refuses anyone else). */
+/** New marketplace category (approved shop owners and administrators; the database refuses anyone else). */
 export default function CategoryModal({ onClose, onSaved }: { onClose: () => void; onSaved: (c: MarketCategory) => void }) {
   const { api } = useSession();
   const [name, setName] = useState('');

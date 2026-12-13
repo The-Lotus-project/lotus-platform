@@ -106,7 +106,8 @@ export interface LotusApi {
 
   // stories (Newsfeed) and feedback
   listStories(): Promise<StoryGroup[]>;
-  addStory(file: File, caption?: string): Promise<void>;
+  /** audioUrl: from uploadAudio() or a LOTUS library track (needs database file 13). */
+  addStory(file: File, caption?: string, audioUrl?: string): Promise<void>;
   deleteStory(id: string): Promise<void>;
   /** Records that you saw someone else's story (no-op for your own). */
   markStoryViewed(id: string): Promise<void>;
@@ -191,7 +192,7 @@ export interface LotusApi {
 
   // marketplace
   listAllMarketCategories(): Promise<MarketCategory[]>;
-  /** LOTUS administrators only (enforced by RLS). */
+  /** Approved shop owners and LOTUS administrators (enforced by RLS). */
   addMarketCategory(name: string, imageUrl: string): Promise<MarketCategory>;
   listListings(query: ListingQuery): Promise<Listing[]>;
   getListing(id: string): Promise<Listing | null>;
@@ -201,7 +202,7 @@ export interface LotusApi {
 
   // reels
   listReels(opts?: { authorId?: string }): Promise<Reel[]>;
-  createReel(file: File, caption: string): Promise<void>;
+  createReel(file: File, caption: string, audioUrl?: string): Promise<void>;
   deleteReel(id: string): Promise<void>;
   setReelLiked(id: string, liked: boolean): Promise<void>;
 

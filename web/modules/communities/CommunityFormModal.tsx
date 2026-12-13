@@ -10,7 +10,7 @@ import { saveCommunitySettings, type CommunityInfo, type CommunityPosting, type 
 
 /**
  * Create a community (LOTUS admins) or edit its settings (community admins and LOTUS admins).
- * The database decides who may save what: only LOTUS admins can turn on Super Community.
+ * The database decides who may save what: a community's own admin (or a LOTUS admin) can turn on Super Community.
  */
 export default function CommunityFormModal({
   community,
@@ -23,8 +23,7 @@ export default function CommunityFormModal({
   onSaved: (id: string) => void;
   superDefault?: boolean;
 }) {
-  const { notify, creator } = useSession();
-  const lotusAdmin = Boolean(creator?.isAdmin);
+  const { notify } = useSession();
   const upgraded = community?.upgraded ?? true;
   const [name, setName] = useState(community?.name ?? '');
   const [description, setDescription] = useState(community?.description ?? '');
@@ -50,7 +49,7 @@ export default function CommunityFormModal({
     try {
       const id = await saveCommunitySettings(
         community?.id ?? null,
-        { name, description, imageUrl, coverUrl, rules, category, visibility, posting, isSuper: lotusAdmin ? isSuper : undefined },
+        { name, description, imageUrl, coverUrl, rules, category, visibility, posting, isSuper },
         upgraded,
       );
       notify(community ? 'Community updated.' : 'Community created.');
@@ -122,7 +121,7 @@ export default function CommunityFormModal({
                 </select>
               </label>
             </div>
-            {lotusAdmin && (
+            {(
               <label className={ui.check}>
                 <input type="checkbox" checked={isSuper} onChange={(e) => setIsSuper(e.target.checked)} disabled={Boolean(community?.parentId)} />
                 <span>

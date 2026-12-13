@@ -36,7 +36,7 @@ export const REPORT_TARGETS = ['post', 'comment', 'story', 'reel', 'listing', 'c
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
 /** What each bucket accepts. Mirrors the bucket settings in the migration. */
-export const BUCKET_RULES: Record<ImageBucket | 'message-attachments', { maxBytes: number; types: Record<string, string> }> = {
+export const BUCKET_RULES: Record<ImageBucket | 'message-attachments' | 'audio', { maxBytes: number; types: Record<string, string> }> = {
   avatars: { maxBytes: 5 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' } },
   covers: { maxBytes: 8 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } },
   'post-images': { maxBytes: 8 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' } },
@@ -45,6 +45,20 @@ export const BUCKET_RULES: Record<ImageBucket | 'message-attachments', { maxByte
   'market-images': { maxBytes: 8 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' } },
   reels: { maxBytes: 50 * 1024 * 1024, types: { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' } },
   'message-attachments': { maxBytes: 8 * 1024 * 1024, types: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' } },
+  // Audio for reels and stories, and the LOTUS audio library (database file 13).
+  audio: {
+    maxBytes: 10 * 1024 * 1024,
+    types: {
+      'audio/mpeg': 'mp3',
+      'audio/mp4': 'm4a',
+      'audio/x-m4a': 'm4a',
+      'audio/aac': 'aac',
+      'audio/wav': 'wav',
+      'audio/x-wav': 'wav',
+      'audio/ogg': 'ogg',
+      'audio/webm': 'webm',
+    },
+  },
 };
 
 const EXT_TO_TYPE: Record<string, string> = {
@@ -56,6 +70,11 @@ const EXT_TO_TYPE: Record<string, string> = {
   mp4: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
 };
 
 /**

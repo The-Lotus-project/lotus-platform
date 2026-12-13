@@ -153,3 +153,121 @@
     gap: 1rem 0.8rem;
   }
 }
+
+.controlsRight {
+  display: flex;
+  gap: 0.8rem;
+}
+.audioTag {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 99rem;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+
+/* ---- Full-screen player (tap a reel) ---- */
+.full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  display: grid;
+  place-items: center;
+  overscroll-behavior: contain;
+}
+.fullVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+}
+.fullClose {
+  position: absolute;
+  top: max(1.4rem, env(safe-area-inset-top));
+  right: 1.4rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.fullSide {
+  position: absolute;
+  right: 1.4rem;
+  bottom: max(9rem, calc(env(safe-area-inset-bottom) + 9rem));
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.fullAction {
+  width: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  color: #fff;
+  font-size: 2.6rem;
+  text-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.6);
+}
+.fullAction small {
+  font-size: 1.1rem;
+}
+.fullAction:disabled {
+  opacity: 0.35;
+}
+.fullAction.liked {
+  color: #ff4d6d;
+}
+.up {
+  transform: rotate(90deg);
+}
+.down {
+  transform: rotate(-90deg);
+}
+.fullMeta {
+  position: absolute;
+  left: 1.6rem;
+  right: 8rem;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  color: #fff;
+  font-size: 1.4rem;
+  text-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.fullAuthor {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.fullAuthor small {
+  opacity: 0.8;
+}
+.fullAudio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.9;
+}
+.full .bigPlay {
+  z-index: 2;
+}
+.full .controls button:focus-visible,
+.fullClose:focus-visible,
+.fullAction:focus-visible {
+  outline: 0.25rem solid var(--o);
+  outline-offset: 0.2rem;
+}

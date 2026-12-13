@@ -9,7 +9,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { errorResponse, okResponse, safeEqual } from './http';
 
-export const CLEANUP_BUCKETS = ['stories', 'post-images', 'avatars', 'covers', 'certificates', 'market-images', 'reels', 'message-attachments'] as const;
+// 'audio' (13 Dec, file 13): reel and story audio and the LOTUS library. Before file 13 the database refuses it and it is skipped.
+export const CLEANUP_BUCKETS = ['stories', 'post-images', 'avatars', 'covers', 'certificates', 'market-images', 'reels', 'message-attachments', 'audio'] as const;
 
 /**
  * Files that list_orphaned_media() (database) does not know about yet: post videos
