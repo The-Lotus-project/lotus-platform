@@ -582,11 +582,12 @@
 .adList .adCard {
   gap: 0.4rem;
 }
-/* A thin strip of the page background between ads, edge to edge, so each ad reads as its own card. */
-.adList .adCard + .adCard {
+/* A thin strip of the page background between ads, edge to edge, so each ad reads as its own card.
+   Each ad sits in a tracking wrapper (.adItem), so the strip goes between wrappers. */
+.adList .adItem + .adItem {
   position: relative;
 }
-.adList .adCard + .adCard::before {
+.adList .adItem + .adItem::before {
   content: '';
   position: absolute;
   left: -2rem;

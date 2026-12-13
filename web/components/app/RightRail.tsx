@@ -190,7 +190,7 @@ export default function RightRail() {
 function TrackedAd({ item }: { item: Announcement }) {
   const { ref, onClick } = useAdTracking<HTMLDivElement>(item.id);
   return (
-    <div ref={ref} onClickCapture={onClick}>
+    <div ref={ref} onClickCapture={onClick} className={styles.adItem}>
       <PromoCard item={item} />
     </div>
   );
