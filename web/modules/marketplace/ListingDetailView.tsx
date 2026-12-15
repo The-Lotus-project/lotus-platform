@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { timeAgo } from '@/lib/lotus';
-import { ArrowLeftIcon, BookmarkIcon, ChatIcon, FlagIcon, PenIcon, PinIcon, StoreIcon, TrashIcon } from '@/components/app/AppIcons';
+import { BookmarkIcon, ChatIcon, FlagIcon, PenIcon, PinIcon, StoreIcon, TrashIcon } from '@/components/app/AppIcons';
 import ReportModal from '@/components/moderation/ReportModal';
 import Avatar from '@/components/app/Avatar';
 import { useSession } from '@/components/app/SessionProvider';
@@ -83,9 +83,6 @@ export default function ListingDetailView({ id }: { id: string }) {
 
   return (
     <div className={ui.page}>
-      <Link href="/marketplace" className={`${ui.btnGhost} ${ui.btnSm}`} style={{ alignSelf: 'flex-start' }}>
-        <ArrowLeftIcon /> Marketplace
-      </Link>
       <section className={`${ui.card} ${styles.detail}`}>
         <div className={styles.gallery}>
           {l.imageUrls.length ? (

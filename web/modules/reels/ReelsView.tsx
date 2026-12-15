@@ -12,9 +12,12 @@ import { useSession } from '@/components/app/SessionProvider';
 import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
+import { useReelsAutoplay } from '@/lib/reelPrefs';
 import styles from './reels.module.css';
 
+/** Reel upload limits (15 Dec): 50 MB (the largest single file on the Supabase Free plan) and 90 seconds. */
 const MAX_MB = 50;
+const MAX_SECONDS = 90;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
 /** Short devotional videos. Approved Content Creators can publish; everyone can watch (tap for full screen), like and share. */
@@ -23,6 +26,7 @@ export default function ReelsView() {
   const params = useSearchParams();
   const focus = params.get('r');
   const reels = useLoad(() => api.listReels(), [api, postsVersion]);
+  const [autoplay] = useReelsAutoplay();
   // The reel shown full screen (index into the list), or null.
   const [full, setFull] = useState<number | null>(null);
   const closeFull = useCallback(() => setFull(null), []);
@@ -71,9 +75,9 @@ export default function ReelsView() {
   return (
     <div className={ui.page}>
       <PageHeader
-        eyebrow="Learn"
+        bare
+        hideTitle
         title="Reels"
-        subtitle="Short kirtans, classes and moments of seva from the community."
       />
       {reels.loading && <div className={ui.card}><Loading label="Loading reels" /></div>}
       {reels.error && <div className={ui.card}><ErrorState message={reels.error} onRetry={reels.reload} /></div>}
@@ -84,7 +88,7 @@ export default function ReelsView() {
       )}
       <div className={styles.feed}>
         {ordered.map((r, i) => (
-          <ReelCard key={r.id} reel={r} mine={r.author.id === me.id} onOpen={() => setFull(i)} onLike={() => like(r)} onShare={() => share(r)} onDelete={() => remove(r)} />
+          <ReelCard key={r.id} reel={r} autoplay={autoplay && full === null} mine={r.author.id === me.id} onOpen={() => setFull(i)} onLike={() => like(r)} onShare={() => share(r)} onDelete={() => remove(r)} />
         ))}
       </div>
       {full !== null && ordered[full] && (
@@ -127,6 +131,7 @@ function useReelAudio(video: React.RefObject<HTMLVideoElement | null>, audioUrl:
 
 function ReelCard({
   reel,
+  autoplay,
   mine,
   onOpen,
   onLike,
@@ -134,6 +139,7 @@ function ReelCard({
   onDelete,
 }: {
   reel: Reel;
+  autoplay: boolean;
   mine: boolean;
   onOpen: () => void;
   onLike: () => void;
@@ -147,14 +153,22 @@ function ReelCard({
   const [failed, setFailed] = useState(false);
   const sound = useReelAudio(video, reel.audioUrl, muted);
 
-  // Pause when scrolled out of view.
+  // Pause when scrolled out of view. With auto-play on (Settings > Reels settings), the reel that is
+  // mostly on screen plays by itself, muted as browsers require; tap the speaker for sound.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => !entry.isIntersecting && el.pause(), { threshold: 0.2 });
+    if (!autoplay) el.pause();
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (autoplay && entry.intersectionRatio >= 0.6) el.play().catch(() => undefined);
+        else if (autoplay || !entry.isIntersecting) el.pause();
+      },
+      { threshold: [0, 0.2, 0.6] },
+    );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [autoplay]);
 
   const toggle = () => {
     const el = video.current;
@@ -429,10 +443,12 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const pick = (f: File | undefined) => {
+  const pick = async (f: File | undefined) => {
     if (!f) return;
     if (!VIDEO_TYPES.includes(f.type)) return setError('Please choose an MP4, WebM or MOV video.');
     if (f.size > MAX_MB * 1024 * 1024) return setError(`Videos must be ${MAX_MB} MB or smaller.`);
+    const seconds = await videoSeconds(f);
+    if (seconds > MAX_SECONDS + 0.5) return setError(`Reels can be up to ${MAX_SECONDS} seconds long. This video is ${Math.round(seconds)} seconds.`);
     setError(null);
     setFile(f);
   };
@@ -474,7 +490,10 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
           <button type="button" className={styles.pick} onClick={() => input.current?.click()}>
             <ReelsIcon />
             <span>Choose a video</span>
-            <small>MP4, WebM or MOV · up to {MAX_MB} MB</small>
+            <small>
+              MP4, WebM or MOV · up to {MAX_MB} MB and {MAX_SECONDS} seconds
+            </small>
+            <small>Best: upright video, 9:16 (for example 1080 × 1920)</small>
           </button>
         )}
         {preview && (
@@ -494,4 +513,20 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
       </div>
     </Modal>
   );
+}
+
+/** Length of a video file in seconds (0 when the browser cannot read it; the size limit still applies). */
+function videoSeconds(file: File): Promise<number> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    const done = (n: number) => {
+      URL.revokeObjectURL(url);
+      resolve(Number.isFinite(n) ? n : 0);
+    };
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => done(v.duration);
+    v.onerror = () => done(0);
+    v.src = url;
+  });
 }

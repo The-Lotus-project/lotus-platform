@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePrefs } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { PageHeader } from '@/components/ui/States';
@@ -14,10 +13,7 @@ export default function LanguageView() {
   const { notify } = useSession();
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Language" subtitle="Choose the language for LOTUS menus, buttons and settings." />
+      <PageHeader bare title="Language" />
       <section className={ui.card}>
         <div className={styles.choices} role="radiogroup" aria-label={t('Language')}>
           {LANGUAGES.map((l) => (

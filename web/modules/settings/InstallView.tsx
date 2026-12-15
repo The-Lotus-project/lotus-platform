@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { DownloadIcon } from '@/components/app/AppIcons';
 import { useT } from '@/components/app/Preferences';
@@ -47,10 +46,7 @@ export default function InstallView() {
 
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Install LOTUS" subtitle="Open LOTUS from your home screen or desktop, like an app." />
+      <PageHeader bare title="Install LOTUS" />
       <section className={ui.card}>
         {installed ? (
           <p className={ui.prose}>{t('LOTUS is installed on this device. Open it from your home screen or app list.')}</p>

@@ -1,8 +1,6 @@
-import type { Metadata } from 'next';
-import BookingView from '@/modules/settings/BookingView';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Marketplace & Ad booking – LOTUS' };
-
+/** Shop and ad requests now live inside Marketplace settings; old links land there. */
 export default function Page() {
-  return <BookingView />;
+  redirect('/settings/marketplace#s-book');
 }

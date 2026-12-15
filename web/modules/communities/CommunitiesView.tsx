@@ -36,7 +36,7 @@ export default function CommunitiesView() {
   const [debounced, setDebounced] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string | null>(null);
-  const [creating, setCreating] = useState<null | 'community' | 'super'>(null);
+  const [creating, setCreating] = useState<null | 'community'>(null);
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function CommunitiesView() {
   const shown = all.filter((c) => !c.isSuper && (filter === 'all' || c.joined));
   const none = !list.loading && !list.error && !debounced && all.length === 0;
   // Creating needs a completed Content Creator form (approved automatically).
-  const startCreate = (kind: 'community' | 'super') => (creator?.canPublish ? setCreating(kind) : setApplying(true));
+  const startCreate = (kind: 'community') => (creator?.canPublish ? setCreating(kind) : setApplying(true));
 
   const toggle = async (c: CommunityCard) => {
     if (c.visibility === 'private' && !c.joined) return router.push(`/groups/${c.id}`);
@@ -114,18 +114,13 @@ export default function CommunitiesView() {
   return (
     <div className={ui.page}>
       <PageHeader
-        eyebrow="Connect"
+        bare
+        hideTitle
         title="Communities"
-        subtitle="Find devotees who share your interests: kirtan, scripture study, seva and more."
         actions={
-          <div className={ui.row}>
-            <button type="button" className={ui.btnGhost} onClick={() => startCreate('super')} disabled={!creator}>
-              <PlusIcon /> Super Community
-            </button>
-            <button type="button" className={ui.btn} onClick={() => startCreate('community')} disabled={!creator}>
-              <PlusIcon /> Create community
-            </button>
-          </div>
+          <button type="button" className={ui.iconBtnBrand} onClick={() => startCreate('community')} disabled={!creator} aria-label="Create community" title="Create community">
+            <PlusIcon />
+          </button>
         }
       />
 
@@ -232,7 +227,6 @@ export default function CommunitiesView() {
 
       {creating && (
         <CommunityFormModal
-          superDefault={creating === 'super'}
           onClose={() => setCreating(null)}
           onSaved={(id) => {
             setCreating(null);

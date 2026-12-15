@@ -21,7 +21,7 @@ export function AdsTab({ canSeeCampaigns }: { canSeeCampaigns: boolean }) {
         <h2 className={panel.cardTitle}>Feed advertisements</h2>
         <p className={ui.muted}>
           Shown between posts in the main feed, labelled “Sponsored”, with a way for members to report them. The right sidebar keeps its own three advertisements under{' '}
-          <Link href="/admin/right-sidebar">Advertisement &amp; Promotion</Link>.
+          <Link href="/admin/right-sidebar">Right sidebar ads</Link>.
         </p>
       </section>
       {!campaigns.loading && <AdsPanel placement="feed" campaigns={canSeeCampaigns ? (campaigns.data ?? []).filter((c) => c.status !== 'ended') : undefined} />}

@@ -1,26 +1,23 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { timeAgo } from '@/lib/lotus';
 import { listBookingRequests, sendBookingRequest, withdrawBookingRequest, type BookingKind, type BookingRequest } from '@/lib/lotus/shopApi';
 import { MegaphoneIcon, StoreIcon } from '@/components/app/AppIcons';
-import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
-import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/components/ui/States';
+import { EmptyState, ErrorState, Loading, Notice } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { SectionHead } from './SettingsView';
-import styles from './settings.module.css';
 
 const STATUS: Record<BookingRequest['status'], string> = { pending: 'Waiting for the LOTUS team', approved: 'Approved', declined: 'Not approved' };
 
 /**
- * Marketplace & Ad booking: how members reach the LOTUS team to open a Marketplace shop
- * or book an advertisement. A LOTUS admin answers in Admin > Revenue.
+ * Shop and ad requests: how members reach the LOTUS team to open a Marketplace shop
+ * or book an advertisement. Shown only inside Settings > Marketplace settings.
+ * A LOTUS admin answers in Admin > Advertisement & Promotion > Shop & Ad requests.
  */
-export default function BookingView() {
-  const t = useT();
+export default function BookingSections() {
   const { notify } = useSession();
   const mine = useLoad(() => listBookingRequests({ mine: true }), []);
   const [kind, setKind] = useState<BookingKind>('shop');
@@ -56,17 +53,12 @@ export default function BookingView() {
   };
 
   return (
-    <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Marketplace & Ad booking" subtitle="Ask the LOTUS team to open your Marketplace shop or to book an advertisement." />
-
+    <>
       <section className={ui.card} aria-labelledby="s-book">
         <SectionHead
           id="s-book"
           icon={kind === 'shop' ? <StoreIcon /> : <MegaphoneIcon />}
-          title="Send a request"
+          title="Open a shop or book an advertisement"
           text="Everyone can browse and buy in the Marketplace. To sell, your shop must first be approved by the LOTUS team, the same way ads are booked."
         />
         <div className={ui.stack}>
@@ -128,14 +120,14 @@ export default function BookingView() {
                   Withdraw
                 </button>
               ) : r.kind === 'shop' && r.status === 'approved' ? (
-                <Link href="/settings/marketplace" className={`${ui.btn} ${ui.btnSm}`}>
+                <a href="#s-shop" className={`${ui.btn} ${ui.btnSm}`}>
                   Open my shop
-                </Link>
+                </a>
               ) : null}
             </div>
           ))}
         </div>
       </section>
-    </div>
+    </>
   );
 }

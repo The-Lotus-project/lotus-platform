@@ -29,6 +29,16 @@
   gap: 1.6rem;
   flex-wrap: wrap;
 }
+.pageHeadBare {
+  padding: 0 0.4rem;
+}
+.titleBare {
+  flex: 1;
+  font-size: 2.2rem;
+}
+.pageHeadActions {
+  margin-left: auto;
+}
 .pageHeadText {
   flex: 1;
   min-width: 22rem;
@@ -180,6 +190,25 @@
 .iconBtn:hover {
   background: var(--surface-2, #f4f4f4);
   color: var(--o);
+}
+/* Round orange icon button (e.g. the single + in Communities). */
+.iconBtnBrand {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 2.2rem;
+  background: var(--o);
+  color: #fff;
+  box-shadow: 0 0.4rem 1.2rem var(--btn-shadow, rgba(244, 123, 32, 0.25));
+}
+.iconBtnBrand:hover {
+  background: var(--o-dark);
+}
+.iconBtnBrand:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .btn svg,
 .btnGhost svg,
@@ -443,6 +472,7 @@
 .btnSoft:focus-visible,
 .btnDanger:focus-visible,
 .iconBtn:focus-visible,
+.iconBtnBrand:focus-visible,
 .tab:focus-visible {
   outline: 0.25rem solid var(--o);
   outline-offset: 0.2rem;

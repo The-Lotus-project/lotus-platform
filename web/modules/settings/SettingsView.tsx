@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { LockIcon, LogoutIcon, MailIcon } from '@/components/app/AppIcons';
 import LogoutConfirm from '@/components/app/LogoutConfirm';
-import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { Notice, PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
@@ -20,14 +19,10 @@ const MIN_PASSWORD = 8;
  * Profile content lives in Profile settings (ProfileSettingsView).
  */
 export default function SettingsView() {
-  const t = useT();
 
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="General Settings" subtitle="Your sign-in details, notifications, sessions and account." />
+      <PageHeader bare title="General Settings" />
 
       <EmailSection />
       <PasswordSection />

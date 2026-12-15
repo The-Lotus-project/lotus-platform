@@ -5,7 +5,6 @@ import { useState } from 'react';
 import type { Listing, MarketCategory } from '@/lib/lotus';
 import { deleteMarketCategory, getMyShop } from '@/lib/lotus/shopApi';
 import { PlusIcon, StoreIcon, TrashIcon } from '@/components/app/AppIcons';
-import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
@@ -13,6 +12,7 @@ import ui from '@/components/ui/ui.module.css';
 import CategoryModal from '@/modules/marketplace/CategoryModal';
 import ListingFormModal from '@/modules/marketplace/ListingFormModal';
 import { price } from '@/modules/marketplace/format';
+import BookingSections from './BookingView';
 import { SectionHead } from './SettingsView';
 import styles from './settings.module.css';
 
@@ -22,7 +22,6 @@ import styles from './settings.module.css';
  * mark sold, hide or delete). Selling needs a shop approved by the LOTUS team.
  */
 export default function MarketplaceSettingsView() {
-  const t = useT();
   const { api, me, notify, creator } = useSession();
   const shop = useLoad(() => getMyShop(), []);
   const categories = useLoad(() => api.listAllMarketCategories(), [api]);
@@ -77,10 +76,7 @@ export default function MarketplaceSettingsView() {
 
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Marketplace settings" subtitle="Manage your shop, your categories and the items you sell." />
+      <PageHeader bare title="Marketplace settings" />
 
       <section className={ui.card} aria-labelledby="s-shop">
         <SectionHead id="s-shop" icon={<StoreIcon />} title="My shop" text="Anyone can browse and buy. Selling needs a shop approved by the LOTUS team." />
@@ -96,14 +92,14 @@ export default function MarketplaceSettingsView() {
                   : 'Your shop is open.'}
             </Notice>
           ) : shop.data.hasShop ? (
-            <Notice tone="error">The LOTUS team has closed your shop for now. Contact them through Marketplace &amp; Ad booking.</Notice>
+            <Notice tone="error">The LOTUS team has closed your shop for now. Contact them with the request form below.</Notice>
           ) : (
             <div className={ui.stack}>
               <p className={ui.muted}>You do not have a shop yet.</p>
               <div className={ui.row}>
-                <Link href="/settings/bookings" className={ui.btn}>
+                <a href="#s-book" className={ui.btn}>
                   Ask to open a shop
-                </Link>
+                </a>
               </div>
             </div>
           ))}
@@ -182,6 +178,8 @@ export default function MarketplaceSettingsView() {
           ))}
         </div>
       </section>
+
+      <BookingSections />
 
       {addingCategory && (
         <CategoryModal

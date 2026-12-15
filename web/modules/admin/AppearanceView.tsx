@@ -6,7 +6,8 @@ import panel from './panel.module.css';
 
 const ASSETS: { src: string; name: string; used: string; dark?: boolean }[] = [
   { src: '/brand/lotus-combo-mark.png', name: 'Combo Mark', used: 'Landing, Login and Sign-up pages, About LOTUS' },
-  { src: '/brand/lotus-wordmark.png', name: 'Wordmark', used: 'Main website header (feed)' },
+  { src: '/brand/lotus-logo-mark.png', name: 'Pictorial Mark', used: 'Main website header (all member pages)' },
+  { src: '/brand/lotus-wordmark.png', name: 'Wordmark', used: 'Not in use (kept for later)' },
   { src: '/brand/lotus-admin-icon-512.png', name: 'LOTUS icon (pictorial mark)', used: 'Admin Panel logo, Admin sign-in, Website OFF / Maintenance screen', dark: true },
   { src: '/brand/icon-512.png', name: 'App icon', used: 'Installed app (phone home screen) and browser tab' },
 ];

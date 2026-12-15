@@ -8,8 +8,6 @@ import { EXPENSE_CATEGORIES, getFinanceAccess, getRevenueSummary, REVENUE_SOURCE
 import { useAdminRole } from '../AdminShell';
 import panel from '../panel.module.css';
 import { AdvertisersTab } from './AdvertisersTab';
-import { AdsTab } from './AdsTab';
-import { BookingsTab } from './BookingsTab';
 import { AllocationTab } from './AllocationTab';
 import { RecordsTab } from './RecordsTab';
 import { ReportsTab } from './ReportsTab';
@@ -17,11 +15,9 @@ import { SetupTab } from './SetupTab';
 import { inr, PERIODS, periodRange, type PeriodId } from './format';
 import css from './revenue.module.css';
 
-type Tab = 'dashboard' | 'ads' | 'bookings' | 'advertisers' | 'records' | 'allocation' | 'reports' | 'setup';
+type Tab = 'dashboard' | 'advertisers' | 'records' | 'allocation' | 'reports' | 'setup';
 const TABS: { id: Tab; label: string; finance: boolean }[] = [
   { id: 'dashboard', label: 'Revenue Dashboard', finance: true },
-  { id: 'ads', label: 'Advertisements', finance: false },
-  { id: 'bookings', label: 'Shop & Ad requests', finance: false },
   { id: 'advertisers', label: 'Advertisers & Campaigns', finance: true },
   { id: 'records', label: 'Transactions & Expenses', finance: true },
   { id: 'allocation', label: 'Funds & Allocation', finance: true },
@@ -41,12 +37,14 @@ export default function RevenueView() {
   const a: FinanceAccess = access.data ?? { ready: false, canView: false, canManage: false };
 
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('tab') as Tab | null;
-    if (t && TABS.some((x) => x.id === t)) setTab(t);
+    const t = new URLSearchParams(window.location.search).get('tab');
+    // Advertisements and Shop & Ad requests moved to Advertisement & Promotion (15 Dec); old links follow them.
+    if (t === 'ads' || t === 'bookings') window.location.replace(`/admin/right-sidebar?tab=${t === 'ads' ? 'feed' : 'requests'}`);
+    else if (t && TABS.some((x) => x.id === t)) setTab(t as Tab);
   }, []);
   // Admins without finance access start on the parts they may use.
   useEffect(() => {
-    if (access.data && !access.data.canView && TABS.find((x) => x.id === tab)?.finance) setTab('ads');
+    if (access.data && !access.data.canView && TABS.find((x) => x.id === tab)?.finance) setTab('setup');
   }, [access.data, tab]);
 
   const pick = (t: Tab) => {
@@ -75,7 +73,7 @@ export default function RevenueView() {
       )}
       {access.data && a.ready && !a.canView && (
         <Notice>
-          Financial figures are only shown to finance administrators. {role === 'super_admin' ? 'Give access under Payments & Setup.' : 'A Super Admin can give you access.'} You can still manage advertisements.
+          Financial figures are only shown to finance administrators. {role === 'super_admin' ? 'Give access under Payments & Setup.' : 'A Super Admin can give you access.'} Advertisements are managed in Advertisement &amp; Promotion.
         </Notice>
       )}
 
@@ -89,8 +87,6 @@ export default function RevenueView() {
             ))}
           </nav>
           {tab === 'dashboard' && a.canView && <Dashboard />}
-          {tab === 'ads' && <AdsTab canSeeCampaigns={a.canView} />}
-          {tab === 'bookings' && <BookingsTab />}
           {tab === 'advertisers' && a.canView && <AdvertisersTab canManage={a.canManage} />}
           {tab === 'records' && a.canView && <RecordsTab canManage={a.canManage} />}
           {tab === 'allocation' && a.canView && <AllocationTab canManage={a.canManage} isSuper={role === 'super_admin'} />}

@@ -41,7 +41,7 @@ export default function MarketplaceView() {
   // Selling needs a shop approved by the LOTUS team (13 Dec update); browsing and buying are open to all.
   const shop = useLoad(() => getMyShop(), []);
   const canSell = Boolean(shop.data?.canSell);
-  const sell = () => (canSell ? setSelling(true) : router.push('/settings/bookings'));
+  const sell = () => canSell && setSelling(true);
   const listings = useLoad(
     () =>
       api.listListings({
@@ -78,24 +78,19 @@ export default function MarketplaceView() {
   return (
     <div className={ui.page}>
       <PageHeader
-        eyebrow="Marketplace"
+        bare
+        hideTitle={!catName}
         title={catName ?? 'Marketplace'}
-        subtitle="Malas, books, deity items, clothes and more from devotees in the community."
         actions={
           <div className={ui.row}>
             <Link href="/settings/marketplace" className={ui.btnGhost} aria-label="Marketplace settings" title="Marketplace settings">
               <GearIcon /> Marketplace settings
             </Link>
-            {shop.data &&
-              (canSell ? (
-                <button type="button" className={ui.btn} onClick={sell} disabled={!categories.data}>
-                  <PlusIcon /> Sell an item
-                </button>
-              ) : (
-                <Link href="/settings/bookings" className={ui.btn}>
-                  <StoreIcon /> Open a shop
-                </Link>
-              ))}
+            {canSell && (
+              <button type="button" className={ui.btn} onClick={sell} disabled={!categories.data}>
+                <PlusIcon /> Sell an item
+              </button>
+            )}
           </div>
         }
       />
@@ -166,12 +161,14 @@ export default function MarketplaceView() {
                 ? 'Tap the bookmark on any item to keep it here.'
                 : canSell
                   ? 'List something you would like to pass on to another devotee.'
-                  : 'To sell here, ask the LOTUS team to open your shop.'
+                  : 'To sell here, ask for a shop in Settings → Marketplace settings.'
             }
             action={
               view === 'saved'
                 ? { label: 'Browse the marketplace', onClick: () => setParam('view', null) }
-                : { label: canSell ? 'Sell an item' : 'Open a shop', onClick: sell }
+                : canSell
+                  ? { label: 'Sell an item', onClick: sell }
+                  : undefined
             }
           />
         )}

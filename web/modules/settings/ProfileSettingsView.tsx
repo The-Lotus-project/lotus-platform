@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CREATOR_STATUS_LABELS } from '@/lib/lotus';
 import { PenIcon, ShieldIcon, UserIcon } from '@/components/app/AppIcons';
-import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import { PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
@@ -20,14 +19,10 @@ import styles from './settings.module.css';
 export default function ProfileSettingsView() {
   const { me, setMe, creator } = useSession();
   const [editing, setEditing] = useState(false);
-  const t = useT();
 
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Profile settings" subtitle="Your profile details and who can see them." />
+      <PageHeader bare title="Profile settings" />
 
       <section className={ui.card} aria-labelledby="s-profile">
         <SectionHead id="s-profile" icon={<UserIcon />} title="Profile" text="How other devotees see you." />

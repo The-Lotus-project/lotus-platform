@@ -890,18 +890,17 @@
 .sectionTab {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  justify-content: center;
   height: 3.8rem;
-  padding: 0 1.4rem;
+  padding: 0 1.8rem;
   border-radius: 1rem;
-  font-size: 1.55rem;
-  font-weight: 600;
   color: var(--text-strong, #333);
-  white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
+/* Icons only, no text (names are in the tooltip and for screen readers). */
 .sectionTab svg {
-  font-size: 2.2rem;
+  display: block;
+  font-size: 2.4rem;
 }
 .sectionTab:hover {
   color: var(--o);
@@ -1063,6 +1062,33 @@
   opacity: 0.8;
 }
 
+/* ---------- step-by-step Back ---------- */
+
+.backBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3.6rem;
+  padding: 0 1.4rem 0 1rem;
+  border-radius: 1.8rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.06);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.backBtn svg {
+  font-size: 1.8rem;
+}
+.backBtn:hover {
+  color: var(--o);
+}
+.backBtn:focus-visible {
+  outline: 0.25rem solid var(--o);
+  outline-offset: 0.2rem;
+}
+
 /* ---------- phone bottom bar ---------- */
 
 .bottomNav {
@@ -1117,10 +1143,6 @@
   .headerInner {
     grid-template-columns: 22rem minmax(0, 1fr) 30rem;
   }
-  .sectionTab {
-    padding: 0 1.3rem;
-    font-size: 1.55rem;
-  }
   /* The search field folds into the search button; results open below. */
   .searchPill {
     display: none;
@@ -1133,20 +1155,13 @@
   }
 }
 
-/* Small laptop (and large screens with Windows display scaling): tighter tabs so Marketplace never runs under the buttons. */
+/* Small laptop (and large screens with Windows display scaling): tighter icon tabs. */
 @media (max-width: 1360px) {
   .sectionTabs {
     gap: 0.2rem;
   }
   .sectionTab {
-    padding: 0 1rem;
-    font-size: 1.45rem;
-    gap: 0.6rem;
-  }
-}
-@media (max-width: 1300px) {
-  .sectionTab svg {
-    display: none;
+    padding: 0 1.4rem;
   }
 }
 
@@ -1168,15 +1183,8 @@
     grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
     align-items: start;
   }
-  .sectionTab span {
-    display: none;
-  }
-  /* Text is hidden here, so the icons come back (the 1300px rule hid them). */
-  .sectionTab svg {
-    display: block;
-  }
   .sectionTab {
-    padding: 0 1.6rem;
+    padding: 0 1.4rem;
   }
 }
 
@@ -1204,15 +1212,38 @@
     gap: 0.6rem;
   }
   :global(html[data-desktop-mode='on']) .sectionTab {
-    padding: 0 1.3rem;
-    font-size: 1.55rem;
-    gap: 0.8rem;
+    padding: 0 1.8rem;
   }
-  :global(html[data-desktop-mode='on']) .sectionTab span {
-    display: inline;
+}
+
+/* Tablet and computer: the Menu icon can hide the menu column; the page takes its room. */
+@media (min-width: 901px) {
+  .appNoMenu > .sidebar {
+    display: none;
   }
-  :global(html[data-desktop-mode='on']) .sectionTab svg {
-    display: block;
+  .app.appNoMenu {
+    grid-template-columns: minmax(0, 1fr) 33rem;
+  }
+}
+@media (min-width: 901px) and (max-width: 1440px) {
+  .app.appNoMenu {
+    grid-template-columns: minmax(0, 1fr) 30rem;
+  }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .app.appNoMenu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .appNoMenu > .rail {
+    grid-column: 1;
+  }
+}
+@media (min-width: 901px) and (max-width: 1440px) {
+  :global(html[data-desktop-mode='on']) .app.appNoMenu {
+    grid-template-columns: minmax(0, 1fr) 30rem;
+  }
+  :global(html[data-desktop-mode='on']) .appNoMenu > .rail {
+    grid-column: auto;
   }
 }
 
@@ -1320,17 +1351,14 @@
   .bottomNav a,
   .bottomNav button {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.4rem 0;
+    justify-content: center;
+    height: 4.6rem;
     border-radius: 1rem;
-    font-size: 1.1rem;
-    font-weight: 600;
     color: var(--text-soft, #555);
   }
   .bottomNav svg {
-    font-size: 2.2rem;
+    font-size: 2.6rem;
   }
   .bottomOn {
     color: var(--o) !important;

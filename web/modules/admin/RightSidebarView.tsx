@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { GlobeIcon } from '@/components/app/AppIcons';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
@@ -10,44 +10,71 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import type { AnnouncementInput, AnnouncementRecord, FeaturedKind } from '@/lib/lotus';
-import { listCampaigns } from '@/lib/lotus/revenueApi';
+import { getFinanceAccess, listCampaigns } from '@/lib/lotus/revenueApi';
 import { price } from '@/modules/marketplace/format';
-import { fromLocal, liveState, toLocal } from './AdminPanels';
+import { AnnouncementsPanel, fromLocal, liveState, toLocal } from './AdminPanels';
 import panel from './panel.module.css';
+import { AdsTab } from './revenue/AdsTab';
+import { BookingsTab } from './revenue/BookingsTab';
 
 const MAX_ADS = { right_rail: 3, feed: 10 } as const;
 type Placement = keyof typeof MAX_ADS;
 
-type Tab = 'ads' | FeaturedKind;
+type Tab = 'ads' | 'feed' | 'announcements' | 'requests' | FeaturedKind;
 const TABS: { id: Tab; label: string; text: string }[] = [
-  { id: 'ads', label: 'Advertisements', text: 'Up to three advertisements. Only published ones appear in the right sidebar; with none published, the section is not shown.' },
+  { id: 'ads', label: 'Right sidebar ads', text: 'Up to three advertisements. Only published ones appear in the right sidebar; with none published, the section is not shown.' },
+  { id: 'feed', label: 'Feed ads', text: 'Advertisements between posts in the main feed: how often they appear, the ads themselves and how each one performs.' },
+  { id: 'announcements', label: 'Announcements', text: 'What the Announcement section of the right sidebar shows, and when.' },
+  { id: 'requests', label: 'Shop & Ad requests', text: 'Requests members send from Settings → Marketplace settings to open a shop or book an advertisement, and the open shops.' },
   { id: 'community', label: 'Communities', text: 'Pin communities to show them in the right sidebar. With none pinned, the Communities section is not shown.' },
   { id: 'event', label: 'Upcoming Events', text: 'Pin upcoming events to show them in the right sidebar. With none pinned, the Upcoming Events section is not shown.' },
   { id: 'listing', label: 'Marketplace', text: 'Pin marketplace listings to show them in the right sidebar. With none pinned, the Marketplace section is not shown.' },
 ];
 
-/** Admin Panel → Right Sidebar: advertisements and the pinned communities, events and marketplace listings. */
+/**
+ * Admin Panel → Advertisement & Promotion: every advertisement in one place (15 Dec). Right sidebar ads,
+ * feed ads (moved here from Revenue), Announcements (moved here from Content), Shop & Ad requests
+ * (moved here from Revenue), and the pinned
+ * communities, events and marketplace listings of the right sidebar.
+ */
 export default function RightSidebarView() {
   const [tab, setTab] = useState<Tab>('ads');
   const current = TABS.find((t) => t.id === tab)!;
   // Finance administrators can link an advertisement to its campaign (database file 11).
   const campaigns = useLoad(() => listCampaigns().then((c) => c.filter((x) => x.status !== 'ended')).catch(() => []), []);
+  // Feed ads need the revenue database update (file 11).
+  const access = useLoad(() => getFinanceAccess().catch(() => ({ ready: false, canView: false, canManage: false })), []);
+  const tabs = TABS.filter((t) => t.id !== 'feed' || access.data?.ready);
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab') as Tab | null;
+    if (t && TABS.some((x) => x.id === t)) setTab(t);
+  }, []);
+  const pick = (t: Tab) => {
+    setTab(t);
+    window.history.replaceState(null, '', t === 'ads' ? '/admin/right-sidebar' : `/admin/right-sidebar?tab=${t}`);
+  };
+
   return (
     <div className={panel.page}>
       <header className={panel.pageHead}>
         <div>
-          <h1>Right Sidebar</h1>
+          <h1>Advertisement &amp; Promotion</h1>
           <p>{current.text}</p>
         </div>
       </header>
-      <nav className={panel.segs} aria-label="Right sidebar sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" className={`${ui.tab} ${tab === t.id ? ui.tabOn : ''}`} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+      <nav className={panel.segs} aria-label="Advertisement and promotion sections">
+        {tabs.map((t) => (
+          <button key={t.id} type="button" className={`${ui.tab} ${tab === t.id ? ui.tabOn : ''}`} aria-pressed={tab === t.id} onClick={() => pick(t.id)}>
             {t.label}
           </button>
         ))}
       </nav>
-      {tab === 'ads' ? <AdsPanel campaigns={campaigns.data?.length ? campaigns.data : undefined} /> : <PinPanel kind={tab} />}
+      {tab === 'ads' && <AdsPanel campaigns={campaigns.data?.length ? campaigns.data : undefined} />}
+      {tab === 'feed' && access.data?.ready && <AdsTab canSeeCampaigns={access.data.canView} />}
+      {tab === 'announcements' && <AnnouncementsPanel />}
+      {tab === 'requests' && <BookingsTab />}
+      {(tab === 'community' || tab === 'event' || tab === 'listing') && <PinPanel kind={tab} />}
     </div>
   );
 }
