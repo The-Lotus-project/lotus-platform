@@ -5,7 +5,7 @@
  * (13 Dec 2026 update, database file 13, 20261214000000_privacy_creators_marketplace.sql).
  *
  * Anyone can browse and buy. Selling needs a shop that a LOTUS admin approved:
- * members ask in Settings > Marketplace & Ad booking, admins answer in Admin > Revenue.
+ * members ask in Settings > Marketplace settings, admins answer in Admin > Advertisement & Promotion.
  * The database enforces every rule; this module only shapes the data.
  * Before file 13 is applied, everyone can still sell as before.
  */

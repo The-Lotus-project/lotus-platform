@@ -19,7 +19,7 @@ type Panel = 'search' | 'notifications' | 'messages' | null;
  * Full-width header from the Newsfeed / Profile designs:
  * LOTUS logo, the Feeds / Communities / Reels / Marketplace tabs, search, +, notifications and Messenger.
  */
-export default function TopBar({ onMenu }: { onMenu: () => void }) {
+export default function TopBar({ onMenu, menuOpen = false }: { onMenu: () => void; menuOpen?: boolean }) {
   const { api, bumpPosts, counts, refreshCounts } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -116,7 +116,7 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
         </button>
         <Link href="/feed" className={styles.logo} aria-label="LOTUS home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/lotus-wordmark.png" alt="LOTUS" className={styles.logoWordmark} width={800} height={173} />
+          <img src="/brand/lotus-logo-mark.png" alt="LOTUS" className={styles.logoMark} width={256} height={256} />
         </Link>
 
         <div className={styles.headBar}>
@@ -124,11 +124,21 @@ export default function TopBar({ onMenu }: { onMenu: () => void }) {
             {SECTION_TABS.map(({ label, href, Icon }) => {
               const on = isTabActive(href, pathname);
               return (
-                <Link key={href} href={href} className={`${styles.sectionTab} ${on ? styles.sectionTabOn : ''}`} aria-current={on ? 'page' : undefined}>
-                  <Icon /> <span>{t(label)}</span>
+                <Link
+                  key={href}
+                  href={href}
+                  className={`${styles.sectionTab} ${on ? styles.sectionTabOn : ''}`}
+                  aria-current={on ? 'page' : undefined}
+                  aria-label={t(label)}
+                  title={t(label)}
+                >
+                  <Icon />
                 </Link>
               );
             })}
+            <button type="button" className={styles.sectionTab} onClick={onMenu} aria-label={t('Menu')} title={t('Menu')} aria-controls="lotus-menu" aria-expanded={menuOpen}>
+              <MenuIcon />
+            </button>
           </nav>
 
           <div className={styles.topActions}>

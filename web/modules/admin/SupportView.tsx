@@ -14,7 +14,7 @@ const FILTERS: (SupportRequest['status'] | 'all')[] = ['new', 'in_progress', 're
 const LABEL: Record<SupportRequest['status'] | 'all', string> = { new: 'New', in_progress: 'In progress', resolved: 'Resolved', all: 'All' };
 const CATEGORY: Record<string, string> = { idea: 'Idea', problem: 'Problem', praise: 'Praise', other: 'Other' };
 
-/** Support & Communication (section 12): member messages from the Feedback page, and member-wide notices. */
+/** Support & Communication (section 12): member messages from the Feedback page (the only place for them since 15 Dec), and member-wide notices. */
 export default function SupportView() {
   const { notify } = useSession();
   const [filter, setFilter] = useState<SupportRequest['status'] | 'all'>('new');
@@ -87,7 +87,7 @@ export default function SupportView() {
 
       <section className={panel.card} aria-labelledby="requests">
         <h2 id="requests" className={panel.cardTitle}>
-          Member support requests
+          Member feedback &amp; support requests
         </h2>
         <div className={ui.tabs} role="group" aria-label="Filter" style={{ marginBottom: '1.2rem' }}>
           {FILTERS.map((f) => (

@@ -5,19 +5,36 @@ import type { ReactNode } from 'react';
 import { useT } from '@/components/app/Preferences';
 import styles from './ui.module.css';
 
-/** Title block at the top of a section page. */
+/**
+ * Title block at the top of a section page.
+ * `bare`: no card, no eyebrow and no subtitle, only the title as plain text and the buttons
+ * (Settings, Communities, Reels, Marketplace). `hideTitle` keeps the title for screen readers only.
+ */
 export function PageHeader({
   eyebrow,
   title,
   subtitle,
   actions,
+  bare,
+  hideTitle,
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  bare?: boolean;
+  hideTitle?: boolean;
 }) {
   const t = useT();
+  if (bare) {
+    if (hideTitle && !actions) return <h1 className="sr-only">{t(title)}</h1>;
+    return (
+      <header className={`${styles.pageHead} ${styles.pageHeadBare}`}>
+        <h1 className={hideTitle ? 'sr-only' : `${styles.title} ${styles.titleBare}`}>{t(title)}</h1>
+        {actions && <div className={`${styles.row} ${styles.pageHeadActions}`}>{actions}</div>}
+      </header>
+    );
+  }
   return (
     <header className={`${styles.card} ${styles.pageHead}`}>
       <div className={styles.pageHeadText}>

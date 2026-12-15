@@ -13,7 +13,8 @@ import panel from '../panel.module.css';
 import { errText } from './format';
 
 /**
- * Shop & Ad requests (13 Dec update): members ask in Settings > Marketplace & Ad booking.
+ * Shop & Ad requests (13 Dec update): members ask in Settings > Marketplace settings.
+ * Shown in Admin > Advertisement & Promotion (moved from Revenue on 15 Dec).
  * Approving a shop request opens the member's Marketplace shop at once. Approving an ad
  * request tells the member the LOTUS team will contact them (set up the campaign as usual).
  */

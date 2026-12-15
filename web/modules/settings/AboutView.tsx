@@ -83,7 +83,7 @@ export default function AboutView() {
       <Link href="/settings" className={settings.back}>
         ← {t('Settings')}
       </Link>
-      <PageHeader eyebrow="Settings" title="About LOTUS" />
+      <PageHeader bare title="About LOTUS" />
 
       <section className={`${ui.card} ${styles.hero}`} aria-label={`${ABOUT_NAME} – ${ABOUT_TAGLINE}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

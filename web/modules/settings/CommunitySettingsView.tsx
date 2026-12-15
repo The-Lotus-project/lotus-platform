@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { timeAgo } from '@/lib/lotus';
 import { listMyAdminCommunities, listSuperInvites, respondSuperInvite, type SuperInvite } from '@/lib/lotus/communityApi';
 import { PlusIcon, UsersIcon } from '@/components/app/AppIcons';
-import { useT } from '@/components/app/Preferences';
 import { useSession } from '@/components/app/SessionProvider';
 import CreatorApplicationModal from '@/components/creator/CreatorApplicationModal';
 import { EmptyState, ErrorState, Loading, PageHeader } from '@/components/ui/States';
@@ -14,23 +13,21 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import CommunityFormModal from '@/modules/communities/CommunityFormModal';
 import { SectionHead } from './SettingsView';
-import styles from './settings.module.css';
 
 /**
  * Community settings: only community content. Create a community (needs the Content Creator
  * form, no admin approval), the communities you run, and requests to join a Super Community.
  */
 export default function CommunitySettingsView() {
-  const t = useT();
   const router = useRouter();
   const { notify, creator, refreshCreator } = useSession();
   const mine = useLoad(() => listMyAdminCommunities(), []);
   const invites = useLoad(() => listSuperInvites(), []);
-  const [creating, setCreating] = useState<null | 'community' | 'super'>(null);
+  const [creating, setCreating] = useState<null | 'community'>(null);
   const [applying, setApplying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const start = (kind: 'community' | 'super') => (creator?.canPublish ? setCreating(kind) : setApplying(true));
+  const start = (kind: 'community') => (creator?.canPublish ? setCreating(kind) : setApplying(true));
 
   const answer = async (inv: SuperInvite, accept: boolean) => {
     setBusy(inv.id);
@@ -51,10 +48,7 @@ export default function CommunitySettingsView() {
 
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Community settings" subtitle="Create communities, manage the ones you run and answer Super Community requests." />
+      <PageHeader bare title="Community settings" />
 
       <section className={ui.card} aria-labelledby="s-create-comm">
         <SectionHead
@@ -66,9 +60,6 @@ export default function CommunitySettingsView() {
         <div className={ui.row}>
           <button type="button" className={ui.btn} onClick={() => start('community')} disabled={!creator}>
             <PlusIcon /> Create community
-          </button>
-          <button type="button" className={ui.btnGhost} onClick={() => start('super')} disabled={!creator}>
-            <PlusIcon /> Create a Super Community
           </button>
         </div>
       </section>
@@ -151,7 +142,6 @@ export default function CommunitySettingsView() {
 
       {creating && (
         <CommunityFormModal
-          superDefault={creating === 'super'}
           onClose={() => setCreating(null)}
           onSaved={(id) => {
             setCreating(null);

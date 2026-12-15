@@ -16,7 +16,8 @@ html[data-desktop-mode='on']:has([data-lotus-app]) {
 html:has([data-lotus-app]) body {
   overflow: auto;
   overflow-x: hidden;
-  background: #f4f4f4;
+  /* Page background, darker than before (15 Dec, was #f4f4f4) so cards, posts and ads stand out. */
+  background: #e4e6eb;
 }
 
 /* Dark Mode (Settings): chosen per browser, applied before the first paint. */
@@ -38,7 +39,7 @@ html[data-theme='dark']:has([data-lotus-app]) body {
   --ok: #2e7d32;
   --radius: 2rem;
   --header-h: 7rem;
-  --page-bg: #f4f4f4;
+  --page-bg: #e4e6eb;
   color: var(--ink);
 }
 
@@ -101,4 +102,69 @@ html[data-theme='dark'] [data-lotus-app] {
 
 [data-lotus-app] :is(input, textarea, select, button) {
   font-family: inherit;
+}
+
+/*
+ * Terms & Privacy window on phones inside the app (15 Dec). The app uses a fixed 10px rem, larger than
+ * the sign-up screens the window was sized for, so on a phone its header squeezed the title into
+ * one word per line. Here the title has room, the tabs scroll sideways, and spacing is tighter.
+ */
+/* Above the app's header and bottom bar, which hid the window's top and its OK button. */
+html:has([data-lotus-app]) .modal-backdrop {
+  z-index: 100;
+}
+@media (max-width: 900px) {
+  html:has([data-lotus-app]) .modal-backdrop {
+    padding: 0.8rem;
+  }
+  html:has([data-lotus-app]) .modal {
+    height: 100%;
+    border-radius: 2rem;
+  }
+  html:has([data-lotus-app]) .modal-head {
+    gap: 1.2rem;
+    padding: 1.6rem 1.6rem 1.2rem;
+    align-items: flex-start;
+  }
+  html:has([data-lotus-app]) .modal-logo {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+  html:has([data-lotus-app]) .modal-brand {
+    font-size: 1.2rem;
+  }
+  html:has([data-lotus-app]) .modal-titles h1 {
+    font-size: 2.1rem;
+    line-height: 1.25;
+  }
+  html:has([data-lotus-app]) .modal-meta {
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  html:has([data-lotus-app]) .modal-close {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.8rem;
+  }
+  html:has([data-lotus-app]) .modal-tabs {
+    gap: 0.8rem;
+    padding: 0 1.6rem 1.2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html:has([data-lotus-app]) .modal-tabs .tab {
+    flex: none;
+    height: 3.6rem;
+    padding: 0 1.4rem;
+    font-size: 1.35rem;
+    white-space: nowrap;
+  }
+  html:has([data-lotus-app]) .modal-body {
+    padding: 1.6rem 1.6rem 2.4rem;
+    font-size: 1.5rem;
+    line-height: 1.65;
+  }
+  html:has([data-lotus-app]) .modal-foot {
+    padding: 1.2rem 1.6rem;
+  }
 }

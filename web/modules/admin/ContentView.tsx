@@ -8,18 +8,19 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import type { AdminPost, AdminPostFilter } from '@/lib/lotus';
-import { AnnouncementsPanel, FeedbackPanel, ReportsPanel } from './AdminPanels';
+import { ReportsPanel } from './AdminPanels';
 import panel from './panel.module.css';
 
-type Tab = 'posts' | 'reports' | 'announcements' | 'feedback';
+type Tab = 'posts' | 'reports';
 const TABS: { id: Tab; label: string; text: string }[] = [
   { id: 'posts', label: 'Posts', text: 'Every post on LOTUS. Hide a post to take it off the Feed (its author still sees it), publish it again, or delete it.' },
   { id: 'reports', label: 'Reports', text: 'Content members reported. Hide or delete it, or dismiss the report. The reporter is told the outcome.' },
-  { id: 'announcements', label: 'Announcements', text: 'What the Announcement section of the right sidebar shows, and when.' },
-  { id: 'feedback', label: 'Feedback', text: 'Ideas, problems and praise sent from the Feedback page.' },
 ];
 
-/** Admin Panel → Content: posts, reported content, announcements and member feedback (existing workflows). */
+/**
+ * Admin Panel → Content: posts and reported content. (15 Dec: Announcements moved to Advertisement & Promotion,
+ * with the rest of the right sidebar; member feedback is answered in Support & Communication, which shows the same messages.)
+ */
 export default function ContentView() {
   const [tab, setTab] = useState<Tab>('posts');
   const current = TABS.find((t) => t.id === tab)!;
@@ -40,8 +41,6 @@ export default function ContentView() {
       </nav>
       {tab === 'posts' && <PostsPanel />}
       {tab === 'reports' && <ReportsPanel />}
-      {tab === 'announcements' && <AnnouncementsPanel />}
-      {tab === 'feedback' && <FeedbackPanel />}
     </div>
   );
 }

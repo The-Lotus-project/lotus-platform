@@ -30,7 +30,7 @@ function targetLink(r: ContentReport): string | null {
   if (r.targetType === 'post') return `/feed?post=${r.targetId}`;
   if (r.targetType === 'listing') return `/marketplace/${r.targetId}`;
   if (r.targetType === 'community') return `/groups/${r.targetId}`;
-  if (r.targetType === 'ad') return '/admin/revenue?tab=ads';
+  if (r.targetType === 'ad') return '/admin/right-sidebar?tab=feed';
   if (r.targetType === 'profile' && r.snapshot.username && /^[A-Za-z0-9._]+$/.test(r.snapshot.username)) return `/profile/${r.snapshot.username}`;
   return null;
 }
@@ -359,43 +359,6 @@ function AnnouncementForm({
         </p>
       )}
     </Modal>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Feedback                                                            */
-/* ------------------------------------------------------------------ */
-
-export function FeedbackPanel() {
-  const { api } = useSession();
-  const list = useLoad(() => api.listFeedback(), [api]);
-  return (
-    <section className={styles.page} aria-label="Feedback">
-      {list.loading && <Loading />}
-      {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
-      {!list.loading && !list.error && list.data?.length === 0 && (
-        <div className={ui.card}>
-          <EmptyState title="No feedback yet" />
-        </div>
-      )}
-      {list.data?.map((f) => (
-        <article key={f.id} className={styles.card}>
-          <div className={styles.appHead}>
-            {f.author ? <Avatar user={f.author} size={40} /> : <span />}
-            <div className={styles.who}>
-              <b>
-                {f.category} {f.rating ? `· ${'★'.repeat(f.rating)}` : ''}
-              </b>
-              <small>
-                {f.author ? `@${f.author.username}` : 'Deleted member'} · {fmt(f.createdAt)}
-                {f.page && ` · from ${f.page}`}
-              </small>
-            </div>
-          </div>
-          <p className={styles.motivation}>{f.message}</p>
-        </article>
-      ))}
-    </section>
   );
 }
 

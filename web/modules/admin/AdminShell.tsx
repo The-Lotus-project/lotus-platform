@@ -25,6 +25,7 @@ import {
   UsersIcon,
 } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
+import BackButton, { useBackTrail } from '@/components/app/BackButton';
 import LotusAdminIcon from '@/components/LotusAdminIcon';
 import SessionProvider, { useSession } from '@/components/app/SessionProvider';
 import { ADMIN_ROLE_LABELS, type AdminRole } from '@/lib/lotus';
@@ -136,6 +137,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
   const { me } = useSession();
   const [open, setOpen] = useState(false);
   const current = [...ALL_PAGES].sort((a, b) => b.href.length - a.href.length).find((n) => isOn(n.href, pathname));
+  useBackTrail();
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -206,6 +208,7 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
           <button type="button" className={`${styles.iconBtn} ${styles.menuBtn}`} onClick={() => setOpen(true)} aria-label="Open menu" aria-controls="admin-menu" aria-expanded={open}>
             <MenuIcon />
           </button>
+          {pathname !== '/admin' && <BackButton className={styles.iconBtn} fallback="/admin" iconOnly />}
           <p className={styles.topTitle}>{current?.label ?? 'Admin Panel'}</p>
           <ThemeToggle />
           <span className={`${styles.role} ${role === 'super_admin' ? styles.roleSuper : ''}`}>{ADMIN_ROLE_LABELS[role]}</span>

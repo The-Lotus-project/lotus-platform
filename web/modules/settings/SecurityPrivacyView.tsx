@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useT } from '@/components/app/Preferences';
 import { PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
@@ -15,10 +14,7 @@ export default function SecurityPrivacyView() {
   const { openTerms } = useTerms();
   return (
     <div className={ui.page}>
-      <Link href="/settings" className={styles.back}>
-        ← {t('Settings')}
-      </Link>
-      <PageHeader eyebrow="Settings" title="Security & Privacy" subtitle="Protect your account and choose who can reach you." />
+      <PageHeader bare title="Security & Privacy" />
 
       <section className={ui.card} aria-label={t('How LOTUS protects you')}>
         <ul className={styles.steps}>

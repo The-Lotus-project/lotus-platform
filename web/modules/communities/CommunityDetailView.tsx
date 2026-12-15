@@ -17,7 +17,7 @@ import {
   type CommunityInfo,
   type FeedPost,
 } from '@/lib/lotus/communityApi';
-import { ArrowLeftIcon, ChatIcon, GearIcon, LockIcon, TrashIcon, UsersIcon } from '@/components/app/AppIcons';
+import { ChatIcon, GearIcon, LockIcon, TrashIcon, UsersIcon } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
@@ -135,9 +135,6 @@ export default function CommunityDetailView({ id }: { id: string }) {
 
   return (
     <div className={ui.page}>
-      <Link href={c.parent ? `/groups/${c.parent.id}` : '/groups'} className={`${ui.btnGhost} ${ui.btnSm}`} style={{ alignSelf: 'flex-start' }}>
-        <ArrowLeftIcon /> {c.parent ? c.parent.name : 'All communities'}
-      </Link>
 
       <section className={`${ui.card} ${styles.hero}`}>
         {c.coverUrl ? (

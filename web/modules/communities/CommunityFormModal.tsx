@@ -11,17 +11,16 @@ import { saveCommunitySettings, type CommunityInfo, type CommunityPosting, type 
 /**
  * Create a community (LOTUS admins) or edit its settings (community admins and LOTUS admins).
  * The database decides who may save what: a community's own admin (or a LOTUS admin) can turn on Super Community.
+ * A new community always starts as a normal community; the upgrade to Super Community is only in its settings.
  */
 export default function CommunityFormModal({
   community,
   onClose,
   onSaved,
-  superDefault = false,
 }: {
   community?: CommunityInfo;
   onClose: () => void;
   onSaved: (id: string) => void;
-  superDefault?: boolean;
 }) {
   const { notify } = useSession();
   const upgraded = community?.upgraded ?? true;
@@ -33,7 +32,7 @@ export default function CommunityFormModal({
   const [category, setCategory] = useState(community?.category ?? '');
   const [visibility, setVisibility] = useState<CommunityVisibility>(community?.visibility ?? 'public');
   const [posting, setPosting] = useState<CommunityPosting>(community?.posting ?? 'members');
-  const [isSuper, setIsSuper] = useState(community?.isSuper ?? superDefault);
+  const [isSuper, setIsSuper] = useState(community?.isSuper ?? false);
   const [uploading, setUploading] = useState(0);
   const [saving, setSaving] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -62,7 +61,7 @@ export default function CommunityFormModal({
 
   return (
     <Modal
-      title={community ? 'Community settings' : isSuper ? 'Create a Super Community' : 'Create a community'}
+      title={community ? 'Community settings' : 'Create a community'}
       onClose={onClose}
       footer={
         <>
@@ -121,12 +120,12 @@ export default function CommunityFormModal({
                 </select>
               </label>
             </div>
-            {(
+            {community && (
               <label className={ui.check}>
-                <input type="checkbox" checked={isSuper} onChange={(e) => setIsSuper(e.target.checked)} disabled={Boolean(community?.parentId)} />
+                <input type="checkbox" checked={isSuper} onChange={(e) => setIsSuper(e.target.checked)} disabled={Boolean(community.parentId)} />
                 <span>
-                  Super Community: other communities can be grouped under it, and it gets a central feed.
-                  {community?.parentId && ' (It belongs to a Super Community itself, so this is off.)'}
+                  Upgrade to Super Community: you can then select and add other communities under it, and it gets a central feed.
+                  {community.parentId && ' (It belongs to a Super Community itself, so this is off.)'}
                 </span>
               </label>
             )}
