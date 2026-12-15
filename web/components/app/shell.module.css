@@ -884,7 +884,9 @@
 .sectionTabs {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  /* Computer: the four icons spaced out and moved a little right (15 Dec). */
+  gap: 2rem;
+  margin-left: 3.2rem;
   min-width: 0;
 }
 .sectionTab {
@@ -1155,15 +1157,6 @@
   }
 }
 
-/* Small laptop (and large screens with Windows display scaling): tighter icon tabs. */
-@media (max-width: 1360px) {
-  .sectionTabs {
-    gap: 0.2rem;
-  }
-  .sectionTab {
-    padding: 0 1.4rem;
-  }
-}
 
 /* Tablet: the rail moves under the page as a two-column grid; its four slots stay. */
 @media (max-width: 1180px) {
@@ -1185,6 +1178,10 @@
   }
   .sectionTab {
     padding: 0 1.4rem;
+  }
+  .sectionTabs {
+    gap: 0.8rem;
+    margin-left: 0.8rem;
   }
 }
 
@@ -1209,7 +1206,8 @@
     display: flex;
   }
   :global(html[data-desktop-mode='on']) .sectionTabs {
-    gap: 0.6rem;
+    gap: 2rem;
+    margin-left: 3.2rem;
   }
   :global(html[data-desktop-mode='on']) .sectionTab {
     padding: 0 1.8rem;
@@ -1374,6 +1372,8 @@
   }
   .sectionTabs {
     display: flex;
+    gap: 2rem;
+    margin-left: 3.2rem;
   }
   .sidebar {
     position: sticky;
@@ -1447,6 +1447,8 @@
   }
   .sectionTabs {
     display: flex;
+    gap: 0.8rem;
+    margin-left: 0.8rem;
   }
   .sectionTab {
     padding: 0 1.2rem;

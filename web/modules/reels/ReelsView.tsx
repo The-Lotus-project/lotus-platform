@@ -1,9 +1,9 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { compactNumber, timeAgo, type Reel } from '@/lib/lotus';
-import { ChevronLeftIcon, CloseIcon, ExpandIcon, FlagIcon, HeartIcon, MusicIcon, MuteIcon, ReelsIcon, ShareIcon, TrashIcon, VolumeIcon } from '@/components/app/AppIcons';
+import { FlagIcon, HeartIcon, MusicIcon, ReelsIcon, ShareIcon, TrashIcon } from '@/components/app/AppIcons';
 import AudioPicker, { type PickedAudio } from '@/components/media/AudioPicker';
 import ReportModal from '@/components/moderation/ReportModal';
 import Avatar from '@/components/app/Avatar';
@@ -20,16 +20,16 @@ const MAX_MB = 50;
 const MAX_SECONDS = 90;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
-/** Short devotional videos. Approved Content Creators can publish; everyone can watch (tap for full screen), like and share. */
+/**
+ * Short devotional videos. Approved Content Creators can publish; everyone can watch, like and share.
+ * 15 Dec: reels show in their original shape (never cropped or full screen) with sound always on.
+ */
 export default function ReelsView() {
   const { api, me, notify, postsVersion } = useSession();
   const params = useSearchParams();
   const focus = params.get('r');
   const reels = useLoad(() => api.listReels(), [api, postsVersion]);
   const [autoplay] = useReelsAutoplay();
-  // The reel shown full screen (index into the list), or null.
-  const [full, setFull] = useState<number | null>(null);
-  const closeFull = useCallback(() => setFull(null), []);
 
   const ordered = (() => {
     const list = reels.data ?? [];
@@ -87,20 +87,17 @@ export default function ReelsView() {
         </div>
       )}
       <div className={styles.feed}>
-        {ordered.map((r, i) => (
-          <ReelCard key={r.id} reel={r} autoplay={autoplay && full === null} mine={r.author.id === me.id} onOpen={() => setFull(i)} onLike={() => like(r)} onShare={() => share(r)} onDelete={() => remove(r)} />
+        {ordered.map((r) => (
+          <ReelCard key={r.id} reel={r} autoplay={autoplay} mine={r.author.id === me.id} onLike={() => like(r)} onShare={() => share(r)} onDelete={() => remove(r)} />
         ))}
       </div>
-      {full !== null && ordered[full] && (
-        <ReelFullscreen reels={ordered} index={full} onIndex={setFull} onClose={closeFull} onLike={like} onShare={share} />
-      )}
     </div>
   );
 }
 
 /**
  * Keeps a reel's added audio (own file or LOTUS library) in step with its video:
- * it plays and pauses with the video, and the mute button controls it. The video's own
+ * it plays and pauses with the video, with sound on (see useSoundOn). The video's own
  * sound stays off while added audio plays.
  */
 function useReelAudio(video: React.RefObject<HTMLVideoElement | null>, audioUrl: string | undefined, muted: boolean) {
@@ -121,19 +118,63 @@ function useReelAudio(video: React.RefObject<HTMLVideoElement | null>, audioUrl:
     };
   }, [video, audioUrl]);
   useEffect(() => {
-    if (audio.current) audio.current.muted = muted;
-  }, [muted]);
+    const a = audio.current;
+    if (!a) return;
+    a.muted = muted;
+    // Sound was just allowed while the video plays: start the added audio too.
+    if (!muted && video.current && !video.current.paused && a.paused) a.play().catch(() => undefined);
+  }, [muted, video]);
   const element = audioUrl ? (
     <audio ref={audio} src={audioUrl} loop preload="auto" />
   ) : null;
-  return { element, videoMuted: audioUrl ? true : muted };
+  return { element };
+}
+
+/*
+ * Sound is always on (15 Dec). Browsers only let a page play sound after the member has tapped or
+ * clicked on it once; until then a reel starts silently, and the first tap anywhere turns sound on
+ * for every reel. There is no mute button.
+ */
+let soundAllowed = false;
+const soundListeners = new Set<() => void>();
+function allowSound() {
+  if (soundAllowed) return;
+  soundAllowed = true;
+  soundListeners.forEach((f) => f());
+}
+function useSoundOn(): boolean {
+  const [on, setOn] = useState(soundAllowed);
+  useEffect(() => {
+    const sync = () => setOn(true);
+    soundListeners.add(sync);
+    const unlock = () => allowSound();
+    document.addEventListener('pointerdown', unlock, { once: true });
+    document.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      soundListeners.delete(sync);
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+  }, []);
+  return on;
+}
+
+/** Plays with sound when the browser allows it, otherwise silently until the first tap. */
+function playWithSound(el: HTMLVideoElement, soundOn: boolean, hasOwnAudio: boolean) {
+  el.muted = hasOwnAudio || !soundOn;
+  return el.play().catch((err: unknown) => {
+    if (err instanceof DOMException && err.name === 'NotAllowedError' && !el.muted) {
+      el.muted = true;
+      return el.play();
+    }
+    throw err;
+  });
 }
 
 function ReelCard({
   reel,
   autoplay,
   mine,
-  onOpen,
   onLike,
   onShare,
   onDelete,
@@ -141,7 +182,6 @@ function ReelCard({
   reel: Reel;
   autoplay: boolean;
   mine: boolean;
-  onOpen: () => void;
   onLike: () => void;
   onShare: () => void;
   onDelete: () => void;
@@ -149,38 +189,41 @@ function ReelCard({
   const video = useRef<HTMLVideoElement>(null);
   const [reporting, setReporting] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
-  const sound = useReelAudio(video, reel.audioUrl, muted);
+  const soundOn = useSoundOn();
+  const hasOwnAudio = Boolean(reel.audioUrl);
+  const sound = useReelAudio(video, reel.audioUrl, !soundOn);
+
+  // Once the member has tapped anywhere, a reel that started silently gets its sound.
+  useEffect(() => {
+    const el = video.current;
+    if (el && soundOn && !hasOwnAudio) el.muted = false;
+  }, [soundOn, hasOwnAudio]);
 
   // Pause when scrolled out of view. With auto-play on (Settings > Reels settings), the reel that is
-  // mostly on screen plays by itself, muted as browsers require; tap the speaker for sound.
+  // mostly on screen plays by itself.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
     if (!autoplay) el.pause();
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (autoplay && entry.intersectionRatio >= 0.6) el.play().catch(() => undefined);
+        if (autoplay && entry.intersectionRatio >= 0.6) playWithSound(el, soundAllowed, hasOwnAudio).catch(() => undefined);
         else if (autoplay || !entry.isIntersecting) el.pause();
       },
       { threshold: [0, 0.2, 0.6] },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [autoplay]);
+  }, [autoplay, hasOwnAudio]);
 
+  // Tap the video (or the play button) to play or pause it. A tap also allows sound.
   const toggle = () => {
     const el = video.current;
     if (!el) return;
-    if (el.paused) el.play().catch(() => setFailed(true));
+    allowSound();
+    if (el.paused) playWithSound(el, true, hasOwnAudio).catch(() => setFailed(true));
     else el.pause();
-  };
-
-  // Tapping the video opens it full screen.
-  const open = () => {
-    video.current?.pause();
-    onOpen();
   };
 
   return (
@@ -192,18 +235,18 @@ function ReelCard({
           className={styles.video}
           playsInline
           loop
-          muted={sound.videoMuted}
+          muted={hasOwnAudio || !soundOn}
           preload="metadata"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setFailed(true)}
-          onClick={open}
+          onClick={toggle}
           aria-label={reel.caption || `Video by ${reel.author.fullName}`}
         />
         {sound.element}
         {failed && <p className={styles.failed}>This video could not be played.</p>}
         {!playing && !failed && (
-          <button type="button" className={styles.bigPlay} onClick={open} aria-label="Play full screen">
+          <button type="button" className={styles.bigPlay} onClick={toggle} aria-label="Play">
             ▶
           </button>
         )}
@@ -211,14 +254,6 @@ function ReelCard({
           <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? '❚❚' : '▶'}
           </button>
-          <span className={styles.controlsRight}>
-            <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={!muted}>
-              {muted ? <MuteIcon /> : <VolumeIcon />}
-            </button>
-            <button type="button" onClick={open} aria-label="Full screen" title="Full screen">
-              <ExpandIcon />
-            </button>
-          </span>
         </div>
         {reel.audioUrl && (
           <span className={styles.audioTag}>
@@ -258,169 +293,6 @@ function ReelCard({
       </div>
       {reel.caption && <p className={styles.caption}>{reel.caption}</p>}
     </article>
-  );
-}
-
-/**
- * Full-screen reel player: opens when a reel is tapped. Fills the whole screen (and uses the
- * browser's full-screen mode where it is available). Tap to pause, arrows or swipe for the
- * next or previous reel, Esc or ✕ to close.
- */
-function ReelFullscreen({
-  reels,
-  index,
-  onIndex,
-  onClose,
-  onLike,
-  onShare,
-}: {
-  reels: Reel[];
-  index: number;
-  onIndex: (i: number) => void;
-  onClose: () => void;
-  onLike: (r: Reel) => void;
-  onShare: (r: Reel) => void;
-}) {
-  const reel = reels[index];
-  const box = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const touchY = useRef<number | null>(null);
-  const sound = useReelAudio(video, reel?.audioUrl, muted);
-
-  const go = useCallback((d: 1 | -1) => {
-    const n = index + d;
-    if (n >= 0 && n < reels.length) onIndex(n);
-  }, [index, reels.length, onIndex]);
-
-  // Browser full screen (not on every phone; the overlay already fills the screen).
-  useEffect(() => {
-    const el = box.current;
-    if (el?.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => undefined);
-    const onFs = () => !document.fullscreenElement && onClose();
-    document.addEventListener('fullscreenchange', onFs);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFs);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
-    };
-  }, [onClose]);
-
-  useEffect(() => {
-    setFailed(false);
-    const v = video.current;
-    if (!v) return;
-    // Opened by a tap, so sound is allowed; fall back to muted if the browser refuses.
-    v.play().catch(() => {
-      setMuted(true);
-      v.muted = true;
-      v.play().catch(() => setFailed(true));
-    });
-  }, [index]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(1);
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(-1);
-      if (e.key === ' ') {
-        e.preventDefault();
-        const v = video.current;
-        if (v) void (v.paused ? v.play() : v.pause());
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [go, onClose]);
-
-  if (!reel) return null;
-  const toggle = () => {
-    const v = video.current;
-    if (!v) return;
-    if (v.paused) v.play().catch(() => setFailed(true));
-    else v.pause();
-  };
-
-  return (
-    <div
-      ref={box}
-      className={styles.full}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Reel by ${reel.author.fullName}, full screen`}
-      onTouchStart={(e) => (touchY.current = e.touches[0].clientY)}
-      onTouchEnd={(e) => {
-        const start = touchY.current;
-        touchY.current = null;
-        if (start === null) return;
-        const dy = e.changedTouches[0].clientY - start;
-        if (Math.abs(dy) > 60) go(dy < 0 ? 1 : -1);
-      }}
-    >
-      <video
-        key={reel.id}
-        ref={video}
-        src={reel.videoUrl}
-        className={styles.fullVideo}
-        playsInline
-        loop
-        muted={sound.videoMuted}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)}
-        onClick={toggle}
-        aria-label={reel.caption || `Video by ${reel.author.fullName}`}
-      />
-      {sound.element}
-      {failed && <p className={styles.failed}>This video could not be played.</p>}
-      {!playing && !failed && (
-        <button type="button" className={styles.bigPlay} onClick={toggle} aria-label="Play">
-          ▶
-        </button>
-      )}
-      <button type="button" className={styles.fullClose} onClick={onClose} aria-label="Close full screen" autoFocus>
-        <CloseIcon />
-      </button>
-      <div className={styles.fullSide}>
-        <button type="button" className={`${styles.fullAction} ${reel.liked ? styles.liked : ''}`} onClick={() => onLike(reel)} aria-pressed={reel.liked} aria-label={reel.liked ? 'Unlike' : 'Like'}>
-          <HeartIcon />
-          <small>{compactNumber(reel.likeCount)}</small>
-        </button>
-        <button type="button" className={styles.fullAction} onClick={() => onShare(reel)} aria-label="Share">
-          <ShareIcon />
-          <small>Share</small>
-        </button>
-        <button type="button" className={styles.fullAction} onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={!muted}>
-          {muted ? <MuteIcon /> : <VolumeIcon />}
-          <small>{muted ? 'Sound off' : 'Sound on'}</small>
-        </button>
-        <button type="button" className={styles.fullAction} onClick={() => go(-1)} disabled={index === 0} aria-label="Previous reel">
-          <ChevronLeftIcon className={styles.up} />
-        </button>
-        <button type="button" className={styles.fullAction} onClick={() => go(1)} disabled={index === reels.length - 1} aria-label="Next reel">
-          <ChevronLeftIcon className={styles.down} />
-        </button>
-      </div>
-      <div className={styles.fullMeta}>
-        <span className={styles.fullAuthor}>
-          <Avatar user={reel.author} size={34} />
-          <b>{reel.author.fullName}</b>
-          <small>{timeAgo(reel.createdAt)}</small>
-        </span>
-        {reel.caption && <p>{reel.caption}</p>}
-        {reel.audioUrl && (
-          <small className={styles.fullAudio}>
-            <MusicIcon aria-hidden /> Audio added
-          </small>
-        )}
-      </div>
-    </div>
   );
 }
 
