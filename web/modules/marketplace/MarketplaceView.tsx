@@ -13,7 +13,6 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { price } from './format';
 import CategoryModal from './CategoryModal';
-import ListingFormModal from './ListingFormModal';
 import styles from './marketplace.module.css';
 
 type View = 'browse' | 'saved' | 'mine';
@@ -30,7 +29,6 @@ export default function MarketplaceView() {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<ListingSort>('newest');
-  const [selling, setSelling] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(query), 300);
@@ -41,7 +39,6 @@ export default function MarketplaceView() {
   // Selling needs a shop approved by the LOTUS team (13 Dec update); browsing and buying are open to all.
   const shop = useLoad(() => getMyShop(), []);
   const canSell = Boolean(shop.data?.canSell);
-  const sell = () => canSell && setSelling(true);
   const listings = useLoad(
     () =>
       api.listListings({
@@ -77,37 +74,27 @@ export default function MarketplaceView() {
 
   return (
     <div className={ui.page}>
-      <PageHeader
-        bare
-        hideTitle={!catName}
-        title={catName ?? 'Marketplace'}
-        actions={
-          <div className={ui.row}>
-            <Link href="/settings/marketplace" className={ui.btnGhost} aria-label="Marketplace settings" title="Marketplace settings">
-              <GearIcon /> Marketplace settings
-            </Link>
-            {canSell && (
-              <button type="button" className={ui.btn} onClick={sell} disabled={!categories.data}>
-                <PlusIcon /> Sell an item
-              </button>
-            )}
-          </div>
-        }
-      />
+      <PageHeader bare hideTitle={!catName} title={catName ?? 'Marketplace'} />
 
       <section className={ui.card}>
-        <div className={ui.tabs} role="tablist" aria-label="Marketplace views">
-          {(
-            [
-              ['browse', 'Browse'],
-              ['saved', 'Saved'],
-              ['mine', 'My listings'],
-            ] as [View, string][]
-          ).map(([v, label]) => (
-            <button key={v} type="button" role="tab" aria-selected={view === v} className={`${ui.tab} ${view === v ? ui.tabOn : ''}`} onClick={() => setParam('view', v === 'browse' ? null : v)}>
-              {v === 'saved' && <BookmarkIcon />} {label}
-            </button>
-          ))}
+        {/* Selling, your shop and requests are all in Settings → Marketplace settings ("Manage"). */}
+        <div className={styles.viewsRow}>
+          <div className={ui.tabs} role="tablist" aria-label="Marketplace views">
+            {(
+              [
+                ['browse', 'Browse'],
+                ['saved', 'Saved'],
+                ['mine', 'My listings'],
+              ] as [View, string][]
+            ).map(([v, label]) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} className={`${ui.tab} ${view === v ? ui.tabOn : ''}`} onClick={() => setParam('view', v === 'browse' ? null : v)}>
+                {v === 'saved' && <BookmarkIcon />} {label}
+              </button>
+            ))}
+          </div>
+          <Link href="/settings/marketplace" className={styles.manage} title="Marketplace settings">
+            <GearIcon /> Manage
+          </Link>
         </div>
 
         <div className={styles.filters}>
@@ -160,15 +147,13 @@ export default function MarketplaceView() {
               view === 'saved'
                 ? 'Tap the bookmark on any item to keep it here.'
                 : canSell
-                  ? 'List something you would like to pass on to another devotee.'
-                  : 'To sell here, ask for a shop in Settings → Marketplace settings.'
+                  ? 'Sell an item from Manage (Settings → Marketplace settings).'
+                  : 'To sell here, ask for a shop in Manage (Settings → Marketplace settings).'
             }
             action={
               view === 'saved'
                 ? { label: 'Browse the marketplace', onClick: () => setParam('view', null) }
-                : canSell
-                  ? { label: 'Sell an item', onClick: sell }
-                  : undefined
+                : { label: 'Manage', href: '/settings/marketplace' }
             }
           />
         )}
@@ -217,16 +202,6 @@ export default function MarketplaceView() {
         />
       )}
 
-      {selling && categories.data && (
-        <ListingFormModal
-          categories={categories.data}
-          onClose={() => setSelling(false)}
-          onSaved={(l) => {
-            setSelling(false);
-            router.push(`/marketplace/${l.id}`);
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { TERMS, TERMS_META, type TermsBlock } from '@/content/terms';
-import { Close, LotusMark } from './Icons';
+import { Close } from './Icons';
 
 export type TermsSection = 'terms' | 'privacy' | 'general';
 
@@ -90,7 +90,8 @@ export default function TermsModal({
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="terms-title">
         <header className="modal-head">
-          <LotusMark className="modal-logo" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/lotus-logo-mark.png" alt="LOTUS logo" className="modal-logo" width={256} height={256} />
           <div className="modal-titles">
             <p className="modal-brand">LOTUS</p>
             <h1 id="terms-title">{TERMS_META.title}</h1>

@@ -13,6 +13,13 @@ html[data-desktop-mode='on']:has([data-lotus-app]) {
   font-size: calc(62.5% * var(--desktop-scale, 1));
 }
 
+/* Phone or tablet turned sideways: the three-column computer layout, scaled to fit the width (shell.module.css). */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1180px) {
+  html:has([data-lotus-app]) {
+    font-size: min(10px, calc(100vw / 120));
+  }
+}
+
 html:has([data-lotus-app]) body {
   overflow: auto;
   overflow-x: hidden;

@@ -1216,37 +1216,6 @@
   }
 }
 
-/* Tablet and computer: the Menu icon can hide the menu column; the page takes its room. */
-@media (min-width: 901px) {
-  .appNoMenu > .sidebar {
-    display: none;
-  }
-  .app.appNoMenu {
-    grid-template-columns: minmax(0, 1fr) 33rem;
-  }
-}
-@media (min-width: 901px) and (max-width: 1440px) {
-  .app.appNoMenu {
-    grid-template-columns: minmax(0, 1fr) 30rem;
-  }
-}
-@media (min-width: 901px) and (max-width: 1180px) {
-  .app.appNoMenu {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .appNoMenu > .rail {
-    grid-column: 1;
-  }
-}
-@media (min-width: 901px) and (max-width: 1440px) {
-  :global(html[data-desktop-mode='on']) .app.appNoMenu {
-    grid-template-columns: minmax(0, 1fr) 30rem;
-  }
-  :global(html[data-desktop-mode='on']) .appNoMenu > .rail {
-    grid-column: auto;
-  }
-}
-
 /* Phone: drawer menu, compact header, bottom section bar, rail stacked under the page. */
 @media (max-width: 900px) {
   .app {
@@ -1372,5 +1341,141 @@
 @media (max-width: 420px) {
   .logo b {
     display: none;
+  }
+}
+
+/*
+ * Phone or tablet turned sideways (touch screen in landscape, 15 Dec): the computer layout,
+ * menu, page and right sidebar side by side, with the section icons in the header and no
+ * Menu icon or bottom bar. rem is scaled down in app.css so the three columns fit.
+ */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1180px) {
+  .app,
+  .headerInner {
+    grid-template-columns: 22rem minmax(0, 1fr) 30rem;
+  }
+  .app {
+    padding: 2rem 2rem 4rem;
+  }
+  .headerInner {
+    gap: 1.4rem;
+    padding: 0 2rem;
+  }
+  .menuBtn {
+    display: none;
+  }
+  .logoWordmark {
+    height: 3.2rem;
+  }
+  .headBar {
+    background: var(--surface-2, #f4f4f4);
+    padding: 0 0.8rem;
+    height: 5.2rem;
+  }
+  .sectionTabs {
+    display: flex;
+  }
+  .sidebar {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    bottom: auto;
+    left: auto;
+    z-index: auto;
+    width: auto;
+    grid-row: auto;
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    padding: 1.4rem 2rem 2rem;
+    border-radius: 2rem;
+    transform: none;
+    transition: none;
+    visibility: visible;
+  }
+  .scrim {
+    display: none;
+  }
+  .rail {
+    grid-column: auto;
+    position: sticky;
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    overflow-y: auto;
+    display: flex;
+    grid-template-columns: none;
+    align-items: stretch;
+  }
+  .popover {
+    position: absolute;
+    left: auto;
+    right: 0;
+    top: 7.2rem;
+    width: 38rem;
+  }
+  .bottomNav {
+    display: none;
+  }
+  .toasts {
+    bottom: 2.4rem;
+  }
+}
+
+/*
+ * Tablet held upright (touch screen, portrait, 600 to 900px wide, 15 Dec): menu and page side by
+ * side with the right sidebar under the page, like a wider tablet; section icons in the header,
+ * no Menu icon or bottom bar (those are for phones only).
+ */
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) and (min-width: 600px) and (max-width: 900px) {
+  .app,
+  .headerInner {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+  .app {
+    padding: 2rem 2rem 4rem;
+  }
+  .headerInner {
+    gap: 1.4rem;
+    padding: 0 2rem;
+  }
+  .menuBtn {
+    display: none;
+  }
+  .logoWordmark {
+    height: 3.2rem;
+  }
+  .headBar {
+    background: var(--surface-2, #f4f4f4);
+    padding: 0 0.8rem;
+    height: 5.2rem;
+  }
+  .sectionTabs {
+    display: flex;
+  }
+  .sectionTab {
+    padding: 0 1.2rem;
+  }
+  .sidebar {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    bottom: auto;
+    left: auto;
+    z-index: auto;
+    width: auto;
+    grid-row: span 2;
+    max-height: calc(100vh - var(--header-h) - 4rem);
+    padding: 1.4rem 2rem 2rem;
+    border-radius: 2rem;
+    transform: none;
+    transition: none;
+    visibility: visible;
+  }
+  .scrim {
+    display: none;
+  }
+  .rail {
+    grid-column: 2;
+  }
+  .bottomNav {
+    display: none;
+  }
+  .toasts {
+    bottom: 2.4rem;
   }
 }
