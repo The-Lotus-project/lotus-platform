@@ -16,6 +16,14 @@
   padding: 1.4rem 0;
   border-top: 1px solid var(--line, #ececec);
 }
+/* Feed (15 Dec): the same post design as on profiles, each post in its own card. */
+.compact.boxed {
+  background: var(--surface, #fff);
+  border-radius: 2rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.04);
+  border-top: 0;
+  padding: 1.6rem 2rem;
+}
 .highlight {
   box-shadow: 0 0 0 0.3rem rgba(244, 123, 32, 0.45);
 }
@@ -151,8 +159,6 @@
 }
 .g1 .shot {
   height: auto;
-  min-height: 20rem;
-  max-height: 42rem;
 }
 .g2 .shot {
   height: 28rem;
@@ -168,6 +174,13 @@
   max-height: inherit;
   object-fit: cover;
   transition: transform 0.3s;
+}
+/* One photo: shown whole, in its original shape, on every device (15 Dec). */
+.g1 .shot img {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  object-fit: contain;
 }
 .shot:hover img {
   transform: scale(1.03);
@@ -532,6 +545,9 @@
   .post .gallery {
     margin: 1.2rem -1.6rem 0;
   }
+  .compact.boxed {
+    padding: 1.6rem;
+  }
   .name {
     font-size: 1.7rem;
   }
@@ -642,7 +658,7 @@
 .postVideo {
   display: block;
   width: 100%;
-  max-height: 60rem;
+  height: auto;
   margin-top: 1.4rem;
   border-radius: 1.4rem;
   background: #000;
@@ -692,4 +708,7 @@
 .videoEmpty small {
   font-weight: 400;
   color: var(--muted, #767676);
+}
+.compact.boxed.highlight {
+  box-shadow: 0 0 0 0.3rem rgba(244, 123, 32, 0.45);
 }

@@ -6,6 +6,7 @@ import { compactNumber, REACTIONS, timeAgo, type Post, type ReactionType } from 
 import { ChatIcon, DotsIcon, FlagIcon, GlobeIcon, LinkIcon, LockIcon, PenIcon, ShareIcon, TrashIcon, UserIcon, UsersIcon } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
 import { useSession } from '@/components/app/SessionProvider';
+import MediaViewer from '@/components/media/MediaViewer';
 import ReportModal from '@/components/moderation/ReportModal';
 import CommentsPanel from './CommentsPanel';
 import CreatePostModal from './CreatePostModal';
@@ -27,11 +28,14 @@ export default function PostCard({
   post: initial,
   variant = 'feed',
   highlight = false,
+  boxed = false,
   onDeleted,
 }: {
   post: Post;
   variant?: 'feed' | 'compact';
   highlight?: boolean;
+  /** Own card around the post (the Feed uses the profile design, one card per post). */
+  boxed?: boolean;
   onDeleted?: (id: string) => void;
 }) {
   const { api, me, notify } = useSession();
@@ -51,17 +55,6 @@ export default function PostCard({
   useEffect(() => {
     if (highlight) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [highlight]);
-
-  useEffect(() => {
-    if (lightbox === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightbox(null);
-      if (e.key === 'ArrowRight') setLightbox((i) => ((i ?? 0) + 1) % post.imageUrls.length);
-      if (e.key === 'ArrowLeft') setLightbox((i) => ((i ?? 0) - 1 + post.imageUrls.length) % post.imageUrls.length);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [lightbox, post.imageUrls.length]);
 
   useEffect(() => {
     if (!menu) return;
@@ -145,7 +138,7 @@ export default function PostCard({
   };
 
   return (
-    <article ref={ref} className={`${compact ? styles.compact : styles.post} ${highlight ? styles.highlight : ''}`} id={`post-${post.id}`}>
+    <article ref={ref} className={`${compact ? styles.compact : styles.post} ${boxed ? styles.boxed : ''} ${highlight ? styles.highlight : ''}`} id={`post-${post.id}`}>
       <header className={styles.head}>
         <Avatar user={post.author} size={compact ? 48 : 60} ring={!compact} />
         <div className={styles.who}>
@@ -299,25 +292,7 @@ export default function PostCard({
 
       {reporting && <ReportModal targetType="post" targetId={post.id} onClose={() => setReporting(false)} />}
 
-      {lightbox !== null && (
-        <div className={styles.lightbox} onClick={() => setLightbox(null)} role="dialog" aria-label="Photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.imageUrls[lightbox]} alt="" onClick={(e) => e.stopPropagation()} />
-          {post.imageUrls.length > 1 && (
-            <div className={styles.lightboxNav} onClick={(e) => e.stopPropagation()}>
-              <button type="button" onClick={() => setLightbox((i) => ((i ?? 0) - 1 + post.imageUrls.length) % post.imageUrls.length)} aria-label="Previous photo">
-                ‹
-              </button>
-              <span>
-                {lightbox + 1} / {post.imageUrls.length}
-              </span>
-              <button type="button" onClick={() => setLightbox((i) => ((i ?? 0) + 1) % post.imageUrls.length)} aria-label="Next photo">
-                ›
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {lightbox !== null && <MediaViewer items={post.imageUrls.map((src) => ({ src }))} start={lightbox} onClose={() => setLightbox(null)} />}
     </article>
   );
 }

@@ -8,7 +8,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'LOTUS – A Spiritual Social Community',
+  title: 'LOTUS – A Spiritual Social Media Platform',
   description: 'A calm place to meet people, gain knowledge, practise every day and grow into your best self.',
   applicationName: 'LOTUS',
   // Installable LOTUS: app icons and iPhone/iPad "Add to Home Screen" (see app/manifest.ts).

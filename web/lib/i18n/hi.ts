@@ -1,7 +1,7 @@
 // Hindi for LOTUS menus, buttons, settings and page titles. English text is the key;
 // anything missing here stays in English. Members' posts, comments and messages are never translated.
 export const hi: Record<string, string> = {
-  "A Spiritual Social Community": "एक आध्यात्मिक सामाजिक समुदाय",
+  "A Spiritual Social Media Platform": "एक आध्यात्मिक सोशल मीडिया प्लेटफ़ॉर्म",
   "A calm place to meet people, gain knowledge, practise every day and grow into your best self.": "लोगों से मिलने, ज्ञान पाने, हर दिन साधना करने और अपना श्रेष्ठ रूप बनने का एक शांत स्थान।",
   "A photo for 24 hours": "24 घंटे के लिए एक फ़ोटो",
   "A short vertical video": "एक छोटा खड़ा वीडियो",

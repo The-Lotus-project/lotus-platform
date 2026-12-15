@@ -1,7 +1,7 @@
 // Bengali for LOTUS menus, buttons, settings and page titles. English text is the key;
 // anything missing here stays in English. Members' posts, comments and messages are never translated.
 export const bn: Record<string, string> = {
-  "A Spiritual Social Community": "একটি আধ্যাত্মিক সামাজিক সম্প্রদায়",
+  "A Spiritual Social Media Platform": "একটি আধ্যাত্মিক সোশ্যাল মিডিয়া প্ল্যাটফর্ম",
   "A calm place to meet people, gain knowledge, practise every day and grow into your best self.": "মানুষের সঙ্গে দেখা করা, জ্ঞান অর্জন, প্রতিদিন সাধনা এবং নিজের শ্রেষ্ঠ রূপে বেড়ে ওঠার এক শান্ত জায়গা।",
   "A photo for 24 hours": "২৪ ঘণ্টার জন্য একটি ছবি",
   "A short vertical video": "একটি ছোট খাড়া ভিডিও",

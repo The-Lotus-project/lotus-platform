@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewableImage } from '@/components/media/MediaViewer';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -86,8 +87,7 @@ export default function ListingDetailView({ id }: { id: string }) {
       <section className={`${ui.card} ${styles.detail}`}>
         <div className={styles.gallery}>
           {l.imageUrls.length ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={l.imageUrls[Math.min(photo, l.imageUrls.length - 1)]} alt={l.title} className={styles.galleryMain} />
+            <ViewableImage src={l.imageUrls[Math.min(photo, l.imageUrls.length - 1)]} alt={l.title} className={styles.galleryMain} />
           ) : (
             <span className={`${styles.galleryMain} ${styles.cardImgEmpty}`} aria-hidden>
               <StoreIcon />

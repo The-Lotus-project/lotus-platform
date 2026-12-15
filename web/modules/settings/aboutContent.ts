@@ -13,7 +13,7 @@ export type AboutSection = {
 };
 
 export const ABOUT_NAME = 'LOTUS';
-export const ABOUT_TAGLINE = 'A Spiritual Social Community';
+export const ABOUT_TAGLINE = 'A Spiritual Social Media Platform';
 export const ABOUT_PILLARS_LINE = 'CONNECT • LEARN • PRACTICE • GROW';
 export const ABOUT_MOTTO = 'Bringing people together. Inspiring positive growth. Building a better community.';
 
@@ -168,7 +168,7 @@ export const ABOUT_AFTER: AboutSection[] = [
       { p: 'LOTUS aims to establish a distinctive identity through the following principles:' },
       {
         list: [
-          'A Spiritual Social Community: Connecting social interaction with values, self-awareness, and inner development.',
+          'A Spiritual Social Media Platform: Connecting social interaction with values, self-awareness, and inner development.',
           'A Unified Journey: Bringing CONNECT, LEARN, PRACTICE, and GROW together as the foundation of the platform.',
           'Community + Learning + Events: Integrating social networking, educational activities, and community events into one digital ecosystem.',
           'User Participation: Encouraging users to contribute through posts, discussions, communities, reactions, and feedback.',

@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewableImage } from '@/components/media/MediaViewer';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -138,15 +139,13 @@ export default function CommunityDetailView({ id }: { id: string }) {
 
       <section className={`${ui.card} ${styles.hero}`}>
         {c.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.coverUrl} alt="" className={styles.heroImg} />
+          <ViewableImage src={c.coverUrl} alt="" className={styles.heroImg} />
         ) : (
           <div className={styles.heroImg} aria-hidden />
         )}
         <div className={styles.heroBody}>
           {c.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.imageUrl} alt="" className={styles.heroLogo} />
+            <ViewableImage src={c.imageUrl} alt="" className={styles.heroLogo} />
           ) : (
             <span className={`${styles.heroLogo} ${styles.tileImgEmpty}`} aria-hidden>
               <UsersIcon />

@@ -6,34 +6,52 @@
 }
 .reel {
   display: grid;
-  grid-template-columns: minmax(0, 54rem) 6rem;
+  grid-template-columns: fit-content(54rem) 6rem;
   grid-template-areas: 'player side'
     'meta .'
     'caption .';
+  justify-content: center;
   gap: 1rem 1.2rem;
   width: 100%;
   max-width: 61rem;
 }
+/* Reels are portrait 9:16 (15 Dec). Each shows at its own size, never cropped and without black
+   side bars: only a reel taller than the window is scaled down to fit. */
 .player {
   grid-area: player;
   position: relative;
-  margin: 0 auto;
-  width: 100%;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
   border-radius: 2rem;
   overflow: hidden;
   background: #111;
 }
-/* Each reel in its original shape (15 Dec): never cropped and never full screen, on every device.
-   A tall reel is limited to the window height and keeps its proportions. */
 .video {
-  width: 100%;
+  display: block;
+  width: auto;
   height: auto;
+  max-width: 100%;
   min-height: 20rem;
   max-height: calc(100vh - var(--header-h, 7rem) - 6rem);
   max-height: calc(100dvh - var(--header-h, 7rem) - 6rem);
   object-fit: contain;
-  display: block;
   cursor: pointer;
+  touch-action: manipulation;
+}
+/* Double-tap (or double-click) a reel: full screen. */
+.player:fullscreen {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: #000;
+}
+.player:fullscreen .video {
+  width: auto;
+  height: 100%;
+  max-height: 100dvh;
 }
 .bigPlay {
   position: absolute;
@@ -107,12 +125,16 @@
 }
 .meta {
   grid-area: meta;
+  width: 0;
+  min-width: 100%;
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 .caption {
   grid-area: caption;
+  width: 0;
+  min-width: 100%;
   font-size: 1.45rem;
   line-height: 1.5;
   overflow-wrap: anywhere;

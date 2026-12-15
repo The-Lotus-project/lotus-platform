@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { CAPTCHA_MESSAGES, isCaptchaError, useCaptcha } from '@/components/Captcha';
 import ui from '@/components/ui/ui.module.css';
+import { unlockAdminPanel } from '@/lib/adminLock';
 import { getSupabase } from '@/lib/supabase/client';
 import { LotusAdminMark, ThemeToggle } from './AdminShell';
 import panel from './panel.module.css';
@@ -45,6 +46,7 @@ export default function AdminLogin() {
         setError('This account is not a LOTUS administrator.');
         return;
       }
+      unlockAdminPanel();
       // Without a ?next=, open the start page chosen in My Admin Profile (Dashboard preferences).
       // (Before migration file 9 the prefs column does not exist: then this is simply empty.)
       const prefs = await sb.from('admin_users').select('prefs').eq('user_id', uid.user!.id).maybeSingle();

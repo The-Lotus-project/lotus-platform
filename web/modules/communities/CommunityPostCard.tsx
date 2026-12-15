@@ -1,5 +1,6 @@
 'use client';
 
+import MediaViewer from '@/components/media/MediaViewer';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { compactNumber, timeAgo } from '@/lib/lotus';
@@ -277,25 +278,7 @@ export default function CommunityPostCard({
 
       {reporting && <ReportModal targetType="community_post" targetId={post.id} onClose={() => setReporting(false)} />}
 
-      {lightbox !== null && (
-        <div className={posts.lightbox} onClick={() => setLightbox(null)} role="dialog" aria-label="Photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.imageUrls[lightbox]} alt="" onClick={(e) => e.stopPropagation()} />
-          {post.imageUrls.length > 1 && (
-            <div className={posts.lightboxNav} onClick={(e) => e.stopPropagation()}>
-              <button type="button" onClick={() => setLightbox((i) => ((i ?? 0) - 1 + post.imageUrls.length) % post.imageUrls.length)} aria-label="Previous photo">
-                ‹
-              </button>
-              <span>
-                {lightbox + 1} / {post.imageUrls.length}
-              </span>
-              <button type="button" onClick={() => setLightbox((i) => ((i ?? 0) + 1) % post.imageUrls.length)} aria-label="Next photo">
-                ›
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {lightbox !== null && <MediaViewer items={post.imageUrls.map((src) => ({ src }))} start={lightbox} onClose={() => setLightbox(null)} />}
     </article>
   );
 }

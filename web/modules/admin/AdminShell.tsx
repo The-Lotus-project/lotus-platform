@@ -29,7 +29,7 @@ import BackButton, { useBackTrail } from '@/components/app/BackButton';
 import LotusAdminIcon from '@/components/LotusAdminIcon';
 import SessionProvider, { useSession } from '@/components/app/SessionProvider';
 import { ADMIN_ROLE_LABELS, type AdminRole } from '@/lib/lotus';
-import { getSupabase } from '@/lib/supabase/client';
+import { lockAdminPanel } from '@/lib/adminLock';
 import styles from './adminShell.module.css';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -147,9 +147,12 @@ function Frame({ role, children }: { role: AdminRole; children: ReactNode }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const signOut = async () => {
-    await getSupabase().auth.signOut().catch(() => undefined);
-    router.replace('/admin/login');
+  // 15 Dec: closes only the Admin Panel (after a confirmation). The member stays signed in to LOTUS;
+  // the panel asks for the password again next time (lib/adminLock.ts).
+  const signOut = () => {
+    if (!window.confirm('Sign out of the Admin Panel? You will stay signed in to LOTUS.')) return;
+    lockAdminPanel();
+    router.replace('/feed');
     router.refresh();
   };
 

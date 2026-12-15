@@ -8,7 +8,7 @@ export type TermsBlock =
 
 export const TERMS_META = {
   title: 'Terms of Service & Privacy Policy',
-  tagline: 'A Spiritual Social Community',
+  tagline: 'A Spiritual Social Media Platform',
   effectiveDate: TERMS_DETAILS.effectiveDate,
   lastUpdated: TERMS_DETAILS.lastUpdated,
 };
@@ -16,7 +16,7 @@ export const TERMS_META = {
 export const TERMS: TermsBlock[] = [
   {
     "type": "p",
-    "text": "Welcome to LOTUS — A Spiritual Social Community."
+    "text": "Welcome to LOTUS — A Spiritual Social Media Platform."
   },
   {
     "type": "p",

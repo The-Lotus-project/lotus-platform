@@ -13,7 +13,7 @@ type PolicyItem = {
 const policyContent: PolicyItem[] = [
   {
     "kind": "paragraph",
-    "text": "Welcome to LOTUS — A Spiritual Social Community."
+    "text": "Welcome to LOTUS — A Spiritual Social Media Platform."
   },
   {
     "kind": "paragraph",
@@ -1448,7 +1448,7 @@ export default function TermsPage() {
               &amp; PRIVACY POLICY
             </h1>
             <p className="mt-3 text-sm text-[#74675e]">
-              A Spiritual Social Community
+              A Spiritual Social Media Platform
             </p>
             <p className="mt-5 text-xs font-bold tracking-wide text-[#b66b2d] sm:text-sm">
               CONNECT → LEARN → PRACTICE → GROW
