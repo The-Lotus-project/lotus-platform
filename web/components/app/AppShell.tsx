@@ -16,18 +16,16 @@ import styles from './shell.module.css';
 /**
  * Frame shared by every signed-in page, as in the Newsfeed and Profile designs:
  * header with logo and section tabs; left menu, page in the middle, and the reserved right rail
- * (Upcoming Events, Community, Marketplace, Ad / Announcement). On tablets the rail moves under the
- * page; on phones the menu becomes a drawer and the section tabs move to a bottom bar.
+ * (Upcoming Events, Community, Marketplace, Ad / Announcement). Computer: all three side by side.
+ * Upright tablet: menu and page, the rail under the page. Upright phone: the menu becomes a drawer
+ * (Menu icon) and the section tabs move to a bottom bar. Phone or tablet turned sideways: the
+ * computer layout, scaled to fit (15 Dec, see shell.module.css and app.css).
  */
 export default function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  // Tablet and computer: the menu sits beside the page, and the Menu icon hides or shows it.
-  const [menuHidden, setMenuHidden] = useState(false);
   const pathname = usePathname();
-  const onMenu = () => {
-    if (window.matchMedia('(max-width: 900px)').matches) setMenuOpen(true);
-    else setMenuHidden((h) => !h);
-  };
+  // The menu opens from the Menu icon on upright phones only; elsewhere it is always beside the page.
+  const onMenu = () => setMenuOpen(true);
 
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
@@ -44,8 +42,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </a>
       <PreferencesProvider>
       <SessionProvider>
-        <TopBar onMenu={onMenu} menuOpen={!menuHidden} />
-        <div className={`${styles.app} ${menuHidden ? styles.appNoMenu : ''}`}>
+        <TopBar onMenu={onMenu} />
+        <div className={styles.app}>
           <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
           {menuOpen && <button type="button" className={styles.scrim} aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
           <main id="lotus-main" className={styles.center} tabIndex={-1}>

@@ -113,16 +113,7 @@ export default function CommunitiesView() {
 
   return (
     <div className={ui.page}>
-      <PageHeader
-        bare
-        hideTitle
-        title="Communities"
-        actions={
-          <button type="button" className={ui.iconBtnBrand} onClick={() => startCreate('community')} disabled={!creator} aria-label="Create community" title="Create community">
-            <PlusIcon />
-          </button>
-        }
-      />
+      <PageHeader bare hideTitle title="Communities" />
 
       {(myRequests.data?.filter((r) => r.status === 'pending').length ?? 0) > 0 && (
         <section className={ui.card}>
@@ -207,6 +198,9 @@ export default function CommunitiesView() {
                   </button>
                 ))}
               </div>
+              <button type="button" className={ui.iconBtnBrand} onClick={() => startCreate('community')} disabled={!creator} aria-label="Create community" title="Create community">
+                <PlusIcon />
+              </button>
             </div>
 
             {list.loading && <Loading label="Loading communities" />}

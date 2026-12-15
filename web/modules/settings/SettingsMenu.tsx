@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronIcon, DownloadIcon, FileTextIcon, GearIcon, InfoIcon, LanguageIcon, LockIcon, MoonIcon, ReelsIcon, ShieldIcon, StoreIcon, UserIcon, UsersIcon } from '@/components/app/AppIcons';
+import { ChevronIcon, DownloadIcon, FileTextIcon, GearIcon, InfoIcon, LanguageIcon, MoonIcon, ReelsIcon, ShieldIcon, StoreIcon, UserIcon, UsersIcon } from '@/components/app/AppIcons';
 import { usePrefs } from '@/components/app/Preferences';
 import { PageHeader } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
@@ -14,7 +14,7 @@ import styles from './settings.module.css';
  * Settings home, in two groups (13 Dec update):
  *  - Your content: Profile settings, Community settings, Reels settings, Marketplace settings
  *    (shop and ad requests are inside Marketplace settings, 15 Dec);
- *  - LOTUS settings (platform-wide): General Settings, Terms & Privacy, Terms & User Policy,
+ *  - LOTUS settings (platform-wide): General Settings, Terms & User Policy (its window also has the Privacy Policy),
  *    Security & Privacy, About, Dark Mode, Install and Language.
  */
 export default function SettingsMenu() {
@@ -37,7 +37,6 @@ export default function SettingsMenu() {
       <p className={styles.groupTitle}>{t('LOTUS settings')}</p>
       <nav className={`${ui.card} ${styles.menu}`} aria-label={t('Settings')}>
         <Row href="/settings/general" icon={<GearIcon />} title={t('General Settings')} text={t('Sign-in email, password, notifications, blocked members, sessions and account')} main />
-        <Row onClick={() => openTerms('privacy')} icon={<LockIcon />} title={t('Terms & Privacy of LOTUS')} text={t('How LOTUS collects, uses and protects your information')} />
         <Row onClick={() => openTerms('terms')} icon={<FileTextIcon />} title={t('Terms & User Policy')} text={t('The rules for using LOTUS')} />
         <Row href="/settings/security-privacy" icon={<ShieldIcon />} title={t('Security & Privacy')} text={t('Password, sessions, blocked members and who can contact you')} />
         <Row href="/about" icon={<InfoIcon />} title={t('About LOTUS')} text={t('What LOTUS is and how to reach us')} />
