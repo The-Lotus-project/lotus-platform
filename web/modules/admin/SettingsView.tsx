@@ -47,7 +47,7 @@ export default function SettingsView() {
         </h2>
         <div className={panel.settingRows}>
           <Row label="Website name" value="LOTUS" />
-          <Row label="Description" value="A Spiritual Social Community" note="Shown under the LOTUS logo on the Landing, Login and Sign-up pages and in search results." />
+          <Row label="Description" value="A Spiritual Social Media Platform" note="Shown under the LOTUS logo on the Landing, Login and Sign-up pages and in search results." />
           <Row
             label="Main Website Switch"
             value={

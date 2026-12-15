@@ -5,7 +5,14 @@ import { AUDIO_ACCEPT, AUDIO_MAX_MB, addAudioTrack, listAudioTracks, uploadAudio
 import { CloseIcon, MusicIcon, SearchIcon } from '@/components/app/AppIcons';
 import { useSession } from '@/components/app/SessionProvider';
 import ui from '@/components/ui/ui.module.css';
+import { REEL_MAX_SECONDS, audioSeconds } from '@/lib/reelRender';
 import styles from './audio.module.css';
+
+/** 15 Dec: audio for reels and stories is at most 60 seconds long. Returns the message to show, or ''. */
+async function tooLong(src: File | string): Promise<string> {
+  const n = await audioSeconds(src);
+  return n > REEL_MAX_SECONDS + 0.5 ? `Audio can be up to ${REEL_MAX_SECONDS} seconds long. This one is ${Math.round(n)} seconds.` : '';
+}
 
 export interface PickedAudio {
   url: string;
@@ -53,6 +60,8 @@ export default function AudioPicker({ value, onChange, onBusy }: { value: Picked
   const fromDevice = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > AUDIO_MAX_MB * 1024 * 1024) return setError(`Audio files must be ${AUDIO_MAX_MB} MB or smaller.`);
+    const long = await tooLong(file);
+    if (long) return setError(long);
     setError(null);
     working(true);
     try {
@@ -80,6 +89,8 @@ export default function AudioPicker({ value, onChange, onBusy }: { value: Picked
 
   const addToLibrary = async () => {
     if (!libFile) return setError('Choose an audio file first.');
+    const long = await tooLong(libFile);
+    if (long) return setError(long);
     setError(null);
     working(true);
     try {
@@ -142,9 +153,12 @@ export default function AudioPicker({ value, onChange, onBusy }: { value: Picked
                 <button
                   type="button"
                   className={`${ui.btn} ${ui.btnSm}`}
-                  onClick={() => {
+                  onClick={async () => {
                     player.current?.pause();
                     setPreview(null);
+                    const long = await tooLong(t.audioUrl);
+                    if (long) return setError(long);
+                    setError(null);
                     onChange({ url: t.audioUrl, label: t.title });
                   }}
                 >
@@ -167,7 +181,7 @@ export default function AudioPicker({ value, onChange, onBusy }: { value: Picked
                     Cancel
                   </button>
                 </div>
-                <small className={ui.hint}>Share only music you have the right to share. MP3, M4A, AAC, WAV or OGG · up to {AUDIO_MAX_MB} MB.</small>
+                <small className={ui.hint}>Share only music you have the right to share. MP3, M4A, AAC, WAV or OGG · up to {AUDIO_MAX_MB} MB and {REEL_MAX_SECONDS} seconds.</small>
               </div>
             ) : (
               <button type="button" className={`${ui.btnGhost} ${ui.btnSm}`} onClick={() => setAdding(true)}>

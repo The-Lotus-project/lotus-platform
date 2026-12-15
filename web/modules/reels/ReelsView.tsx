@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { compactNumber, timeAgo, type Reel } from '@/lib/lotus';
 import { FlagIcon, HeartIcon, MusicIcon, ReelsIcon, ShareIcon, TrashIcon } from '@/components/app/AppIcons';
 import AudioPicker, { type PickedAudio } from '@/components/media/AudioPicker';
+import ReelEditor, { type ReelEditorResult } from '@/components/media/ReelEditor';
 import ReportModal from '@/components/moderation/ReportModal';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
@@ -13,16 +14,23 @@ import { EmptyState, ErrorState, Loading, Notice, PageHeader } from '@/component
 import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { useReelsAutoplay } from '@/lib/reelPrefs';
+import { PHOTO_REEL_SECONDS, REEL_MAX_SECONDS, audioSeconds, needsRender, renderReel, type ReelSource } from '@/lib/reelRender';
 import styles from './reels.module.css';
 
-/** Reel upload limits (15 Dec): 50 MB (the largest single file on the Supabase Free plan) and 90 seconds. */
+/**
+ * Reel limits (15 Dec): portrait 9:16, up to 60 seconds, and a saved file of at most 50 MB (the largest
+ * single file on the Supabase Free plan). The chosen photo or video is cropped in the browser first,
+ * so the original may be larger than the saved reel.
+ */
 const MAX_MB = 50;
-const MAX_SECONDS = 90;
+const MAX_SOURCE_MB = 500;
+const MAX_PHOTO_MB = 20;
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /**
  * Short devotional videos. Approved Content Creators can publish; everyone can watch, like and share.
- * 15 Dec: reels show in their original shape (never cropped or full screen) with sound always on.
+ * 15 Dec: reels are portrait 9:16, shown at their own size with sound always on; double-tap for full screen.
  */
 export default function ReelsView() {
   const { api, me, notify, postsVersion } = useSession();
@@ -217,7 +225,35 @@ function ReelCard({
     return () => io.disconnect();
   }, [autoplay, hasOwnAudio]);
 
-  // Tap the video (or the play button) to play or pause it. A tap also allows sound.
+  // One tap on the video: play or pause. Two quick taps (or a double-click): full screen.
+  const player = useRef<HTMLDivElement>(null);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onVideoTap = () => {
+    allowSound();
+    if (tapTimer.current) {
+      clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+      return fullScreen();
+    }
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = null;
+      toggle();
+    }, 260);
+  };
+  const fullScreen = () => {
+    const box = player.current;
+    const el = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!box || !el) return;
+    if (document.fullscreenElement) return void document.exitFullscreen().catch(() => undefined);
+    if (box.requestFullscreen) box.requestFullscreen().catch(() => el.webkitEnterFullscreen?.());
+    else el.webkitEnterFullscreen?.(); // iPhone: the system video player
+    if (el.paused) playWithSound(el, true, hasOwnAudio).catch(() => undefined);
+  };
+  useEffect(() => () => {
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+  }, []);
+
+  // Tap the play button to play or pause. A tap also allows sound.
   const toggle = () => {
     const el = video.current;
     if (!el) return;
@@ -228,7 +264,7 @@ function ReelCard({
 
   return (
     <article className={styles.reel} aria-label={`Reel by ${reel.author.fullName}`}>
-      <div className={styles.player}>
+      <div ref={player} className={styles.player}>
         <video
           ref={video}
           src={reel.videoUrl}
@@ -240,7 +276,8 @@ function ReelCard({
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setFailed(true)}
-          onClick={toggle}
+          onClick={onVideoTap}
+          title="Tap to play or pause · double-tap for full screen"
           aria-label={reel.caption || `Video by ${reel.author.fullName}`}
         />
         {sound.element}
@@ -299,37 +336,52 @@ function ReelCard({
 /** New reel. Opened from the + button (Create → Reel) for approved Content Creators. */
 export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { api, notify } = useSession();
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [source, setSource] = useState<ReelSource | null>(null);
+  const [edit, setEdit] = useState<ReelEditorResult | null>(null);
   const [caption, setCaption] = useState('');
   const [saving, setSaving] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [audio, setAudio] = useState<PickedAudio | null>(null);
+  const [audioLength, setAudioLength] = useState(0);
   const [audioBusy, setAudioBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  // A photo reel lasts as long as its audio (up to 60 s), or 15 s without audio.
   useEffect(() => {
-    if (!file) return setPreview(null);
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!audio) return setAudioLength(0);
+    let live = true;
+    audioSeconds(audio.url).then((n) => live && setAudioLength(n));
+    return () => {
+      live = false;
+    };
+  }, [audio]);
+  const photoSeconds = audio && audioLength > 0 ? Math.min(REEL_MAX_SECONDS, audioLength) : PHOTO_REEL_SECONDS;
 
-  const pick = async (f: File | undefined) => {
+  const pick = (f: File | undefined) => {
     if (!f) return;
-    if (!VIDEO_TYPES.includes(f.type)) return setError('Please choose an MP4, WebM or MOV video.');
-    if (f.size > MAX_MB * 1024 * 1024) return setError(`Videos must be ${MAX_MB} MB or smaller.`);
-    const seconds = await videoSeconds(f);
-    if (seconds > MAX_SECONDS + 0.5) return setError(`Reels can be up to ${MAX_SECONDS} seconds long. This video is ${Math.round(seconds)} seconds.`);
+    const isImage = IMAGE_TYPES.includes(f.type);
+    if (!isImage && !VIDEO_TYPES.includes(f.type)) return setError('Please choose a photo (JPG, PNG or WebP) or a video (MP4, WebM or MOV).');
+    if (f.size > (isImage ? MAX_PHOTO_MB : MAX_SOURCE_MB) * 1024 * 1024)
+      return setError(isImage ? `Photos must be ${MAX_PHOTO_MB} MB or smaller.` : `Videos must be ${MAX_SOURCE_MB} MB or smaller.`);
     setError(null);
-    setFile(f);
+    setEdit(null);
+    setSource({ kind: isImage ? 'image' : 'video', file: f });
   };
 
   const save = async () => {
-    if (!file) return setError('Choose a video first.');
+    if (!source || !edit) return setError('Choose a photo or video first.');
     setSaving(true);
     setError(null);
     try {
+      const plan = source.kind === 'image' ? { ...edit.plan, duration: photoSeconds } : edit.plan;
+      let file = source.file;
+      if (needsRender(source, plan, edit.natural, edit.fileSeconds)) {
+        setProgress(0);
+        file = await renderReel(source, plan, setProgress);
+      }
+      if (file.size > MAX_MB * 1024 * 1024) throw new Error(`The reel is larger than ${MAX_MB} MB. Please choose a shorter part, or a smaller video.`);
+      setProgress(null);
       await api.createReel(file, caption, audio?.url ?? '');
       notify('Your reel is live. Hare Krishna! 🙏');
       onDone();
@@ -337,6 +389,7 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
       setError(e instanceof Error ? e.message : 'Upload failed.');
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
@@ -346,34 +399,41 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={ui.btnGhost} onClick={onClose}>
+          <button type="button" className={ui.btnGhost} onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button type="button" className={ui.btn} onClick={save} disabled={saving || !file || audioBusy}>
-            {saving ? 'Uploading…' : 'Publish reel'}
+          <button type="button" className={ui.btn} onClick={save} disabled={saving || !source || !edit || audioBusy}>
+            {progress !== null ? `Preparing… ${Math.round(progress * 100)}%` : saving ? 'Uploading…' : 'Publish reel'}
           </button>
         </>
       }
     >
       <div className={ui.stack}>
-        {preview ? (
-          <video src={preview} className={styles.previewVideo} controls muted playsInline />
+        {source ? (
+          <ReelEditor source={source} photoSeconds={photoSeconds} hasAudio={Boolean(audio)} onChange={setEdit} onError={(m) => (setError(m), setSource(null))} />
         ) : (
           <button type="button" className={styles.pick} onClick={() => input.current?.click()}>
             <ReelsIcon />
-            <span>Choose a video</span>
+            <span>Choose a photo or video</span>
+            <small>Reels are portrait (9:16) and up to {REEL_MAX_SECONDS} seconds. You can crop it in the next step.</small>
             <small>
-              MP4, WebM or MOV · up to {MAX_MB} MB and {MAX_SECONDS} seconds
+              Videos: MP4, WebM or MOV · Photos: JPG, PNG or WebP
             </small>
-            <small>Best: upright video, 9:16 (for example 1080 × 1920)</small>
           </button>
         )}
-        {preview && (
-          <button type="button" className={ui.btnGhost} onClick={() => input.current?.click()}>
-            Choose another video
+        {source && (
+          <button type="button" className={ui.btnGhost} onClick={() => input.current?.click()} disabled={saving}>
+            Choose another photo or video
           </button>
         )}
-        <input ref={input} type="file" accept={VIDEO_TYPES.join(',')} hidden onChange={(e) => pick(e.target.files?.[0])} aria-label="Video file" />
+        <input
+          ref={input}
+          type="file"
+          accept={[...VIDEO_TYPES, ...IMAGE_TYPES].join(',')}
+          hidden
+          onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ''))}
+          aria-label="Photo or video file"
+        />
         <label className={ui.field}>
           <span className={ui.label}>Caption</span>
           <textarea className={ui.textarea} value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} placeholder="Add a caption and #hashtags" />
@@ -381,24 +441,9 @@ export function UploadReelModal({ onClose, onDone }: { onClose: () => void; onDo
         </label>
         <AudioPicker value={audio} onChange={setAudio} onBusy={setAudioBusy} />
         {audio && <span className={ui.hint}>The video’s own sound is replaced by this audio.</span>}
+        {progress !== null && <span className={ui.hint}>Preparing your reel in this browser. Please keep this window open.</span>}
         {error && <Notice tone="error">{error}</Notice>}
       </div>
     </Modal>
   );
-}
-
-/** Length of a video file in seconds (0 when the browser cannot read it; the size limit still applies). */
-function videoSeconds(file: File): Promise<number> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const v = document.createElement('video');
-    const done = (n: number) => {
-      URL.revokeObjectURL(url);
-      resolve(Number.isFinite(n) ? n : 0);
-    };
-    v.preload = 'metadata';
-    v.onloadedmetadata = () => done(v.duration);
-    v.onerror = () => done(0);
-    v.src = url;
-  });
 }

@@ -45,7 +45,7 @@ export default function FeedView() {
           feedAds.every > 0 && feedAds.ads.length > 0 && (i + 1) % feedAds.every === 0 ? feedAds.ads[((i + 1) / feedAds.every - 1) % feedAds.ads.length] : null;
         return (
           <Fragment key={p.id}>
-            <PostCard post={p} highlight={p.id === focusId} onDeleted={remove} />
+            <PostCard post={p} variant="compact" boxed highlight={p.id === focusId} onDeleted={remove} />
             {slot && <SponsoredCard ad={slot} />}
           </Fragment>
         );

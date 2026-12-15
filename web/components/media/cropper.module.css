@@ -101,3 +101,18 @@
   color: var(--danger, #c62828);
   font-size: 1.4rem;
 }
+
+/* Reel crop step (ReelEditor.tsx): a portrait 9:16 frame; videos move like pictures. */
+.reelFrame {
+  width: min(100%, 30rem);
+  margin: 0 auto;
+}
+.frame video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  object-fit: fill;
+}

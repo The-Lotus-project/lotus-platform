@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewableImage } from '@/components/media/MediaViewer';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import type { CalendarEvent } from '@/lib/lotus';
@@ -219,8 +220,7 @@ export default function CalendarView() {
           {opened.data && (
             <div className={ui.stack}>
               {opened.data.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={opened.data.imageUrl} alt="" className={ui.cover} />
+                <ViewableImage src={opened.data.imageUrl} alt="" className={ui.cover} />
               )}
               <div className={ui.row}>
                 <span className={ui.badge}>{opened.data.category}</span>

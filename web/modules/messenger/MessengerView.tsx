@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewableImage } from '@/components/media/MediaViewer';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -275,10 +276,7 @@ function Thread({ conv, about, onActivity }: { conv: Conversation; about: string
               <div className={`${styles.bubbleRow} ${mine ? styles.mine : ''}`}>
                 <div className={styles.bubble}>
                   {m.imageUrl && (
-                    <a href={m.imageUrl} target="_blank" rel="noopener noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={m.imageUrl} alt="Photo" className={styles.msgImg} />
-                    </a>
+                    <ViewableImage src={m.imageUrl} alt="Photo" className={styles.msgImg} />
                   )}
                   {m.body && <span>{m.body}</span>}
                 </div>

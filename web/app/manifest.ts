@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'LOTUS',
     short_name: 'LOTUS',
-    description: 'LOTUS – A Spiritual Social Community. A calm place to meet people, gain knowledge, practise every day and grow into your best self.',
+    description: 'LOTUS – A Spiritual Social Media Platform. A calm place to meet people, gain knowledge, practise every day and grow into your best self.',
     lang: 'en',
     dir: 'ltr',
     // Signed-in members land on their Feed; visitors are sent to Login as usual.

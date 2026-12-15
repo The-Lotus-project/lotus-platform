@@ -11,6 +11,7 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { ADMIN_ROLE_LABELS, type AuditEntry } from '@/lib/lotus';
 import { adminSections, type AdminPrefs } from '@/lib/lotus/adminSections';
+import { lockAdminPanel } from '@/lib/adminLock';
 import { getSupabase } from '@/lib/supabase/client';
 import { ADMIN_NAV, ThemeToggle, useAdminRole } from './AdminShell';
 import { auditLabel } from './auditLabels';
@@ -148,9 +149,12 @@ export default function AdminProfileView() {
       'Signed out on every other device.',
     );
 
-  const signOut = async () => {
-    await getSupabase().auth.signOut().catch(() => undefined);
-    router.replace('/admin/login');
+  // 15 Dec: closes only the Admin Panel (after a confirmation). The member stays signed in to LOTUS;
+  // the panel asks for the password again next time (lib/adminLock.ts).
+  const signOut = () => {
+    if (!window.confirm('Sign out of the Admin Panel? You will stay signed in to LOTUS.')) return;
+    lockAdminPanel();
+    router.replace('/feed');
     router.refresh();
   };
 

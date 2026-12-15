@@ -30,7 +30,7 @@ export default function AuthShell({
       <section className="hero" aria-label="About LOTUS">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/lotus-combo-mark.png" alt="LOTUS" className="hero-logo" width={600} height={774} />
-        <p className="hero-brand-tagline">A Spiritual Social Community</p>
+        <p className="hero-brand-tagline">A Spiritual Social Media Platform</p>
         <p className="hero-tagline">
           A calm place to meet people, gain knowledge,
           <br />
@@ -57,7 +57,7 @@ export default function AuthShell({
       <div className="mobile-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/lotus-combo-mark.png" alt="LOTUS" width={600} height={774} />
-        <p className="hero-brand-tagline">A Spiritual Social Community</p>
+        <p className="hero-brand-tagline">A Spiritual Social Media Platform</p>
       </div>
       <section className="card">
         <span className="badge">

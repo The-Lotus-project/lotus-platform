@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewableImage } from '@/components/media/MediaViewer';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FriendStatus, Profile } from '@/lib/lotus';
@@ -123,8 +124,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
     <>
       <div className={styles.cover}>
         {profile.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.coverUrl} alt="" />
+          <ViewableImage src={profile.coverUrl} alt="Cover photo" />
         ) : (
           <div className={styles.coverEmpty} />
         )}
@@ -138,8 +138,7 @@ export default function ProfileHeader({ profile, isMe, onUpdated }: { profile: P
       <div className={`${styles.info} ${isMe ? '' : styles.infoTall}`}>
         <div className={styles.photo}>
           {profile.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatarUrl} alt={profile.fullName} />
+            <ViewableImage src={profile.avatarUrl} alt={profile.fullName} />
           ) : (
             <span>{profile.fullName.slice(0, 1).toUpperCase()}</span>
           )}
