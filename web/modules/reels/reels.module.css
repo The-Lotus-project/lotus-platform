@@ -256,11 +256,12 @@
   scroll-snap-stop: always;
   overflow: hidden;
 }
+/* The whole reel, in its own shape, as large as the screen allows (never cut off). */
 .slideVideo {
+  position: absolute;
+  inset: 0;
   display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  width: 100%;
   height: 100%;
   object-fit: contain;
   cursor: pointer;
@@ -528,4 +529,29 @@
 .volume input {
   accent-color: var(--o, #f47b20);
   min-height: 3.2rem;
+}
+/* ⋯ menu on a reel before full screen (16 Dec) */
+.cardMenuWrap {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+.cardMore {
+  width: 3.8rem;
+  height: 3.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 2.2rem;
+}
+.cardMore:focus-visible {
+  outline: 0.25rem solid var(--o);
+  outline-offset: 0.2rem;
+}
+.cardMenu {
+  top: 4.4rem;
+  min-width: 15rem;
 }
