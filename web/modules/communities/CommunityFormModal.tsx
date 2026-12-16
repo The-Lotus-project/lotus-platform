@@ -1,12 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
 import ImageField from '@/components/ui/ImageField';
 import { Notice } from '@/components/ui/States';
 import ui from '@/components/ui/ui.module.css';
-import { saveCommunitySettings, type CommunityInfo, type CommunityPosting, type CommunityVisibility } from '@/lib/lotus/communityApi';
+import { useLoad } from '@/components/ui/useLoad';
+import {
+  listCommunityCards,
+  myAdminCommunityIds,
+  requestSuperLink,
+  saveCommunitySettings,
+  setCommunityParent,
+  type CommunityInfo,
+  type CommunityPosting,
+  type CommunityVisibility,
+} from '@/lib/lotus/communityApi';
+import styles from './communities.module.css';
 
 /**
  * Create a community (LOTUS admins) or edit its settings (community admins and LOTUS admins).
@@ -22,7 +33,8 @@ export default function CommunityFormModal({
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
-  const { notify } = useSession();
+  const { notify, creator } = useSession();
+  const lotusAdmin = Boolean(creator?.isAdmin);
   const upgraded = community?.upgraded ?? true;
   const [name, setName] = useState(community?.name ?? '');
   const [description, setDescription] = useState(community?.description ?? '');
@@ -33,6 +45,8 @@ export default function CommunityFormModal({
   const [visibility, setVisibility] = useState<CommunityVisibility>(community?.visibility ?? 'public');
   const [posting, setPosting] = useState<CommunityPosting>(community?.posting ?? 'members');
   const [isSuper, setIsSuper] = useState(community?.isSuper ?? false);
+  // Communities picked in the "Add communities" dropdown (16 Dec), linked when the settings are saved.
+  const [picked, setPicked] = useState<string[]>([]);
   const [uploading, setUploading] = useState(0);
   const [saving, setSaving] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -52,11 +66,31 @@ export default function CommunityFormModal({
         upgraded,
       );
       notify(community ? 'Community updated.' : 'Community created.');
+      if (isSuper && picked.length) await linkPicked(id);
       onSaved(id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the community.');
       setSaving(false);
     }
+  };
+
+  // Your own communities join at once; someone else's joins when its admin accepts (LOTUS admins add directly).
+  const linkPicked = async (superId: string) => {
+    let added = 0;
+    let asked = 0;
+    for (const childId of picked) {
+      try {
+        if (lotusAdmin) {
+          await setCommunityParent(childId, superId);
+          added++;
+        } else if ((await requestSuperLink(superId, childId)) === 'added') added++;
+        else asked++;
+      } catch (e) {
+        notify(e instanceof Error ? e.message : 'A community could not be added.', 'error');
+      }
+    }
+    if (added) notify(added === 1 ? '1 community added.' : `${added} communities added.`);
+    if (asked) notify(asked === 1 ? 'Request sent. The community joins when its admin accepts.' : `${asked} requests sent. Each community joins when its admin accepts.`);
   };
 
   return (
@@ -130,10 +164,116 @@ export default function CommunityFormModal({
                 {community.parentId && <span className={ui.hint}>It belongs to a Super Community itself, so it cannot become one.</span>}
               </label>
             )}
+            {community && isSuper && (
+              <SuperLinkPicker community={community} lotusAdmin={lotusAdmin} picked={picked} onChange={setPicked} />
+            )}
           </>
         )}
         {error && <Notice tone="error">{error}</Notice>}
       </div>
     </Modal>
+  );
+}
+
+/**
+ * "Add communities" (16 Dec): a dropdown with a search box under Community type. Pick any number of
+ * communities; they are linked to this Super Community when the settings are saved.
+ */
+function SuperLinkPicker({
+  community,
+  lotusAdmin,
+  picked,
+  onChange,
+}: {
+  community: CommunityInfo;
+  lotusAdmin: boolean;
+  picked: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrap = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const options = useLoad(async () => {
+    const [all, adminOf] = await Promise.all([listCommunityCards(), lotusAdmin ? Promise.resolve(null) : myAdminCommunityIds()]);
+    return all.filter((x) => !x.isSuper && !x.parentId && x.id !== community.id).map((x) => ({ ...x, own: !adminOf || adminOf.has(x.id) }));
+  }, [community.id, lotusAdmin]);
+
+  useEffect(() => {
+    if (!open) return;
+    search.current?.focus();
+    const away = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+
+  const toggle = (id: string) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const term = query.trim().toLowerCase();
+  const shown = (options.data ?? []).filter((x) => !term || x.name.toLowerCase().includes(term));
+  const name = (id: string) => options.data?.find((x) => x.id === id)?.name ?? '';
+
+  return (
+    <div className={ui.field} ref={wrap}>
+      <span className={ui.label}>Add communities</span>
+      <button
+        type="button"
+        className={`${ui.select} ${styles.pickBox}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+      >
+        <span>{picked.length ? `${picked.length} selected` : 'Select or search communities…'}</span>
+        <svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </button>
+      {open && (
+        <div className={styles.pickPanel}>
+          <input
+            ref={search}
+            className={ui.input}
+            value={query}
+            placeholder="Search communities"
+            aria-label="Search communities"
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setOpen(false))}
+          />
+          <div className={styles.pickList} role="listbox" aria-multiselectable="true" aria-label="Communities">
+            {options.loading && <p className={ui.hint}>Loading…</p>}
+            {options.error && <p className={ui.hint}>{options.error}</p>}
+            {options.data && shown.length === 0 && <p className={ui.hint}>{term ? 'No community matches your search.' : 'No community is free to add.'}</p>}
+            {shown.map((x) => (
+              <label key={x.id} className={styles.pickItem} role="option" aria-selected={picked.includes(x.id)}>
+                <input type="checkbox" checked={picked.includes(x.id)} onChange={() => toggle(x.id)} />
+                <span>
+                  {x.name}
+                  {!x.own && <small> · its admin is asked first</small>}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      {picked.length > 0 && (
+        <div className={styles.pickChips}>
+          {picked.map((id) => (
+            <span key={id} className={styles.pickChip}>
+              {name(id)}
+              <button type="button" onClick={() => toggle(id)} aria-label={`Remove ${name(id)}`}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <span className={ui.hint}>
+        {community.children.length
+          ? `Already in it: ${community.children.map((k) => k.name).join(', ')}. `
+          : ''}
+        The communities you pick are added when you save. Your own join at once; another admin&apos;s community joins when its admin accepts.
+      </span>
+    </div>
   );
 }
