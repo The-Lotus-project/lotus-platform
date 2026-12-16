@@ -226,7 +226,7 @@ run.each(['production', 'existing', 'fresh'] as const)('LOTUS revenue (database,
     )).rows[0].n;
     expect(n).toBe(6);
     const total = (await db.admin(`select count(*)::int as n from pg_policies where policyname = 'lotus: website on and account active'`)).rows[0].n;
-    expect(total).toBe(57); // 53 after file 11, + 4 tables in file 13
+    expect(total).toBe(59); // 53 after file 11, + 4 tables in file 13, + 2 in file 14
     expect((await db.admin(`select count(*)::int n from admin_audit_log where action = 'insert.advertiser'`)).rows[0].n).toBeGreaterThan(0);
   });
 });

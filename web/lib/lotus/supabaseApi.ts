@@ -1271,30 +1271,63 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
 
     async listReels(opts) {
       const uid = await me();
-      let q = sb.from('reels').select('*').order('created_at', { ascending: false }).limit(50);
-      if (opts?.authorId) q = q.eq('author_id', opts.authorId);
-      const rows = feature(await q, 'Reels') as { id: string; author_id: string; video_url: string; caption: string; created_at: string; audio_url?: string }[];
+      type ReelRow = { id: string; author_id: string; video_url: string; caption: string; created_at: string; audio_url?: string; audio_mixed?: boolean };
+      let rows: ReelRow[];
+      if (opts?.savedOnly) {
+        // Saved reels (file 14): most recently saved first. Before file 14 there are none.
+        const saves = await sb.from('reel_saves').select('reel_id').eq('user_id', uid).order('created_at', { ascending: false }).limit(100);
+        if (tableMissing(saves.error)) return [];
+        const ids = (feature(saves, 'Saved reels') as { reel_id: string }[]).map((r) => r.reel_id);
+        if (!ids.length) return [];
+        const found = feature(await sb.from('reels').select('*').in('id', ids), 'Reels') as ReelRow[];
+        rows = ids.map((id) => found.find((r) => r.id === id)).filter((r): r is ReelRow => !!r);
+      } else {
+        let q = sb.from('reels').select('*').order('created_at', { ascending: false }).limit(50);
+        if (opts?.authorId) q = q.eq('author_id', opts.authorId);
+        rows = feature(await q, 'Reels') as ReelRow[];
+      }
       if (!rows.length) return [];
-      const [people, likes] = await Promise.all([
+      const ids = rows.map((r) => r.id);
+      // Reactions (file 14 adds the type; before that every like is "like").
+      let likes = await sb.from('reel_likes').select('reel_id, user_id, type').in('reel_id', ids);
+      if (missing(likes.error)) likes = (await sb.from('reel_likes').select('reel_id, user_id').in('reel_id', ids)) as typeof likes;
+      const [people, comments, saves] = await Promise.all([
         profileMap(rows.map((r) => r.author_id)),
-        sb.from('reel_likes').select('reel_id, user_id').in('reel_id', rows.map((r) => r.id)),
+        sb.from('reel_comments').select('reel_id').in('reel_id', ids),
+        sb.from('reel_saves').select('reel_id').eq('user_id', uid).in('reel_id', ids),
       ]);
-      const likeRows = feature(likes, 'Reels') as { reel_id: string; user_id: string }[];
-      return rows.map((r) => ({
-        id: r.id,
-        author: people.get(r.author_id) ?? unknownMember(r.author_id),
-        videoUrl: r.video_url,
-        caption: r.caption,
-        createdAt: r.created_at,
-        audioUrl: isSafeLink(r.audio_url ?? '') ? (r.audio_url ?? '') : '',
-        likeCount: likeRows.filter((l) => l.reel_id === r.id).length,
-        liked: likeRows.some((l) => l.reel_id === r.id && l.user_id === uid),
-      }));
+      const likeRows = feature(likes, 'Reels') as { reel_id: string; user_id: string; type?: ReactionType }[];
+      const commentRows = tableMissing(comments.error) ? [] : (feature(comments, 'Reel comments') as { reel_id: string }[]);
+      const saved = new Set(tableMissing(saves.error) ? [] : (feature(saves, 'Saved reels') as { reel_id: string }[]).map((r) => r.reel_id));
+      return rows.map((r) => {
+        const mine = likeRows.filter((l) => l.reel_id === r.id);
+        const counts: Partial<Record<ReactionType, number>> = {};
+        for (const l of mine) counts[l.type ?? 'like'] = (counts[l.type ?? 'like'] ?? 0) + 1;
+        const my = mine.find((l) => l.user_id === uid);
+        return {
+          id: r.id,
+          author: people.get(r.author_id) ?? unknownMember(r.author_id),
+          videoUrl: r.video_url,
+          caption: r.caption,
+          createdAt: r.created_at,
+          audioUrl: isSafeLink(r.audio_url ?? '') ? (r.audio_url ?? '') : '',
+          audioMixed: Boolean(r.audio_mixed),
+          reactionCounts: counts,
+          reactionTotal: mine.length,
+          myReaction: my ? (my.type ?? 'like') : null,
+          commentCount: commentRows.filter((c) => c.reel_id === r.id).length,
+          saved: saved.has(r.id),
+        };
+      });
     },
-    async createReel(file, caption, audioUrl = '') {
+    async createReel(file, caption, audioUrl = '', audioMixed = false) {
       const uid = await me();
       const url = await api.uploadImage('reels', file);
-      const res = await sb.from('reels').insert({ author_id: uid, video_url: url, caption: caption.trim().slice(0, 300), ...(audioUrl ? { audio_url: audioUrl } : {}) });
+      const base: Record<string, unknown> = { author_id: uid, video_url: url, caption: caption.trim().slice(0, 300) };
+      const row: Record<string, unknown> = { ...base, ...(audioUrl ? { audio_url: audioUrl } : {}), ...(audioMixed ? { audio_mixed: true } : {}) };
+      let res = await sb.from('reels').insert(row);
+      // Before file 14 there is no audio_mixed column: save the mixed file alone, so the audio is not played twice.
+      if (audioMixed && missing(res.error)) res = await sb.from('reels').insert(base);
       if (res.error && /row-level security/i.test(res.error.message))
         throw new Error('Only approved Content Creators can publish reels. Apply from the + button.');
       feature(res, 'Reels');
@@ -1302,10 +1335,42 @@ export function createSupabaseApi(sb: SupabaseClient): LotusApi {
     async deleteReel(id) {
       feature(await sb.from('reels').delete().eq('id', id), 'Reels');
     },
-    async setReelLiked(id, liked) {
+    async updateReelCaption(id, caption) {
+      const rows = feature(await sb.from('reels').update({ caption: caption.trim().slice(0, 300) }).eq('id', id).select('id'), 'Reels') as { id: string }[];
+      if (!rows.length) throw new Error('Only the person who posted this reel can edit it.');
+    },
+    async setReelReaction(id, type) {
       const uid = await me();
-      if (liked) feature(await sb.from('reel_likes').upsert({ reel_id: id, user_id: uid }), 'Reels');
-      else feature(await sb.from('reel_likes').delete().eq('reel_id', id).eq('user_id', uid), 'Reels');
+      if (!type) return void feature(await sb.from('reel_likes').delete().eq('reel_id', id).eq('user_id', uid), 'Reels');
+      const res = await sb.from('reel_likes').upsert({ reel_id: id, user_id: uid, type }, { onConflict: 'reel_id,user_id' });
+      // Before file 14 a reel has only "like".
+      if (missing(res.error)) return void feature(await sb.from('reel_likes').upsert({ reel_id: id, user_id: uid }), 'Reels');
+      feature(res, 'Reels');
+    },
+    async setReelSaved(id, saved) {
+      const uid = await me();
+      if (saved) feature(await sb.from('reel_saves').upsert({ reel_id: id, user_id: uid }), 'Saved reels');
+      else feature(await sb.from('reel_saves').delete().eq('reel_id', id).eq('user_id', uid), 'Saved reels');
+    },
+    async listReelComments(reelId) {
+      const rows = feature(
+        await sb.from('reel_comments').select('id, reel_id, author_id, body, created_at').eq('reel_id', reelId).order('created_at', { ascending: true }).limit(200),
+        'Reel comments',
+      ) as { id: string; reel_id: string; author_id: string; body: string; created_at: string }[];
+      const people = await profileMap(rows.map((r) => r.author_id));
+      return rows.map((r) => ({ id: r.id, reelId: r.reel_id, author: people.get(r.author_id) ?? unknownMember(r.author_id), body: r.body, createdAt: r.created_at }));
+    },
+    async addReelComment(reelId, body) {
+      const uid = await me();
+      const r = feature(
+        await sb.from('reel_comments').insert({ reel_id: reelId, author_id: uid, body: body.trim().slice(0, 1000) }).select('id, reel_id, author_id, body, created_at').single(),
+        'Reel comments',
+      ) as { id: string; reel_id: string; author_id: string; body: string; created_at: string };
+      const people = await profileMap([uid]);
+      return { id: r.id, reelId: r.reel_id, author: people.get(uid) ?? unknownMember(uid), body: r.body, createdAt: r.created_at };
+    },
+    async deleteReelComment(id) {
+      feature(await sb.from('reel_comments').delete().eq('id', id), 'Reel comments');
     },
 
     /* ---------------- messenger ---------------- */

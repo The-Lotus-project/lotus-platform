@@ -516,11 +516,26 @@ export interface Reel {
   author: ProfileSummary;
   videoUrl: string;
   caption: string;
-  likeCount: number;
-  liked: boolean;
   createdAt: string;
   /** Audio added when it was published (own file or LOTUS library); '' for the video's own sound. */
   audioUrl?: string;
+  /** True when the added audio is already mixed into the video file (16 Dec): play the video's sound only. */
+  audioMixed?: boolean;
+  /** Reactions, the same six as on posts (16 Dec). Older likes count as "like". */
+  reactionCounts: Partial<Record<ReactionType, number>>;
+  reactionTotal: number;
+  myReaction: ReactionType | null;
+  commentCount: number;
+  /** Saved by the signed-in member (Settings > Reels settings > Saved reels). */
+  saved: boolean;
+}
+
+export interface ReelComment {
+  id: string;
+  reelId: string;
+  author: ProfileSummary;
+  body: string;
+  createdAt: string;
 }
 
 /* ---------- Messenger ---------- */

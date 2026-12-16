@@ -13,8 +13,8 @@ export interface ReelEditorResult {
 
 /**
  * Reel crop step (15 Dec): the photo or video sits in a 9:16 portrait frame. Drag to choose the
- * part to keep and zoom with the slider. A video longer than 60 seconds also gets a "Start at"
- * slider to pick which 60 seconds to keep. Reports every change through `onChange`.
+ * part to keep and zoom with the slider. Start and End sliders pick the part of the video to keep
+ * (up to 60 seconds). Reports every change through `onChange`.
  */
 export default function ReelEditor({
   source,
@@ -39,6 +39,7 @@ export default function ReelEditor({
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [start, setStart] = useState(0);
+  const [end, setEnd] = useState(0);
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const centred = useRef(false);
   const isVideo = source.kind === 'video';
@@ -49,6 +50,7 @@ export default function ReelEditor({
     setNatural(null);
     setZoom(1);
     setStart(0);
+    setEnd(0);
     centred.current = false;
     return () => URL.revokeObjectURL(url);
   }, [source]);
@@ -81,8 +83,21 @@ export default function ReelEditor({
     } else setPos((p) => clamp(p));
   }, [natural, box.w, box.h, dw, dh, clamp]);
 
-  const maxStart = Math.max(0, fileSeconds - REEL_MAX_SECONDS);
-  const duration = isVideo ? Math.min(REEL_MAX_SECONDS, fileSeconds - start || REEL_MAX_SECONDS) : photoSeconds;
+  // The part of the video to keep (16 Dec): from `start` to `end`, at most 60 seconds, at least 1.
+  const stop = end > 0 ? end : Math.min(fileSeconds, REEL_MAX_SECONDS);
+  const duration = isVideo ? Math.max(1, Math.min(REEL_MAX_SECONDS, stop - start)) : photoSeconds;
+  const moveStart = (v: number) => {
+    const s0 = Math.min(Math.max(0, v), Math.max(0, fileSeconds - 1));
+    setStart(s0);
+    // Keep the end after the start and no more than 60 seconds later.
+    setEnd(Math.min(Math.max(stop, s0 + 1), s0 + REEL_MAX_SECONDS, fileSeconds));
+  };
+  const moveEnd = (v: number) => {
+    const e0 = Math.min(Math.max(1, v), fileSeconds);
+    setEnd(e0);
+    if (e0 - start > REEL_MAX_SECONDS) setStart(e0 - REEL_MAX_SECONDS);
+    else if (e0 - start < 1) setStart(Math.max(0, e0 - 1));
+  };
 
   // Tell the parent what will be kept.
   useEffect(() => {
@@ -101,11 +116,11 @@ export default function ReelEditor({
     if (!v || !isVideo) return;
     v.currentTime = start;
     const loop = () => {
-      if (v.currentTime >= start + REEL_MAX_SECONDS || v.currentTime < start - 0.5) v.currentTime = start;
+      if (v.currentTime >= stop || v.currentTime < start - 0.5) v.currentTime = start;
     };
     v.addEventListener('timeupdate', loop);
     return () => v.removeEventListener('timeupdate', loop);
-  }, [start, isVideo]);
+  }, [start, stop, isVideo]);
 
   const zoomTo = (z: number) => {
     const next = Math.min(4, Math.max(1, z));
@@ -194,17 +209,21 @@ export default function ReelEditor({
         <span>Zoom</span>
         <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => zoomTo(Number(e.target.value))} />
       </label>
-      {isVideo && maxStart > 0 && (
-        <label className={styles.zoom}>
-          <span>Start at {fmt(start)}</span>
-          <input type="range" min={0} max={maxStart} step={0.1} value={start} onChange={(e) => setStart(Number(e.target.value))} />
-        </label>
+      {isVideo && fileSeconds > 1 && (
+        <>
+          <label className={styles.zoom}>
+            <span>Start {fmt(start)}</span>
+            <input type="range" min={0} max={Math.max(0, fileSeconds - 1)} step={0.1} value={start} onChange={(e) => moveStart(Number(e.target.value))} aria-label="Start of the part to keep" />
+          </label>
+          <label className={styles.zoom}>
+            <span>End {fmt(stop)}</span>
+            <input type="range" min={1} max={fileSeconds} step={0.1} value={stop} onChange={(e) => moveEnd(Number(e.target.value))} aria-label="End of the part to keep" />
+          </label>
+        </>
       )}
       <p className={styles.help}>
         {isVideo
-          ? maxStart > 0
-            ? `This video is ${fmt(fileSeconds)} long. Reels can be up to 60 seconds, so the 60 seconds from ${fmt(start)} to ${fmt(start + REEL_MAX_SECONDS)} are kept.`
-            : `Length: ${fmt(Math.min(fileSeconds, REEL_MAX_SECONDS))}`
+          ? `Keeping ${fmt(start)} to ${fmt(start + duration)} (${Math.round(duration)} seconds of ${fmt(fileSeconds)}). Reels can be up to 60 seconds.`
           : `This photo shows for ${Math.round(photoSeconds)} seconds${hasAudio ? ', as long as its audio' : ' (or as long as the audio you add, up to 60 seconds)'}.`}
       </p>
     </div>

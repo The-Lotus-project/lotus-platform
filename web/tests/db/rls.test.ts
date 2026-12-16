@@ -63,6 +63,7 @@ run.each(['existing', 'production', 'fresh'] as const)('LOTUS backend (database,
       '20261212000000_revenue.sql',
       '20261213000000_stories_address_privacy.sql',
       '20261214000000_privacy_creators_marketplace.sql',
+      '20261216000000_reels_social.sql',
     ]);
     const { readFileSync } = await import('node:fs');
     const path = await import('node:path');
