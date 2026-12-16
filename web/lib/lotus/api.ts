@@ -28,6 +28,7 @@ import type {
   Message,
   ProfileSummary,
   Reel,
+  ReelComment,
   Announcement,
   Badge,
   Certificate,
@@ -201,10 +202,19 @@ export interface LotusApi {
   setListingSaved(id: string, saved: boolean): Promise<void>;
 
   // reels
-  listReels(opts?: { authorId?: string }): Promise<Reel[]>;
-  createReel(file: File, caption: string, audioUrl?: string): Promise<void>;
+  /** `savedOnly`: the signed-in member's saved reels, most recently saved first. */
+  listReels(opts?: { authorId?: string; savedOnly?: boolean }): Promise<Reel[]>;
+  /** `audioMixed`: the added audio is already mixed into the file (with its volume). */
+  createReel(file: File, caption: string, audioUrl?: string, audioMixed?: boolean): Promise<void>;
   deleteReel(id: string): Promise<void>;
-  setReelLiked(id: string, liked: boolean): Promise<void>;
+  /** The author changes the description (caption). */
+  updateReelCaption(id: string, caption: string): Promise<void>;
+  /** One reaction per member per reel; null removes it. */
+  setReelReaction(id: string, type: ReactionType | null): Promise<void>;
+  setReelSaved(id: string, saved: boolean): Promise<void>;
+  listReelComments(reelId: string): Promise<ReelComment[]>;
+  addReelComment(reelId: string, body: string): Promise<ReelComment>;
+  deleteReelComment(id: string): Promise<void>;
 
   // messenger
   listConversations(): Promise<Conversation[]>;

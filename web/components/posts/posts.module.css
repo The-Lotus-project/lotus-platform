@@ -712,3 +712,32 @@
 .compact.boxed.highlight {
   box-shadow: 0 0 0 0.3rem rgba(244, 123, 32, 0.45);
 }
+/* Feed (16 Dec): the time and audience sit on their own line under the name, so a long name is
+   never cut off; photos and videos run to the left and right edges of the card, in their own shape. */
+.compact.boxed .who {
+  display: block;
+}
+.compact.boxed .nameDark {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.compact.boxed .gallery {
+  margin: 1.2rem -2rem 0;
+}
+.compact.boxed .shot {
+  border-radius: 0;
+}
+.compact.boxed .postVideo {
+  width: calc(100% + 4rem);
+  margin: 1.2rem -2rem 0;
+  border-radius: 0;
+}
+@media (max-width: 640px) {
+  .compact.boxed .gallery {
+    margin: 1.2rem -1.6rem 0;
+  }
+  .compact.boxed .postVideo {
+    width: calc(100% + 3.2rem);
+    margin: 1.2rem -1.6rem 0;
+  }
+}

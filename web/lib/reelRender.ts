@@ -31,6 +31,16 @@ export interface ReelPlan {
   duration: number;
 }
 
+/** Sound of the reel (16 Dec): 1 = as it is, 0 = silent, up to 2 = twice as loud. */
+export interface ReelSound {
+  /** The video's own sound. */
+  videoVolume: number;
+  /** Added audio (own file or LOTUS library), mixed into the reel. */
+  audio?: { url: string; volume: number } | null;
+}
+
+export const VOLUME_MAX = 2;
+
 /** True when the browser can make a video from a canvas (all current Chrome, Edge, Firefox and Safari). */
 export function canRenderReels(): boolean {
   return typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && 'captureStream' in HTMLCanvasElement.prototype;
@@ -46,11 +56,13 @@ function pickMime(): string {
  * A video that already is 9:16, uncropped, from the start and short enough can be uploaded as it is
  * (no quality loss, no waiting).
  */
-export function needsRender(source: ReelSource, plan: ReelPlan, natural: { w: number; h: number }, fileSeconds: number): boolean {
+export function needsRender(source: ReelSource, plan: ReelPlan, natural: { w: number; h: number }, fileSeconds: number, sound?: ReelSound): boolean {
   if (source.kind === 'image') return true;
+  if (sound && (sound.audio || Math.abs(sound.videoVolume - 1) > 0.01)) return true;
   const fullFrame = plan.crop.sx < 1 && plan.crop.sy < 1 && Math.abs(plan.crop.sw - natural.w) < 2 && Math.abs(plan.crop.sh - natural.h) < 2;
   const portrait = Math.abs(natural.w / natural.h - REEL_ASPECT) < 0.01;
-  return !(fullFrame && portrait && plan.start < 0.05 && fileSeconds <= REEL_MAX_SECONDS + 0.5);
+  const whole = plan.start < 0.05 && plan.duration >= fileSeconds - 0.3;
+  return !(fullFrame && portrait && whole && fileSeconds <= REEL_MAX_SECONDS + 0.5);
 }
 
 const loadImage = (url: string) =>
@@ -73,7 +85,7 @@ const loadVideo = (url: string) =>
   });
 
 /** Makes the 9:16 reel video. `onProgress` gets 0…1. */
-export async function renderReel(source: ReelSource, plan: ReelPlan, onProgress?: (p: number) => void): Promise<File> {
+export async function renderReel(source: ReelSource, plan: ReelPlan, onProgress?: (p: number) => void, sound: ReelSound = { videoVolume: 1 }): Promise<File> {
   if (!canRenderReels()) throw new Error('This browser cannot prepare reels. Please use an up-to-date Chrome, Edge, Firefox or Safari.');
   const mime = pickMime();
   const url = URL.createObjectURL(source.file);
@@ -89,24 +101,51 @@ export async function renderReel(source: ReelSource, plan: ReelPlan, onProgress?
   let audioCtx: AudioContext | null = null;
   let video: HTMLVideoElement | null = null;
   let image: HTMLImageElement | null = null;
+  let added: AudioBufferSourceNode | null = null;
 
   try {
+    // Sound: the video's own sound and any added audio, each at its chosen volume, mixed into
+    // the file (not played on the speakers).
+    let dest: MediaStreamAudioDestinationNode | null = null;
+    const needSound = source.kind === 'video' || !!sound.audio;
+    if (needSound) {
+      try {
+        audioCtx = new AudioContext();
+        dest = audioCtx.createMediaStreamDestination();
+      } catch {
+        audioCtx = null;
+      }
+    }
+    const gain = (v: number) => {
+      const g = audioCtx!.createGain();
+      g.gain.value = Math.min(VOLUME_MAX, Math.max(0, v));
+      g.connect(dest!);
+      return g;
+    };
+
     if (source.kind === 'image') image = await loadImage(url);
     else {
       video = await loadVideo(url);
-      // The video's own sound goes into the file (not to the speakers).
-      try {
-        audioCtx = new AudioContext();
-        const dest = audioCtx.createMediaStreamDestination();
-        audioCtx.createMediaElementSource(video).connect(dest);
-        dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-      } catch {
-        audioCtx = null; // no sound track: the reel is still made, silently
-        video.muted = true;
-      }
+      if (audioCtx && dest) {
+        try {
+          audioCtx.createMediaElementSource(video).connect(gain(sound.videoVolume));
+        } catch {
+          video.muted = true; // no sound track: the reel is still made
+        }
+      } else video.muted = true;
       video.currentTime = plan.start;
       await new Promise((r) => video!.addEventListener('seeked', r, { once: true }));
     }
+    if (sound.audio && audioCtx && dest) {
+      const res = await fetch(sound.audio.url);
+      if (!res.ok) throw new Error('The added audio could not be loaded. Please try again.');
+      const buffer = await audioCtx.decodeAudioData(await res.arrayBuffer());
+      added = audioCtx.createBufferSource();
+      added.buffer = buffer;
+      added.loop = true;
+      added.connect(gain(sound.audio.volume));
+    }
+    if (dest) dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
 
     const draw = () => {
       ctx.fillStyle = '#000';
@@ -122,10 +161,9 @@ export async function renderReel(source: ReelSource, plan: ReelPlan, onProgress?
     const stopped = new Promise<void>((r) => (recorder.onstop = () => r()));
 
     recorder.start(1000);
-    if (video) {
-      await audioCtx?.resume();
-      await video.play();
-    }
+    await audioCtx?.resume();
+    added?.start();
+    if (video) await video.play();
     const began = performance.now();
     await new Promise<void>((resolve) => {
       const tick = () => {
@@ -139,6 +177,7 @@ export async function renderReel(source: ReelSource, plan: ReelPlan, onProgress?
       tick();
     });
     video?.pause();
+    added?.stop();
     recorder.stop();
     await stopped;
     onProgress?.(1);
