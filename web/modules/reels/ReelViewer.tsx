@@ -3,13 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { compactNumber, type Reel } from '@/lib/lotus';
-import { BookmarkIcon, ChatIcon, CloseIcon, DotsIcon, FlagIcon, MusicIcon, PenIcon, ShareIcon, TrashIcon } from '@/components/app/AppIcons';
+import { ChatIcon, CloseIcon, MusicIcon, ShareIcon } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
-import Modal from '@/components/app/Modal';
-import { useSession } from '@/components/app/SessionProvider';
-import ReportModal from '@/components/moderation/ReportModal';
-import ui from '@/components/ui/ui.module.css';
-import { ReelComments, ReelReactButton, useReelActions } from './reelParts';
+import { ReelComments, ReelMenu, ReelReactButton, useReelActions } from './reelParts';
 import { allowSound, isSoundAllowed, playWithSound, useReelAudio, useSoundOn } from './reelSound';
 import styles from './reels.module.css';
 
@@ -101,17 +97,11 @@ export default function ReelViewer({ reels, start, setList, onClose }: { reels: 
 }
 
 function ViewerSlide({ reel, active, near, setList }: { reel: Reel; active: boolean; near: boolean; setList: SetList }) {
-  const { me } = useSession();
-  const actions = useReelActions(setList);
+    const actions = useReelActions(setList);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [comments, setComments] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(reel.caption);
-  const [reporting, setReporting] = useState(false);
   const soundOn = useSoundOn();
-  const mine = reel.author.id === me.id;
   const hasOwnAudio = Boolean(reel.audioUrl) && !reel.audioMixed;
   const sound = useReelAudio(video, hasOwnAudio ? reel.audioUrl : undefined, !soundOn);
 
@@ -124,7 +114,6 @@ function ViewerSlide({ reel, active, near, setList }: { reel: Reel; active: bool
       playWithSound(el, isSoundAllowed(), hasOwnAudio).catch(() => undefined);
     } else {
       el.pause();
-      setMenu(false);
       setComments(false);
     }
   }, [active, hasOwnAudio]);
@@ -189,67 +178,10 @@ function ViewerSlide({ reel, active, near, setList }: { reel: Reel; active: bool
         </button>
       </div>
 
-      <div className={styles.slideMenuWrap}>
-        <button type="button" className={styles.slideMore} onClick={() => setMenu((m) => !m)} aria-label="Reel options" aria-expanded={menu}>
-          <DotsIcon />
-        </button>
-        {menu && (
-          <div className={styles.slideMenu} role="menu">
-            {mine ? (
-              <>
-                <button type="button" role="menuitem" onClick={() => (setMenu(false), setDraft(reel.caption), setEditing(true))}>
-                  <PenIcon /> Edit
-                </button>
-                <button type="button" role="menuitem" className={styles.danger} onClick={() => (setMenu(false), actions.remove(reel))}>
-                  <TrashIcon /> Delete
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" role="menuitem" onClick={() => (setMenu(false), actions.save(reel))}>
-                  <BookmarkIcon /> {reel.saved ? 'Unsave' : 'Save'}
-                </button>
-                <button type="button" role="menuitem" onClick={() => (setMenu(false), setReporting(true))}>
-                  <FlagIcon /> Report
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+      <ReelMenu reel={reel} actions={actions} className={styles.slideMenuWrap} dark />
 
       {comments && <ReelComments reel={reel} onClose={() => setComments(false)} onCount={(d) => actions.commented(reel, d)} />}
 
-      {editing && (
-        <Modal
-          title="Edit reel"
-          onClose={() => setEditing(false)}
-          footer={
-            <>
-              <button type="button" className={ui.btnGhost} onClick={() => setEditing(false)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className={ui.btn}
-                onClick={() => {
-                  setEditing(false);
-                  actions.editCaption(reel, draft);
-                }}
-              >
-                Save
-              </button>
-            </>
-          }
-        >
-          <label className={ui.field}>
-            <span className={ui.label}>Description</span>
-            <textarea className={ui.textarea} value={draft} maxLength={300} onChange={(e) => setDraft(e.target.value)} placeholder="Add a description and #hashtags" />
-            <span className={ui.hint}>{draft.length}/300</span>
-          </label>
-        </Modal>
-      )}
-      {reporting && <ReportModal targetType="reel" targetId={reel.id} onClose={() => setReporting(false)} />}
     </section>
   );
 }

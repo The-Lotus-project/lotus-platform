@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { compactNumber, REACTIONS, timeAgo, type ReactionType, type Reel, type ReelComment } from '@/lib/lotus';
-import { CloseIcon, SendIcon, TrashIcon } from '@/components/app/AppIcons';
+import { BookmarkIcon, CloseIcon, DotsIcon, FlagIcon, PenIcon, SendIcon, TrashIcon } from '@/components/app/AppIcons';
 import Avatar from '@/components/app/Avatar';
+import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
+import ReportModal from '@/components/moderation/ReportModal';
+import ui from '@/components/ui/ui.module.css';
 import styles from './reels.module.css';
 
 type SetList = (f: (cur: Reel[] | null) => Reel[] | null) => void;
@@ -220,5 +223,87 @@ export function ReelComments({ reel, onClose, onCount }: { reel: Reel; onClose: 
         </button>
       </form>
     </section>
+  );
+}
+
+/**
+ * The ⋯ menu of a reel (16 Dec), on the Reels page and in full screen: Edit (the description) and
+ * Delete for the person who posted it; Save / Unsave and Report for everyone else.
+ */
+export function ReelMenu({ reel, actions, className, dark = false }: { reel: Reel; actions: ReturnType<typeof useReelActions>; className?: string; dark?: boolean }) {
+  const { me } = useSession();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(reel.caption);
+  const [reporting, setReporting] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const mine = reel.author.id === me.id;
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+
+  return (
+    <div className={className} ref={wrap}>
+      <button type="button" className={dark ? styles.slideMore : styles.cardMore} onClick={() => setOpen((m) => !m)} aria-label="Reel options" aria-expanded={open}>
+        <DotsIcon />
+      </button>
+      {open && (
+        <div className={`${styles.slideMenu} ${dark ? '' : styles.cardMenu}`} role="menu">
+          {mine ? (
+            <>
+              <button type="button" role="menuitem" onClick={() => (setOpen(false), setDraft(reel.caption), setEditing(true))}>
+                <PenIcon /> Edit
+              </button>
+              <button type="button" role="menuitem" className={styles.danger} onClick={() => (setOpen(false), actions.remove(reel))}>
+                <TrashIcon /> Delete
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" role="menuitem" onClick={() => (setOpen(false), actions.save(reel))}>
+                <BookmarkIcon /> {reel.saved ? 'Unsave' : 'Save'}
+              </button>
+              <button type="button" role="menuitem" onClick={() => (setOpen(false), setReporting(true))}>
+                <FlagIcon /> Report
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {editing && (
+        <Modal
+          title="Edit reel"
+          onClose={() => setEditing(false)}
+          footer={
+            <>
+              <button type="button" className={ui.btnGhost} onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={ui.btn}
+                onClick={() => {
+                  setEditing(false);
+                  actions.editCaption(reel, draft);
+                }}
+              >
+                Save
+              </button>
+            </>
+          }
+        >
+          <label className={ui.field}>
+            <span className={ui.label}>Description</span>
+            <textarea className={ui.textarea} value={draft} maxLength={300} onChange={(e) => setDraft(e.target.value)} placeholder="Add a description and #hashtags" />
+            <span className={ui.hint}>{draft.length}/300</span>
+          </label>
+        </Modal>
+      )}
+      {reporting && <ReportModal targetType="reel" targetId={reel.id} onClose={() => setReporting(false)} />}
+    </div>
   );
 }

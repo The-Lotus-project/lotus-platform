@@ -2,11 +2,10 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { timeAgo, type ReactionType, type Reel } from '@/lib/lotus';
-import { FlagIcon, MusicIcon, ReelsIcon, ShareIcon, TrashIcon } from '@/components/app/AppIcons';
+import { timeAgo, type Reel } from '@/lib/lotus';
+import { MusicIcon, ReelsIcon, ShareIcon } from '@/components/app/AppIcons';
 import AudioPicker, { type PickedAudio } from '@/components/media/AudioPicker';
 import ReelEditor, { type ReelEditorResult } from '@/components/media/ReelEditor';
-import ReportModal from '@/components/moderation/ReportModal';
 import Avatar from '@/components/app/Avatar';
 import Modal from '@/components/app/Modal';
 import { useSession } from '@/components/app/SessionProvider';
@@ -15,7 +14,7 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { useReelsAutoplay } from '@/lib/reelPrefs';
 import { PHOTO_REEL_SECONDS, REEL_MAX_SECONDS, VOLUME_MAX, audioSeconds, needsRender, renderReel, type ReelSource } from '@/lib/reelRender';
-import { ReelReactButton, useReelActions } from './reelParts';
+import { ReelMenu, ReelReactButton, useReelActions } from './reelParts';
 import { allowSound, isSoundAllowed, playWithSound, useReelAudio, useSoundOn } from './reelSound';
 import ReelViewer from './ReelViewer';
 import styles from './reels.module.css';
@@ -37,7 +36,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
  * 16 Dec: double-tap a reel for the full-screen view (ReelViewer), where only that reel plays.
  */
 export default function ReelsView() {
-  const { api, me, postsVersion } = useSession();
+  const { api, postsVersion } = useSession();
   const params = useSearchParams();
   const focus = params.get('r');
   const reels = useLoad(() => api.listReels(), [api, postsVersion]);
@@ -68,10 +67,7 @@ export default function ReelsView() {
             reel={r}
             autoplay={autoplay}
             stopped={viewing !== null}
-            mine={r.author.id === me.id}
-            onReact={(t) => actions.react(r, t)}
-            onShare={() => actions.share(r)}
-            onDelete={() => actions.remove(r)}
+            actions={actions}
             onOpen={() => setViewing(i)}
           />
         ))}
@@ -85,24 +81,17 @@ function ReelCard({
   reel,
   autoplay,
   stopped,
-  mine,
-  onReact,
-  onShare,
-  onDelete,
+  actions,
   onOpen,
 }: {
   reel: Reel;
   autoplay: boolean;
   /** The full-screen view is open: this reel stays stopped. */
   stopped: boolean;
-  mine: boolean;
-  onReact: (t: ReactionType | null) => void;
-  onShare: () => void;
-  onDelete: () => void;
+  actions: ReturnType<typeof useReelActions>;
   onOpen: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [reporting, setReporting] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const soundOn = useSoundOn();
@@ -196,26 +185,14 @@ function ReelCard({
             <MusicIcon aria-hidden /> Audio added
           </span>
         )}
+        <ReelMenu reel={reel} actions={actions} className={styles.cardMenuWrap} />
       </div>
       <div className={styles.side}>
-        <ReelReactButton reel={reel} onReact={onReact} />
-        <button type="button" className={styles.action} onClick={onShare} aria-label="Share">
+        <ReelReactButton reel={reel} onReact={(t) => actions.react(reel, t)} />
+        <button type="button" className={styles.action} onClick={() => actions.share(reel)} aria-label="Share">
           <ShareIcon />
           <small>Share</small>
         </button>
-        {mine && (
-          <button type="button" className={styles.action} onClick={onDelete} aria-label="Delete reel">
-            <TrashIcon />
-            <small>Delete</small>
-          </button>
-        )}
-        {!mine && (
-          <button type="button" className={styles.action} onClick={() => setReporting(true)} aria-label="Report reel">
-            <FlagIcon />
-            <small>Report</small>
-          </button>
-        )}
-        {reporting && <ReportModal targetType="reel" targetId={reel.id} onClose={() => setReporting(false)} />}
       </div>
       <div className={styles.meta}>
         <Avatar user={reel.author} size={36} />

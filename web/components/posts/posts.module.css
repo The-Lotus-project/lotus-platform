@@ -712,32 +712,36 @@
 .compact.boxed.highlight {
   box-shadow: 0 0 0 0.3rem rgba(244, 123, 32, 0.45);
 }
-/* Feed (16 Dec): the time and audience sit on their own line under the name, so a long name is
-   never cut off; photos and videos run to the left and right edges of the card, in their own shape. */
-.compact.boxed .who {
+/* Feed and profile posts (16 Dec): the time and audience sit on their own line under the name, so a
+   long name is never cut off; photos and videos run to the left and right edges of the card, in their
+   own shape. --post-edge is the card's side padding (feed card here, the profile "Posts" card in
+   profile.module.css). */
+.compact.boxed {
+  --post-edge: 2rem;
+}
+.compact .who {
   display: block;
 }
-.compact.boxed .nameDark {
+.compact .nameDark {
   display: block;
   overflow-wrap: anywhere;
 }
-.compact.boxed .gallery {
-  margin: 1.2rem -2rem 0;
+.compact .gallery {
+  margin: 1.2rem calc(-1 * var(--post-edge, 2rem)) 0;
 }
-.compact.boxed .shot {
+.compact .shot {
   border-radius: 0;
 }
-.compact.boxed .postVideo {
-  width: calc(100% + 4rem);
-  margin: 1.2rem -2rem 0;
+.compact .postVideo {
+  width: calc(100% + 2 * var(--post-edge, 2rem));
+  margin: 1.2rem calc(-1 * var(--post-edge, 2rem)) 0;
   border-radius: 0;
 }
 @media (max-width: 640px) {
-  .compact.boxed .gallery {
-    margin: 1.2rem -1.6rem 0;
+  .compact.boxed {
+    --post-edge: 1.6rem;
   }
-  .compact.boxed .postVideo {
-    width: calc(100% + 3.2rem);
-    margin: 1.2rem -1.6rem 0;
+  .compact .gallery {
+    margin: 1.2rem calc(-1 * var(--post-edge, 2rem)) 0;
   }
 }

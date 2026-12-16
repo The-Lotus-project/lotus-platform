@@ -476,6 +476,8 @@ button.cert:hover {
 /* ---------- posts ---------- */
 .posts {
   padding: 1.8rem 2.4rem;
+  /* Post photos and videos reach the card's edges (posts.module.css). */
+  --post-edge: 2.4rem;
 }
 .postsTitle {
   font-size: 2.2rem;
@@ -787,6 +789,7 @@ button.cert:hover {
 @media (max-width: 720px) {
   .posts {
     padding: 1.6rem;
+    --post-edge: 1.6rem;
   }
   .cover {
     height: 12rem;
