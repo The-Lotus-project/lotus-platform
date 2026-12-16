@@ -121,12 +121,13 @@ export default function CommunityFormModal({
               </label>
             </div>
             {community && (
-              <label className={ui.check}>
-                <input type="checkbox" checked={isSuper} onChange={(e) => setIsSuper(e.target.checked)} disabled={Boolean(community.parentId)} />
-                <span>
-                  Upgrade to Super Community: you can then select and add other communities under it, and it gets a central feed.
-                  {community.parentId && ' (It belongs to a Super Community itself, so this is off.)'}
-                </span>
+              <label className={ui.field}>
+                <span className={ui.label}>Community type</span>
+                <select className={ui.select} value={isSuper ? 'super' : 'regular'} onChange={(e) => setIsSuper(e.target.value === 'super')} disabled={Boolean(community.parentId)}>
+                  <option value="regular">Regular community</option>
+                  <option value="super">Super Community: add other communities under it, with a central feed</option>
+                </select>
+                {community.parentId && <span className={ui.hint}>It belongs to a Super Community itself, so it cannot become one.</span>}
               </label>
             )}
           </>

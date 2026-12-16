@@ -2,8 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { timeAgo, type Reel } from '@/lib/lotus';
-import { MusicIcon, ReelsIcon, ShareIcon } from '@/components/app/AppIcons';
+import { compactNumber, timeAgo, type Reel } from '@/lib/lotus';
+import { ChatIcon, MusicIcon, ReelsIcon, ShareIcon } from '@/components/app/AppIcons';
 import AudioPicker, { type PickedAudio } from '@/components/media/AudioPicker';
 import ReelEditor, { type ReelEditorResult } from '@/components/media/ReelEditor';
 import Avatar from '@/components/app/Avatar';
@@ -14,7 +14,7 @@ import { useLoad } from '@/components/ui/useLoad';
 import ui from '@/components/ui/ui.module.css';
 import { useReelsAutoplay } from '@/lib/reelPrefs';
 import { PHOTO_REEL_SECONDS, REEL_MAX_SECONDS, VOLUME_MAX, audioSeconds, needsRender, renderReel, type ReelSource } from '@/lib/reelRender';
-import { ReelMenu, ReelReactButton, useReelActions } from './reelParts';
+import { ReelComments, ReelMenu, ReelReactButton, useReelActions } from './reelParts';
 import { allowSound, isSoundAllowed, playWithSound, useReelAudio, useSoundOn } from './reelSound';
 import ReelViewer from './ReelViewer';
 import styles from './reels.module.css';
@@ -94,6 +94,7 @@ function ReelCard({
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [comments, setComments] = useState(false);
   const soundOn = useSoundOn();
   const hasOwnAudio = Boolean(reel.audioUrl) && !reel.audioMixed;
   const sound = useReelAudio(video, hasOwnAudio ? reel.audioUrl : undefined, !soundOn);
@@ -185,14 +186,25 @@ function ReelCard({
             <MusicIcon aria-hidden /> Audio added
           </span>
         )}
-        <ReelMenu reel={reel} actions={actions} className={styles.cardMenuWrap} />
       </div>
+      {comments && (
+        <div className={styles.cardSheetWrap} onClick={() => setComments(false)}>
+          <ReelComments reel={reel} onClose={() => setComments(false)} onCount={(d) => actions.commented(reel, d)} />
+        </div>
+      )}
       <div className={styles.side}>
-        <ReelReactButton reel={reel} onReact={(t) => actions.react(reel, t)} />
-        <button type="button" className={styles.action} onClick={() => actions.share(reel)} aria-label="Share">
-          <ShareIcon />
-          <small>Share</small>
-        </button>
+        <ReelMenu reel={reel} actions={actions} className={styles.cardMenuWrap} />
+        <div className={styles.sideActions}>
+          <ReelReactButton reel={reel} onReact={(t) => actions.react(reel, t)} />
+          <button type="button" className={styles.action} onClick={() => setComments((c) => !c)} aria-expanded={comments} aria-label="Comments">
+            <ChatIcon />
+            <small>{reel.commentCount > 0 ? compactNumber(reel.commentCount) : 'Comment'}</small>
+          </button>
+          <button type="button" className={styles.action} onClick={() => actions.share(reel)} aria-label="Share">
+            <ShareIcon />
+            <small>Share</small>
+          </button>
+        </div>
       </div>
       <div className={styles.meta}>
         <Avatar user={reel.author} size={36} />

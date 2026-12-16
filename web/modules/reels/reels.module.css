@@ -83,9 +83,17 @@
 }
 .side {
   grid-area: side;
-  align-self: end;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.4rem;
+}
+.sideActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 1.4rem;
 }
 .action {
@@ -532,10 +540,8 @@
 }
 /* ⋯ menu on a reel before full screen (16 Dec) */
 .cardMenuWrap {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 2;
+  position: relative;
+  z-index: 5;
 }
 .cardMore {
   width: 3.8rem;
@@ -543,9 +549,14 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 2.2rem;
+  background: transparent;
+  color: var(--text, #444);
+  font-size: 2.4rem;
+}
+.cardMore:hover,
+.cardMore[aria-expanded='true'] {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--o);
 }
 .cardMore:focus-visible {
   outline: 0.25rem solid var(--o);
@@ -554,4 +565,16 @@
 .cardMenu {
   top: 4.4rem;
   min-width: 15rem;
+}
+
+/* Comments opened from a reel card on the Reels page (outside full screen): a sheet over the page. */
+.cardSheetWrap {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  background: rgba(0, 0, 0, 0.45);
+}
+.cardSheetWrap .sheet {
+  max-height: 70dvh;
+  min-height: 30dvh;
 }
